@@ -1,9 +1,16 @@
 # TrustGate AI
 
-TrustGate is a local demo of role-based company chat, document access, and prompt
-inspection. The React frontend signs in with PostgreSQL-backed accounts.
-The backend checks the signed-in account's permissions before it uses an
-approved document in chat.
+TrustGate AI is a team-built prototype for using internal company documents in AI chat. The backend checks the signed-in user's permissions before a document can be used to answer a question.
+
+## Security controls
+
+- **Role-based access control** — Admin, Employee, and Intern accounts have different document permissions.
+- **Document approval** — Uploaded files go through a scan before approved documents become available to chat.
+- **Prompt inspection** — The prompt scanner masks sensitive information such as email addresses.
+
+## My contribution
+
+As Team Lead and Security Architecture Lead, I designed the backend security architecture and implemented access controls for role-based document access.
 
 ## Run the current demo on Windows
 
