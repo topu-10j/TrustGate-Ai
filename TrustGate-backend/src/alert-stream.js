@@ -16,11 +16,11 @@ export function streamAlerts(req, res, knowledge, stillAuthorized) {
 
   async function poll() {
     if (closed || reading) return;
-    if (!stillAuthorized()) return res.end();
     reading = true;
     try {
+      if (!await stillAuthorized()) return res.end();
       const events = await knowledge.listIncidents(cursor);
-      if (closed || !stillAuthorized()) return res.end();
+      if (closed || !await stillAuthorized()) return res.end();
       for (const event of events) {
         cursor = event.id;
         if (!res.write(`id: ${event.id}\nevent: incident\ndata: ${JSON.stringify(event)}\n\n`)) return res.end();

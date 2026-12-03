@@ -102,6 +102,7 @@ export function createServer({
   allowedOrigins = DEFAULT_ORIGINS,
   authenticate,
   accountSource = "local",
+  sessionStore,
   now = Date.now,
   audit = createAuditLog(now),
   vault,
@@ -138,17 +139,28 @@ export function createServer({
     }
   }
 
-  // One process-local limit is sufficient for the loopback-only login milestone.
   async function checkLogin(email, password) {
-    const time = now();
-    if (time - loginWindowStart >= LOGIN_WINDOW_MS) {
-      loginWindowStart = time;
-      loginAttempts = 0;
+    if (sessionStore) {
+      let allowed;
+      try {
+        allowed = await sessionStore.consumeLoginAttempt(LOGIN_WINDOW_MS, LOGIN_ATTEMPT_LIMIT);
+      } catch {
+        throw new ApiError(503, "LOGIN_LIMITER_UNAVAILABLE", "Login is temporarily unavailable.");
+      }
+      if (!allowed || activeLogins >= MAX_CONCURRENT_LOGINS) {
+        throw new ApiError(429, "LOGIN_RATE_LIMIT", "Too many login attempts. Try again shortly.");
+      }
+    } else {
+      const time = now();
+      if (time - loginWindowStart >= LOGIN_WINDOW_MS) {
+        loginWindowStart = time;
+        loginAttempts = 0;
+      }
+      if (loginAttempts >= LOGIN_ATTEMPT_LIMIT || activeLogins >= MAX_CONCURRENT_LOGINS) {
+        throw new ApiError(429, "LOGIN_RATE_LIMIT", "Too many login attempts. Try again shortly.");
+      }
+      loginAttempts += 1;
     }
-    if (loginAttempts >= LOGIN_ATTEMPT_LIMIT || activeLogins >= MAX_CONCURRENT_LOGINS) {
-      throw new ApiError(429, "LOGIN_RATE_LIMIT", "Too many login attempts. Try again shortly.");
-    }
-    loginAttempts += 1;
     activeLogins += 1;
     try {
       return await authenticate(email, password);
@@ -157,26 +169,74 @@ export function createServer({
     }
   }
 
-  function issueSession(role, email) {
+  async function issueSession(role, email) {
     const time = now();
-    for (const [token, session] of sessions) {
-      if (session.expiresAt <= time) sessions.delete(token);
-    }
-    if (sessions.size >= SESSION_LIMIT) {
-      throw new ApiError(429, "SESSION_LIMIT", "Too many active sessions.");
-    }
     const token = randomBytes(32).toString("base64url");
-    sessions.set(token, { role, email, expiresAt: time + SESSION_TTL_MS, chatRevision: 0 });
+    const session = { role, email, expiresAt: time + SESSION_TTL_MS, chatRevision: 0 };
+    if (sessionStore) {
+      try {
+        await sessionStore.create(token, session, SESSION_LIMIT);
+      } catch (error) {
+        if (error.code === "SESSION_LIMIT") {
+          throw new ApiError(429, "SESSION_LIMIT", "Too many active sessions.");
+        }
+        throw new ApiError(503, "SESSION_STORE_UNAVAILABLE", "Sessions are temporarily unavailable.");
+      }
+    } else {
+      for (const [existingToken, existingSession] of sessions) {
+        if (existingSession.expiresAt <= time) sessions.delete(existingToken);
+      }
+      if (sessions.size >= SESSION_LIMIT) {
+        throw new ApiError(429, "SESSION_LIMIT", "Too many active sessions.");
+      }
+      sessions.set(token, session);
+    }
     return token;
   }
 
-  function requireSession(req) {
+  async function getSession(token) {
+    if (!token) return undefined;
+    if (sessionStore) {
+      try {
+        return await sessionStore.get(token);
+      } catch {
+        throw new ApiError(503, "SESSION_STORE_UNAVAILABLE", "Sessions are temporarily unavailable.");
+      }
+    }
+    return sessions.get(token);
+  }
+
+  async function deleteSession(token) {
+    if (!token) return;
+    if (sessionStore) {
+      try {
+        await sessionStore.delete(token);
+      } catch {
+        throw new ApiError(503, "SESSION_STORE_UNAVAILABLE", "Sessions are temporarily unavailable.");
+      }
+    } else {
+      sessions.delete(token);
+    }
+  }
+
+  async function updateSession(token, session, expectedRevision) {
+    if (sessionStore) {
+      try {
+        return await sessionStore.update(token, session, expectedRevision);
+      } catch {
+        throw new ApiError(503, "SESSION_STORE_UNAVAILABLE", "Sessions are temporarily unavailable.");
+      }
+    }
+    return sessions.get(token) === session && session.chatRevision === expectedRevision;
+  }
+
+  async function requireSession(req) {
     const token = loginMode
       ? accountSessionToken(req)
       : /^Bearer ([A-Za-z0-9_-]{43})$/i.exec(req.headers.authorization ?? "")?.[1];
-    const session = sessions.get(token);
+    const session = await getSession(token);
     if (!session || session.expiresAt <= now()) {
-      if (token) sessions.delete(token);
+      if (token && !sessionStore) sessions.delete(token);
       throw new ApiError(401, "SESSION_REQUIRED", loginMode
         ? "Sign in to start a session."
         : "Select a demo role to start a new session.");
@@ -189,7 +249,7 @@ export function createServer({
     catch { throw new ApiError(503, "SCANNER_UNAVAILABLE", "The scanner is temporarily unavailable."); }
   }
 
-  async function integratedChat(res, session, question, matches, chatRevision, previousQuestion) {
+  async function integratedChat(res, session, sessionToken, question, matches, chatRevision, previousQuestion) {
     const { role } = session;
     const warnings = [];
     const addWarning = (stage, scan) => {
@@ -256,7 +316,10 @@ export function createServer({
       throw new ApiError(502, "ANSWER_BLOCKED", "The answer was blocked by the security scanner.");
     }
     addWarning("output", output);
-    if (session.chatRevision === chatRevision) session.lastQuestion = lookup;
+    if (session.chatRevision === chatRevision) {
+      session.lastQuestion = lookup;
+      await updateSession(sessionToken, session, chatRevision);
+    }
     return reply({ answer: output.masked_prompt, source: citations[0], sources: citations });
   }
 
@@ -303,27 +366,27 @@ export function createServer({
           throw new ApiError(401, "INVALID_CREDENTIALS", "Email or password is incorrect.");
         }
         const previous = accountSessionToken(req);
-        if (previous) sessions.delete(previous);
-        const token = issueSession(account.role, account.email);
+        if (previous) await deleteSession(previous);
+        const token = await issueSession(account.role, account.email);
         res.setHeader("Set-Cookie", sessionCookie(token, SESSION_TTL_MS / 1000, secureCookies));
         return sendJson(res, 200, { user: { email: account.email, role: account.role } });
       }
 
       if (loginMode && req.method === "GET" && path === "/api/auth/me") {
-        const { email, role } = requireSession(req);
+        const { email, role } = await requireSession(req);
         return sendJson(res, 200, { user: { email, role } });
       }
 
       if (loginMode && req.method === "POST" && path === "/api/auth/logout") {
         const token = accountSessionToken(req);
-        if (token) sessions.delete(token);
+        if (token) await deleteSession(token);
         res.setHeader("Set-Cookie", sessionCookie("", 0, secureCookies));
         res.writeHead(204);
         return res.end();
       }
 
       if (incidentPath) {
-        const current = requireSession(req);
+        const current = await requireSession(req);
         if (current.role !== "admin") {
           throw new ApiError(403, "ACCESS_DENIED", "Only an Admin can view incidents.");
         }
@@ -332,7 +395,10 @@ export function createServer({
         }
         if (req.method === "GET" && path === "/api/security/alerts") {
           const token = accountSessionToken(req);
-          if (!streamAlerts(req, res, knowledge, () => sessions.get(token) === current && current.expiresAt > now())) {
+          if (!streamAlerts(req, res, knowledge, async () => {
+            const latest = await getSession(token);
+            return latest?.role === "admin" && latest.expiresAt > now();
+          })) {
             throw new ApiError(429, "ALERT_STREAM_LIMIT", "Too many open alert streams.");
           }
           return;
@@ -350,7 +416,7 @@ export function createServer({
       }
 
       if (isVaultPath) {
-        const { role, email } = requireSession(req);
+        const { role, email } = await requireSession(req);
         if (path === "/api/documents" && req.method === "GET") {
           return sendJson(res, 200, { documents: await useVault(() => vault.listReadable(role, email)) });
         }
@@ -415,7 +481,7 @@ export function createServer({
       }
 
       if (req.method === "GET" && path === "/api/audit") {
-        const { role } = requireSession(req);
+        const { role } = await requireSession(req);
         if (role !== "admin") {
           throw new ApiError(403, "ACCESS_DENIED", "Only the Admin role can view the audit log.");
         }
@@ -427,12 +493,12 @@ export function createServer({
         if (!isDemoRole(role)) {
           throw new ApiError(400, "INVALID_ROLE", "Use intern, employee, or admin.");
         }
-        const token = issueSession(role);
+        const token = await issueSession(role);
         return sendJson(res, 201, { token, role, expiresInSeconds: SESSION_TTL_MS / 1000 });
       }
 
       if (req.method === "POST" && path === "/api/security/scan") {
-        requireSession(req);
+        await requireSession(req);
         const prompt = await readJson(req, "prompt");
         if (typeof prompt !== "string" || !prompt.trim() || prompt.length > 1000) {
           throw new ApiError(400, "INVALID_PROMPT", "Enter a prompt of 1–1,000 characters.");
@@ -447,15 +513,21 @@ export function createServer({
       }
 
       if (req.method === "POST" && chatResetPath) {
-        const session = requireSession(req);
+        const token = accountSessionToken(req);
+        const session = await requireSession(req);
+        const previousRevision = session.chatRevision;
         session.chatRevision++;
         delete session.lastQuestion;
+        await updateSession(token, session, previousRevision);
         res.writeHead(204);
         return res.end();
       }
 
       if (req.method === "POST" && path === "/api/chat") {
-        const session = requireSession(req);
+        const token = loginMode
+          ? accountSessionToken(req)
+          : /^Bearer ([A-Za-z0-9_-]{43})$/i.exec(req.headers.authorization ?? "")?.[1];
+        const session = await requireSession(req);
         const { role, chatRevision, lastQuestion } = session;
         const value = await readJson(req, "message");
         if (typeof value !== "string" || value.trim().length === 0 || value.length > 500) {
@@ -469,7 +541,7 @@ export function createServer({
           throw new ApiError(403, "ACCESS_DENIED", "Your demo role cannot access the requested information.");
         }
         if (hasKnowledge) {
-          return await integratedChat(res, session, question, matches, chatRevision, lastQuestion);
+          return await integratedChat(res, session, token, question, matches, chatRevision, lastQuestion);
         }
         if (matches.length !== 1) {
           throw new ApiError(422, "TOPIC_REQUIRED", "Ask about one supported company topic at a time.");

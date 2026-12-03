@@ -57,6 +57,8 @@ if (postgresMode) {
     if (options.secureCookies) await postgres.requireNetworkAccounts(pool);
     options.audit = await createPostgresAuditLog(pool);
     options.vault = await createPostgresVault(pool);
+    const { createPostgresSessionStore } = await import("./postgres-sessions.js");
+    options.sessionStore = await createPostgresSessionStore(pool);
     if (integrated) {
       const { createPostgresKnowledge } = await import("./postgres-knowledge.js");
       const embed = process.env.TRUSTGATE_VECTOR_RAG === "1"
@@ -99,14 +101,20 @@ if (openaiMode) {
   }
 }
 const server = createServer(options);
-if (pool) server.once("close", () => { void pool.end(); });
+if (pool) server.once("close", () => {
+  options.sessionStore?.close();
+  void pool.end();
+});
 
 server.on("error", (error) => {
   console.error(error.code === "EADDRINUSE"
     ? `Port ${port} is already in use. Set PORT to a different port.`
     : `Could not start TrustGate: ${error.message}`);
   process.exitCode = 1;
-  if (pool) void pool.end();
+  if (pool) {
+    options.sessionStore?.close();
+    void pool.end();
+  }
 });
 
 server.listen(port, bindHost, () => {

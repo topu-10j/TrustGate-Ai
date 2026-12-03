@@ -23,6 +23,36 @@ function post(body, cookie, origin) {
   };
 }
 
+function sharedAuthState() {
+  const sessions = new Map();
+  let loginAttempts = 0;
+  return {
+    async create(token, session, limit) {
+      if (sessions.size >= limit) {
+        throw Object.assign(new Error("Session limit reached"), { code: "SESSION_LIMIT" });
+      }
+      sessions.set(token, { ...session });
+    },
+    async get(token) {
+      const session = sessions.get(token);
+      return session ? { ...session } : undefined;
+    },
+    async delete(token) {
+      sessions.delete(token);
+    },
+    async update(token, session, expectedRevision) {
+      const current = sessions.get(token);
+      if (!current || current.chatRevision !== expectedRevision) return false;
+      sessions.set(token, { ...session });
+      return true;
+    },
+    async consumeLoginAttempt(_windowMs, limit) {
+      loginAttempts++;
+      return loginAttempts <= limit;
+    }
+  };
+}
+
 test("local login uses stored accounts, not the request role", async (t) => {
   const records = [];
   for (const role of ["intern", "employee", "admin"]) {
@@ -68,6 +98,81 @@ test("local login uses stored accounts, not the request role", async (t) => {
   assert.match(loggedOut.headers.get("set-cookie"), /Max-Age=0/);
   assert.equal((await request("/api/auth/me", { headers: { Cookie: cookies.admin } })).status, 401);
   assert.equal((await request("/api/chat", post(budget, cookies.admin))).status, 401);
+});
+
+test("PostgreSQL-backed session revocation is shared across backend instances", async (t) => {
+  const state = sharedAuthState();
+  const authenticate = async (name) => ({ email: name, role: "admin" });
+  const first = await start(t, { authenticate, accountSource: "postgres", sessionStore: state });
+  const second = await start(t, { authenticate, accountSource: "postgres", sessionStore: state });
+  const login = await first("/api/auth/login", post({ email: email("admin"), password }));
+  const cookie = login.headers.get("set-cookie").split(";")[0];
+
+  assert.equal((await second("/api/auth/me", { headers: { Cookie: cookie } })).status, 200);
+  assert.equal((await second("/api/auth/logout", { method: "POST", headers: { Cookie: cookie } })).status, 204);
+  assert.equal((await first("/api/auth/me", { headers: { Cookie: cookie } })).status, 401);
+});
+
+test("PostgreSQL-backed login throttling is shared across backend instances", async (t) => {
+  const state = sharedAuthState();
+  const authenticate = async () => null;
+  const first = await start(t, { authenticate, accountSource: "postgres", sessionStore: state });
+  const second = await start(t, { authenticate, accountSource: "postgres", sessionStore: state });
+
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const request = attempt % 2 === 0 ? first : second;
+    assert.equal(
+      (await request("/api/auth/login", post({ email: email("missing"), password }))).status,
+      401
+    );
+  }
+  assert.equal(
+    (await second("/api/auth/login", post({ email: email("missing"), password }))).status,
+    429
+  );
+});
+
+test("shared session-store failures fail closed without issuing a cookie", async (t) => {
+  const request = await start(t, {
+    authenticate: async () => ({ email: email("admin"), role: "admin" }),
+    accountSource: "postgres",
+    sessionStore: {
+      async consumeLoginAttempt() { return true; },
+      async create() { throw new Error("database details must not escape"); }
+    }
+  });
+  const response = await request("/api/auth/login", post({ email: email("admin"), password }));
+
+  assert.equal(response.status, 503);
+  assert.deepEqual(await response.json(), {
+    code: "SESSION_STORE_UNAVAILABLE",
+    message: "Sessions are temporarily unavailable."
+  });
+  assert.equal(response.headers.get("set-cookie"), null);
+});
+
+test("shared login limiter failures fail closed without verifying credentials", async (t) => {
+  let verified = false;
+  const request = await start(t, {
+    authenticate: async () => {
+      verified = true;
+      return null;
+    },
+    accountSource: "postgres",
+    sessionStore: {
+      async consumeLoginAttempt() {
+        throw new Error("database details must not escape");
+      }
+    }
+  });
+  const response = await request("/api/auth/login", post({ email: email("admin"), password }));
+
+  assert.equal(response.status, 503);
+  assert.equal(verified, false);
+  assert.deepEqual(await response.json(), {
+    code: "LOGIN_LIMITER_UNAVAILABLE",
+    message: "Login is temporarily unavailable."
+  });
 });
 
 test("cross-origin login and logout are rejected and login attempts are bounded", async (t) => {

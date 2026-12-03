@@ -133,8 +133,13 @@ and HTTPS cookie configuration are separate work.
 
 The default demo (`npm start`) and JSON-backed local login (`npm run start:login`)
 still work. Use the commands below for the separate PostgreSQL-backed mode.
-The frontend login page is separate. Sessions are still held in memory,
-so sign in again after a backend restart.
+The frontend login page is separate. PostgreSQL mode creates shared session and
+login-throttle tables at startup, so authenticated sessions and the login
+attempt limit are shared across backend instances. Session tokens are stored
+only as SHA-256 hashes; sessions expire after 30 minutes or logout. The masked
+follow-up question is retained with the session until it expires; expired rows
+are pruned at startup and periodically. Demo and JSON-backed local login
+continue to keep sessions in process memory.
 
 1. Install PostgreSQL and create a non-superuser login role named
    `trustgate_app` and a database named `trustgate` owned by that role.
