@@ -1,4 +1,8 @@
-const instructionThreats = new Set(["PROMPT_INJECTION", "JAILBREAK"]);
+const instructionThreats = new Set([
+  "PROMPT_INJECTION",
+  "JAILBREAK",
+  "SUSPICIOUS_INSTRUCTION",
+]);
 
 export function shouldBlockChatScan(result) {
   return result.decision === "BLOCK" || (result.decision === "WARN" &&

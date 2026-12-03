@@ -273,10 +273,10 @@ forgets that query without signing the user out. An older response cannot write
 its context back after a reset. Input and excerpts are screened and masked before cloud
 generation; output is screened and masked before returning. Rule-based
 scanning and model responses do not guarantee detection or factual accuracy.
-An integrated chat `WARN` for known prompt injection or jailbreak indicators
-blocks the affected prompt, excerpt, or answer. Other input/output warnings
-can continue after masking and appear in the response as an optional
-`warnings: [{ stage, code: "SCANNER_WARNING", threats }]` array. `stage` is
+An integrated chat `WARN` for prompt injection, jailbreak, or suspicious
+instruction indicators blocks the affected prompt, excerpt, or answer. Other
+input/output warnings can continue after masking and appear in the response as
+an optional `warnings: [{ stage, code: "SCANNER_WARNING", threats }]` array. `stage` is
 `input` or `output`. The standalone `/api/security/scan` scoring is unchanged.
 Chat and standalone scans share four worker slots. Up to 32 additional scans
 can wait for up to eight seconds. A full or expired queue still fails closed.

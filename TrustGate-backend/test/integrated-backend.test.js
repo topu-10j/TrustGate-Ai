@@ -183,6 +183,7 @@ test("integrated chat blocks instruction WARNs, reports other WARNs, and keeps s
   const api = await setup(t, {
     async scanPrompt(text) {
       const threats = /INSTRUCTION_FIXTURE/.test(text) ? ["PROMPT_INJECTION"] :
+        /SUSPICIOUS_FIXTURE/.test(text) ? ["SUSPICIOUS_INSTRUCTION"] :
         /SENSITIVE_FIXTURE/.test(text) ? ["PASSWORD"] : [];
       return { decision: threats.length ? "WARN" : "ALLOW", threats,
         masked_prompt: text.replaceAll("SENSITIVE_FIXTURE", "[MASKED_PASSWORD]") };
@@ -199,14 +200,21 @@ test("integrated chat blocks instruction WARNs, reports other WARNs, and keeps s
   const intern = await api.login("intern");
   const standalone = await intern.post("/api/security/scan", { prompt: "INSTRUCTION_FIXTURE" });
   assert.equal((await standalone.json()).decision, "WARN");
+  const suspiciousStandalone = await intern.post("/api/security/scan", { prompt: "SUSPICIOUS_FIXTURE" });
+  const suspiciousScan = await suspiciousStandalone.json();
+  assert.equal(suspiciousScan.decision, "WARN");
+  assert.deepEqual(suspiciousScan.threats, ["SUSPICIOUS_INSTRUCTION"]);
   for (let i = 0; i < 2; i++) {
     const blocked = await intern.chat("INSTRUCTION_FIXTURE");
     assert.equal(blocked.status, 403);
     assert.equal((await blocked.json()).code, "PROMPT_BLOCKED");
   }
+  const suspiciousBlocked = await intern.chat("SUSPICIOUS_FIXTURE");
+  assert.equal(suspiciousBlocked.status, 403);
+  assert.equal((await suspiciousBlocked.json()).code, "PROMPT_BLOCKED");
   assert.equal(calls.length, 0);
   assert.deepEqual(api.incidents.map(({ type, severity }) => [type, severity]),
-    [["PROMPT_BLOCKED", "medium"], ["PROMPT_BLOCKED", "medium"]]);
+    [["PROMPT_BLOCKED", "medium"], ["PROMPT_BLOCKED", "medium"], ["PROMPT_BLOCKED", "medium"]]);
 
   const allowed = await intern.chat("Museum tours SENSITIVE_FIXTURE");
   assert.equal(allowed.status, 200);
