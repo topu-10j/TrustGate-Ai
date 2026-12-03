@@ -5,8 +5,15 @@ dist/
 !.env.example
 !.env.production.example
 __pycache__/
+*.py[cod]
 *.pyc
+*.pyo
 .pytest_cache/
 .venv/
+venv/
+.coverage
+.coverage.*
+htmlcov/
+.vscode/
 
 /TrustGate-backend/.local-accounts.json
