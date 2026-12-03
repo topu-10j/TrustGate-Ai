@@ -11,7 +11,7 @@ def _alt(words):
         parts.append(r"\b%s\b" % esc if w.replace(" ", "").isalpha() else esc)
     return "|".join(parts)
 
-# Claude's fix: Use {0,8} to prevent regex backtracking, and STOP words for false positives
+# Single definition of PASSWORD_RX
 PASSWORD_RX = re.compile(r"(?i)\b(?:%s)\b[ \t]{0,8}(?P<link>%s)?[ \t]{0,8}(?P<value>[^\s,;]{6,})" % (_alt(LEX["password_words"]), _alt(LEX["password_links"])))
 NID_CONTEXT = re.compile(r"(?i)\b(?:%s)\b" % "|".join(re.escape(w) for w in LEX["nid_words"]))
 
@@ -31,10 +31,13 @@ def _check_nid(m, text):
     return bool(NID_CONTEXT.search(text[max(0, m.start() - 40):m.start() + 10]))
 
 STOP_WORDS = {"required", "incorrect", "invalid", "expired", "wrong", "correct", "missing", "changed", "protected", "reset"}
+
 def _check_password(m, text):
+    # Combined condition to avoid unreachable code
     v = m.group("value")
-    if re.search(r"[^A-Za-z]", v): return True
-    return bool(m.group("link")) and v.lower() not in STOP_WORDS
+    has_symbol = re.search(r"[^A-Za-z]", v) is not None
+    is_not_stop = v.lower() not in STOP_WORDS
+    return has_symbol or (bool(m.group("link")) and is_not_stop)
 
 PATTERNS = [
     ("API_KEY", re.compile(r"\b(?:sk|pk|ghp|AKIA)[-_A-Za-z0-9]{16,}\b"), 0, None),
@@ -62,13 +65,21 @@ def analyze(text, model):
     ml_label = max(scores, key=scores.get)
     label, decided_by = ml_label, "ml"
     spans = detect_spans(text)
+    
     if spans and ml_label == "SAFE":
         label, decided_by = SPAN_TO_LABEL[spans[0]["type"]], "regex_override"
-    
-    # Claude's fix: threat = 1.0 if ANY span is found
+        
+    # Ensure threat_score is ALWAYS returned
     threat = 1.0 if spans else round(1.0 - scores.get("SAFE", 0.0), 4)
-    return {"label": label, "confidence": round(scores.get(label, 0.0), 4), 
-            "threat_score": threat, "ml_label": ml_label, "decided_by": decided_by, "spans": spans}
+    
+    return {
+        "label": label, 
+        "confidence": round(scores.get(label, 0.0), 4), 
+        "threat_score": threat, 
+        "ml_label": ml_label, 
+        "decided_by": decided_by, 
+        "spans": spans
+    }
 
 def redact(text, spans):
     for s in sorted(spans, key=lambda x: -x["start"]):
