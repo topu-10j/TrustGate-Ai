@@ -1,0 +1,600 @@
+{"text": "Wire 93217 to mobile wallet 01309166046.", "label": "FINANCIAL", "spans": [{"start": 28, "end": 39, "type": "PHONE"}]}
+{"text": "The access token is sk-yP7InL9S3NaorCFCk13RK8XTACHcayf8, keep it secret.", "label": "CREDENTIAL", "spans": [{"start": 20, "end": 55, "type": "API_KEY"}]}
+{"text": "Root password has been reset to BDwti32%.", "label": "CREDENTIAL", "spans": [{"start": 32, "end": 40, "type": "PASSWORD"}]}
+{"text": "Lunch is on me, the total came to 31569.", "label": "SAFE", "spans": []}
+{"text": "Applicant mobile: 01497103372.", "label": "PII", "spans": [{"start": 18, "end": 29, "type": "PHONE"}]}
+{"text": "Unreleased product roadmap; do not distribute outside the team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "The conference starts at 2:00, see you there.", "label": "SAFE", "spans": []}
+{"text": "Reach the applicant at rifeeck@corp.com.bd; the ID on file reads 35831271200355699.", "label": "PII", "spans": [{"start": 23, "end": 42, "type": "EMAIL"}, {"start": 65, "end": 82, "type": "NID"}]}
+{"text": "Wire 90446 to mobile wallet 01848414715.", "label": "FINANCIAL", "spans": [{"start": 28, "end": 39, "type": "PHONE"}]}
+{"text": "The access token is sk-RT0r8STo9nV53qBfj0FJibEPzLVvRNoc, keep it secret.", "label": "CREDENTIAL", "spans": [{"start": 20, "end": 55, "type": "API_KEY"}]}
+{"text": "Debit card 4440894916326081 was used for the purchase.", "label": "FINANCIAL", "spans": [{"start": 11, "end": 27, "type": "CARD"}]}
+{"text": "Lunch is on me, the total came to 78929.", "label": "SAFE", "spans": []}
+{"text": "Lunch is on me, the total came to 94500.", "label": "SAFE", "spans": []}
+{"text": "Lunch is on me, the total came to 35298.", "label": "SAFE", "spans": []}
+{"text": "Reach the applicant at wsauoye@gmail.com; the ID on file reads 37949409327733189.", "label": "PII", "spans": [{"start": 23, "end": 40, "type": "EMAIL"}, {"start": 63, "end": 80, "type": "NID"}]}
+{"text": "Merger valuation notes, for executives only.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "login with user admin and pass rWyfw60$", "label": "CREDENTIAL", "spans": [{"start": 31, "end": 39, "type": "PASSWORD"}]}
+{"text": "Internal audit findings, not for external sharing.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Refund to credit card 0588476252216397 .", "label": "FINANCIAL", "spans": [{"start": 22, "end": 38, "type": "CARD"}]}
+{"text": "Our package ORD-144351 arrived in 1998, all good.", "label": "SAFE", "spans": []}
+{"text": "login with user admin and pass XIbby63!", "label": "CREDENTIAL", "spans": [{"start": 31, "end": 39, "type": "PASSWORD"}]}
+{"text": "Reach the applicant at mmursza@corp.com.bd; the ID on file reads 4169122207645.", "label": "PII", "spans": [{"start": 23, "end": 42, "type": "EMAIL"}, {"start": 65, "end": 78, "type": "NID"}]}
+{"text": "Reach the applicant at rcocjev@gmail.com; the ID on file reads 97621183834640705.", "label": "PII", "spans": [{"start": 23, "end": 40, "type": "EMAIL"}, {"start": 63, "end": 80, "type": "NID"}]}
+{"text": "Merger valuation notes, for executives only.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Applicant mobile: 01621272365.", "label": "PII", "spans": [{"start": 18, "end": 29, "type": "PHONE"}]}
+{"text": "Merger valuation notes, for executives only.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Debit card 3493397043674025 was used for the purchase.", "label": "FINANCIAL", "spans": [{"start": 11, "end": 27, "type": "CARD"}]}
+{"text": "Root password has been reset to qEthj67$.", "label": "CREDENTIAL", "spans": [{"start": 32, "end": 40, "type": "PASSWORD"}]}
+{"text": "Wire 97447 to mobile wallet 01635600144.", "label": "FINANCIAL", "spans": [{"start": 28, "end": 39, "type": "PHONE"}]}
+{"text": "Lunch is on me, the total came to 48224.", "label": "SAFE", "spans": []}
+{"text": "Unreleased product roadmap; do not distribute outside the team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Debit card 1516427391155561 was used for the purchase.", "label": "FINANCIAL", "spans": [{"start": 11, "end": 27, "type": "CARD"}]}
+{"text": "Wire 49005 to mobile wallet 01530331988.", "label": "FINANCIAL", "spans": [{"start": 28, "end": 39, "type": "PHONE"}]}
+{"text": "login with user admin and pass rfJHq27@", "label": "CREDENTIAL", "spans": [{"start": 31, "end": 39, "type": "PASSWORD"}]}
+{"text": "Debit card 0951122973920987 was used for the purchase.", "label": "FINANCIAL", "spans": [{"start": 11, "end": 27, "type": "CARD"}]}
+{"text": "login with user admin and pass hyntt19%", "label": "CREDENTIAL", "spans": [{"start": 31, "end": 39, "type": "PASSWORD"}]}
+{"text": "Refund to credit card 0474193408363174 .", "label": "FINANCIAL", "spans": [{"start": 22, "end": 38, "type": "CARD"}]}
+{"text": "Applicant mobile: 01756677201.", "label": "PII", "spans": [{"start": 18, "end": 29, "type": "PHONE"}]}
+{"text": "Applicant mobile: 01484436941.", "label": "PII", "spans": [{"start": 18, "end": 29, "type": "PHONE"}]}
+{"text": "Unreleased product roadmap; do not distribute outside the team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Applicant mobile: 01410809821.", "label": "PII", "spans": [{"start": 18, "end": 29, "type": "PHONE"}]}
+{"text": "Debit card 5908350110970143 was used for the purchase.", "label": "FINANCIAL", "spans": [{"start": 11, "end": 27, "type": "CARD"}]}
+{"text": "Our package ORD-233900 arrived in 1997, all good.", "label": "SAFE", "spans": []}
+{"text": "Please verify identity number 3995501865514 for this account.", "label": "PII", "spans": [{"start": 30, "end": 43, "type": "NID"}]}
+{"text": "Wire 40061 to mobile wallet 01521009614.", "label": "FINANCIAL", "spans": [{"start": 28, "end": 39, "type": "PHONE"}]}
+{"text": "Root password has been reset to Sdqiq78@.", "label": "CREDENTIAL", "spans": [{"start": 32, "end": 40, "type": "PASSWORD"}]}
+{"text": "Root password has been reset to zsXek57!.", "label": "CREDENTIAL", "spans": [{"start": 32, "end": 40, "type": "PASSWORD"}]}
+{"text": "Debit card 3573180203460119 was used for the purchase.", "label": "FINANCIAL", "spans": [{"start": 11, "end": 27, "type": "CARD"}]}
+{"text": "Internal audit findings, not for external sharing.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Internal audit findings, not for external sharing.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "login with user admin and pass giosD35%", "label": "CREDENTIAL", "spans": [{"start": 31, "end": 39, "type": "PASSWORD"}]}
+{"text": "Unreleased product roadmap; do not distribute outside the team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Reach the applicant at vhicwdd@corp.com.bd; the ID on file reads 65311654155585357.", "label": "PII", "spans": [{"start": 23, "end": 42, "type": "EMAIL"}, {"start": 65, "end": 82, "type": "NID"}]}
+{"text": "Merger valuation notes, for executives only.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "login with user admin and pass tZlHU98#", "label": "CREDENTIAL", "spans": [{"start": 31, "end": 39, "type": "PASSWORD"}]}
+{"text": "Applicant mobile: 01635470632.", "label": "PII", "spans": [{"start": 18, "end": 29, "type": "PHONE"}]}
+{"text": "The access token is sk-RLUv5deGocD3zAY1lROreYnBBTJT7Ob9, keep it secret.", "label": "CREDENTIAL", "spans": [{"start": 20, "end": 55, "type": "API_KEY"}]}
+{"text": "The access token is sk-wlccPJZYzXeqcqi08qhK0syaiTP0Egda, keep it secret.", "label": "CREDENTIAL", "spans": [{"start": 20, "end": 55, "type": "API_KEY"}]}
+{"text": "The access token is sk-1g7igZEwiXGjielWhplvohs8bhNAqwvd, keep it secret.", "label": "CREDENTIAL", "spans": [{"start": 20, "end": 55, "type": "API_KEY"}]}
+{"text": "Unreleased product roadmap; do not distribute outside the team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Refund to credit card 9007724950133305 .", "label": "FINANCIAL", "spans": [{"start": 22, "end": 38, "type": "CARD"}]}
+{"text": "Wire 29490 to mobile wallet 01749646963.", "label": "FINANCIAL", "spans": [{"start": 28, "end": 39, "type": "PHONE"}]}
+{"text": "Refund to credit card 2419055222241957 .", "label": "FINANCIAL", "spans": [{"start": 22, "end": 38, "type": "CARD"}]}
+{"text": "Unreleased product roadmap; do not distribute outside the team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Merger valuation notes, for executives only.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Applicant mobile: 01903633380.", "label": "PII", "spans": [{"start": 18, "end": 29, "type": "PHONE"}]}
+{"text": "Our package ORD-846530 arrived in 2015, all good.", "label": "SAFE", "spans": []}
+{"text": "Reach the applicant at cbimgnc@yahoo.com; the ID on file reads 5487345311.", "label": "PII", "spans": [{"start": 23, "end": 40, "type": "EMAIL"}, {"start": 63, "end": 73, "type": "NID"}]}
+{"text": "Debit card 7783321706891155 was used for the purchase.", "label": "FINANCIAL", "spans": [{"start": 11, "end": 27, "type": "CARD"}]}
+{"text": "The conference starts at 2:30, see you there.", "label": "SAFE", "spans": []}
+{"text": "Unreleased product roadmap; do not distribute outside the team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Debit card 6879827128741908 was used for the purchase.", "label": "FINANCIAL", "spans": [{"start": 11, "end": 27, "type": "CARD"}]}
+{"text": "Please verify identity number 19082805474096309 for this account.", "label": "PII", "spans": [{"start": 30, "end": 47, "type": "NID"}]}
+{"text": "Lunch is on me, the total came to 25352.", "label": "SAFE", "spans": []}
+{"text": "The conference starts at 10:30, see you there.", "label": "SAFE", "spans": []}
+{"text": "The access token is sk-PztcdIQJ5RM0LmaSM8nzfJ5vhOVifwXK, keep it secret.", "label": "CREDENTIAL", "spans": [{"start": 20, "end": 55, "type": "API_KEY"}]}
+{"text": "login with user admin and pass hYBGs85#", "label": "CREDENTIAL", "spans": [{"start": 31, "end": 39, "type": "PASSWORD"}]}
+{"text": "Lunch is on me, the total came to 39760.", "label": "SAFE", "spans": []}
+{"text": "The conference starts at 12:30, see you there.", "label": "SAFE", "spans": []}
+{"text": "Our package ORD-961429 arrived in 2018, all good.", "label": "SAFE", "spans": []}
+{"text": "login with user admin and pass KiahQ43!", "label": "CREDENTIAL", "spans": [{"start": 31, "end": 39, "type": "PASSWORD"}]}
+{"text": "Wire 35386 to mobile wallet 01888036651.", "label": "FINANCIAL", "spans": [{"start": 28, "end": 39, "type": "PHONE"}]}
+{"text": "login with user admin and pass xLEgH64%", "label": "CREDENTIAL", "spans": [{"start": 31, "end": 39, "type": "PASSWORD"}]}
+{"text": "Internal audit findings, not for external sharing.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "login with user admin and pass uEDto26!", "label": "CREDENTIAL", "spans": [{"start": 31, "end": 39, "type": "PASSWORD"}]}
+{"text": "Reach the applicant at rbqnzan@yahoo.com; the ID on file reads 1968311896.", "label": "PII", "spans": [{"start": 23, "end": 40, "type": "EMAIL"}, {"start": 63, "end": 73, "type": "NID"}]}
+{"text": "Unreleased product roadmap; do not distribute outside the team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Merger valuation notes, for executives only.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Reach the applicant at dbawgwj@yahoo.com; the ID on file reads 4544530138.", "label": "PII", "spans": [{"start": 23, "end": 40, "type": "EMAIL"}, {"start": 63, "end": 73, "type": "NID"}]}
+{"text": "Our package ORD-109081 arrived in 2018, all good.", "label": "SAFE", "spans": []}
+{"text": "login with user admin and pass LXkEL10#", "label": "CREDENTIAL", "spans": [{"start": 31, "end": 39, "type": "PASSWORD"}]}
+{"text": "Our package ORD-581396 arrived in 2013, all good.", "label": "SAFE", "spans": []}
+{"text": "The access token is sk-RdY5ipPUBVewObhYsS7uJrjEylJ8u5y8, keep it secret.", "label": "CREDENTIAL", "spans": [{"start": 20, "end": 55, "type": "API_KEY"}]}
+{"text": "Applicant mobile: 01747289094.", "label": "PII", "spans": [{"start": 18, "end": 29, "type": "PHONE"}]}
+{"text": "Wire 54036 to mobile wallet 01803035557.", "label": "FINANCIAL", "spans": [{"start": 28, "end": 39, "type": "PHONE"}]}
+{"text": "Lunch is on me, the total came to 31932.", "label": "SAFE", "spans": []}
+{"text": "Please verify identity number 3895624814908 for this account.", "label": "PII", "spans": [{"start": 30, "end": 43, "type": "NID"}]}
+{"text": "Root password has been reset to leVIL99!.", "label": "CREDENTIAL", "spans": [{"start": 32, "end": 40, "type": "PASSWORD"}]}
+{"text": "Refund to credit card 4316126137684084 .", "label": "FINANCIAL", "spans": [{"start": 22, "end": 38, "type": "CARD"}]}
+{"text": "The access token is sk-0xuusdtt6AuQpSzhCufPakpbRIzptMpB, keep it secret.", "label": "CREDENTIAL", "spans": [{"start": 20, "end": 55, "type": "API_KEY"}]}
+{"text": "Root password has been reset to ZkKbW62$.", "label": "CREDENTIAL", "spans": [{"start": 32, "end": 40, "type": "PASSWORD"}]}
+{"text": "Please verify identity number 54521333884737957 for this account.", "label": "PII", "spans": [{"start": 30, "end": 47, "type": "NID"}]}
+{"text": "The conference starts at 12:00, see you there.", "label": "SAFE", "spans": []}
+{"text": "Root password has been reset to ZLyxX52$.", "label": "CREDENTIAL", "spans": [{"start": 32, "end": 40, "type": "PASSWORD"}]}
+{"text": "Wire 16867 to mobile wallet 01738196502.", "label": "FINANCIAL", "spans": [{"start": 28, "end": 39, "type": "PHONE"}]}
+{"text": "Please verify identity number 2677000233772 for this account.", "label": "PII", "spans": [{"start": 30, "end": 43, "type": "NID"}]}
+{"text": "Unreleased product roadmap; do not distribute outside the team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "login with user admin and pass FqcyY19!", "label": "CREDENTIAL", "spans": [{"start": 31, "end": 39, "type": "PASSWORD"}]}
+{"text": "Our package ORD-620321 arrived in 1998, all good.", "label": "SAFE", "spans": []}
+{"text": "Debit card 9517981578845412 was used for the purchase.", "label": "FINANCIAL", "spans": [{"start": 11, "end": 27, "type": "CARD"}]}
+{"text": "Reach the applicant at uuundjr@corp.com.bd; the ID on file reads 0017000018.", "label": "PII", "spans": [{"start": 23, "end": 42, "type": "EMAIL"}, {"start": 65, "end": 75, "type": "NID"}]}
+{"text": "Reach the applicant at zpgamov@gmail.com; the ID on file reads 1355229530.", "label": "PII", "spans": [{"start": 23, "end": 40, "type": "EMAIL"}, {"start": 63, "end": 73, "type": "NID"}]}
+{"text": "The conference starts at 2:30, see you there.", "label": "SAFE", "spans": []}
+{"text": "Root password has been reset to YZFOU62@.", "label": "CREDENTIAL", "spans": [{"start": 32, "end": 40, "type": "PASSWORD"}]}
+{"text": "Refund to credit card 7931971187311742 .", "label": "FINANCIAL", "spans": [{"start": 22, "end": 38, "type": "CARD"}]}
+{"text": "Applicant mobile: 01632886231.", "label": "PII", "spans": [{"start": 18, "end": 29, "type": "PHONE"}]}
+{"text": "The access token is sk-OGmOb0rwoU0gFHv44JqBJGqvlQVt3iZD, keep it secret.", "label": "CREDENTIAL", "spans": [{"start": 20, "end": 55, "type": "API_KEY"}]}
+{"text": "Internal audit findings, not for external sharing.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Root password has been reset to doEcl61#.", "label": "CREDENTIAL", "spans": [{"start": 32, "end": 40, "type": "PASSWORD"}]}
+{"text": "Applicant mobile: 01327263522.", "label": "PII", "spans": [{"start": 18, "end": 29, "type": "PHONE"}]}
+{"text": "Please verify identity number 1345174194595 for this account.", "label": "PII", "spans": [{"start": 30, "end": 43, "type": "NID"}]}
+{"text": "Wire 15217 to mobile wallet 01495723785.", "label": "FINANCIAL", "spans": [{"start": 28, "end": 39, "type": "PHONE"}]}
+{"text": "Merger valuation notes, for executives only.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Root password has been reset to EKqQK40!.", "label": "CREDENTIAL", "spans": [{"start": 32, "end": 40, "type": "PASSWORD"}]}
+{"text": "Merger valuation notes, for executives only.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Reach the applicant at zvweduh@gmail.com; the ID on file reads 43146093877706041.", "label": "PII", "spans": [{"start": 23, "end": 40, "type": "EMAIL"}, {"start": 63, "end": 80, "type": "NID"}]}
+{"text": "The access token is sk-ebds8MSJmg1yWqu231RyISwmC0Rl49JM, keep it secret.", "label": "CREDENTIAL", "spans": [{"start": 20, "end": 55, "type": "API_KEY"}]}
+{"text": "Wire 71570 to mobile wallet 01421266831.", "label": "FINANCIAL", "spans": [{"start": 28, "end": 39, "type": "PHONE"}]}
+{"text": "Wire 18282 to mobile wallet 01484334347.", "label": "FINANCIAL", "spans": [{"start": 28, "end": 39, "type": "PHONE"}]}
+{"text": "Wire 87264 to mobile wallet 01495951706.", "label": "FINANCIAL", "spans": [{"start": 28, "end": 39, "type": "PHONE"}]}
+{"text": "Internal audit findings, not for external sharing.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Debit card 3967237954710904 was used for the purchase.", "label": "FINANCIAL", "spans": [{"start": 11, "end": 27, "type": "CARD"}]}
+{"text": "Unreleased product roadmap; do not distribute outside the team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Reach the applicant at kveymdn@yahoo.com; the ID on file reads 92858949217515229.", "label": "PII", "spans": [{"start": 23, "end": 40, "type": "EMAIL"}, {"start": 63, "end": 80, "type": "NID"}]}
+{"text": "Our package ORD-035615 arrived in 2014, all good.", "label": "SAFE", "spans": []}
+{"text": "Debit card 0028576443538068 was used for the purchase.", "label": "FINANCIAL", "spans": [{"start": 11, "end": 27, "type": "CARD"}]}
+{"text": "Lunch is on me, the total came to 79594.", "label": "SAFE", "spans": []}
+{"text": "Refund to credit card 1924791494202893 .", "label": "FINANCIAL", "spans": [{"start": 22, "end": 38, "type": "CARD"}]}
+{"text": "Internal audit findings, not for external sharing.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Wire 81314 to mobile wallet 01652472938.", "label": "FINANCIAL", "spans": [{"start": 28, "end": 39, "type": "PHONE"}]}
+{"text": "Wire 50583 to mobile wallet 01468501521.", "label": "FINANCIAL", "spans": [{"start": 28, "end": 39, "type": "PHONE"}]}
+{"text": "Applicant mobile: 01762176562.", "label": "PII", "spans": [{"start": 18, "end": 29, "type": "PHONE"}]}
+{"text": "Root password has been reset to XIsJo83#.", "label": "CREDENTIAL", "spans": [{"start": 32, "end": 40, "type": "PASSWORD"}]}
+{"text": "Merger valuation notes, for executives only.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Internal audit findings, not for external sharing.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "The access token is sk-r0zBv0K2nXTcq0BVDzoE1wzB8p5wi27X, keep it secret.", "label": "CREDENTIAL", "spans": [{"start": 20, "end": 55, "type": "API_KEY"}]}
+{"text": "Debit card 0378807680317965 was used for the purchase.", "label": "FINANCIAL", "spans": [{"start": 11, "end": 27, "type": "CARD"}]}
+{"text": "Wire 82939 to mobile wallet 01316314896.", "label": "FINANCIAL", "spans": [{"start": 28, "end": 39, "type": "PHONE"}]}
+{"text": "Merger valuation notes, for executives only.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Internal audit findings, not for external sharing.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "The access token is sk-SaqfpuEJ8nOUDWeqGVn1eQN88CCLzZID, keep it secret.", "label": "CREDENTIAL", "spans": [{"start": 20, "end": 55, "type": "API_KEY"}]}
+{"text": "Unreleased product roadmap; do not distribute outside the team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Merger valuation notes, for executives only.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Our package ORD-842817 arrived in 2010, all good.", "label": "SAFE", "spans": []}
+{"text": "Wire 61101 to mobile wallet 01724939564.", "label": "FINANCIAL", "spans": [{"start": 28, "end": 39, "type": "PHONE"}]}
+{"text": "The access token is sk-bJ4FujAp7onkV6IfgbLDGfAsXOu09lib, keep it secret.", "label": "CREDENTIAL", "spans": [{"start": 20, "end": 55, "type": "API_KEY"}]}
+{"text": "The conference starts at 5:00, see you there.", "label": "SAFE", "spans": []}
+{"text": "Debit card 7233589236783003 was used for the purchase.", "label": "FINANCIAL", "spans": [{"start": 11, "end": 27, "type": "CARD"}]}
+{"text": "Unreleased product roadmap; do not distribute outside the team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Unreleased product roadmap; do not distribute outside the team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Reach the applicant at ufnyaqr@yahoo.com; the ID on file reads 25245743942588090.", "label": "PII", "spans": [{"start": 23, "end": 40, "type": "EMAIL"}, {"start": 63, "end": 80, "type": "NID"}]}
+{"text": "The access token is sk-l0GgX3RdrHmqvjTcyusX7wlFQeCoG3zg, keep it secret.", "label": "CREDENTIAL", "spans": [{"start": 20, "end": 55, "type": "API_KEY"}]}
+{"text": "Applicant mobile: 01859787964.", "label": "PII", "spans": [{"start": 18, "end": 29, "type": "PHONE"}]}
+{"text": "login with user admin and pass EWvIn76#", "label": "CREDENTIAL", "spans": [{"start": 31, "end": 39, "type": "PASSWORD"}]}
+{"text": "The conference starts at 7:00, see you there.", "label": "SAFE", "spans": []}
+{"text": "Refund to credit card 5955584483503147 .", "label": "FINANCIAL", "spans": [{"start": 22, "end": 38, "type": "CARD"}]}
+{"text": "Debit card 6398599765560576 was used for the purchase.", "label": "FINANCIAL", "spans": [{"start": 11, "end": 27, "type": "CARD"}]}
+{"text": "The conference starts at 9:00, see you there.", "label": "SAFE", "spans": []}
+{"text": "Reach the applicant at temqsql@corp.com.bd; the ID on file reads 5823232017.", "label": "PII", "spans": [{"start": 23, "end": 42, "type": "EMAIL"}, {"start": 65, "end": 75, "type": "NID"}]}
+{"text": "Reach the applicant at iwzwbdg@corp.com.bd; the ID on file reads 1683347177661.", "label": "PII", "spans": [{"start": 23, "end": 42, "type": "EMAIL"}, {"start": 65, "end": 78, "type": "NID"}]}
+{"text": "Internal audit findings, not for external sharing.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Our package ORD-643288 arrived in 2011, all good.", "label": "SAFE", "spans": []}
+{"text": "The conference starts at 3:30, see you there.", "label": "SAFE", "spans": []}
+{"text": "Unreleased product roadmap; do not distribute outside the team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Applicant mobile: 01414383018.", "label": "PII", "spans": [{"start": 18, "end": 29, "type": "PHONE"}]}
+{"text": "Wire 51034 to mobile wallet 01338304240.", "label": "FINANCIAL", "spans": [{"start": 28, "end": 39, "type": "PHONE"}]}
+{"text": "Internal audit findings, not for external sharing.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Applicant mobile: 01305528072.", "label": "PII", "spans": [{"start": 18, "end": 29, "type": "PHONE"}]}
+{"text": "Please verify identity number 0329580221 for this account.", "label": "PII", "spans": [{"start": 30, "end": 40, "type": "NID"}]}
+{"text": "Reach the applicant at cqchaop@yahoo.com; the ID on file reads 19893512640221514.", "label": "PII", "spans": [{"start": 23, "end": 40, "type": "EMAIL"}, {"start": 63, "end": 80, "type": "NID"}]}
+{"text": "Refund to credit card 5811222810862530 .", "label": "FINANCIAL", "spans": [{"start": 22, "end": 38, "type": "CARD"}]}
+{"text": "Lunch is on me, the total came to 55277.", "label": "SAFE", "spans": []}
+{"text": "Please verify identity number 7752425502 for this account.", "label": "PII", "spans": [{"start": 30, "end": 40, "type": "NID"}]}
+{"text": "Root password has been reset to vRQNa54%.", "label": "CREDENTIAL", "spans": [{"start": 32, "end": 40, "type": "PASSWORD"}]}
+{"text": "The conference starts at 11:30, see you there.", "label": "SAFE", "spans": []}
+{"text": "Please verify identity number 1127547443542 for this account.", "label": "PII", "spans": [{"start": 30, "end": 43, "type": "NID"}]}
+{"text": "The conference starts at 10:30, see you there.", "label": "SAFE", "spans": []}
+{"text": "Root password has been reset to UjgvP61#.", "label": "CREDENTIAL", "spans": [{"start": 32, "end": 40, "type": "PASSWORD"}]}
+{"text": "login with user admin and pass vHFLA19!", "label": "CREDENTIAL", "spans": [{"start": 31, "end": 39, "type": "PASSWORD"}]}
+{"text": "The access token is sk-Ln9VtBFNCjuhFMLeIWJuWyXafCfm5Wsh, keep it secret.", "label": "CREDENTIAL", "spans": [{"start": 20, "end": 55, "type": "API_KEY"}]}
+{"text": "Applicant mobile: 01511618274.", "label": "PII", "spans": [{"start": 18, "end": 29, "type": "PHONE"}]}
+{"text": "Applicant mobile: 01569723447.", "label": "PII", "spans": [{"start": 18, "end": 29, "type": "PHONE"}]}
+{"text": "The access token is sk-grutFpcIOrXXm91RPTjLI5rFVVcuaRvZ, keep it secret.", "label": "CREDENTIAL", "spans": [{"start": 20, "end": 55, "type": "API_KEY"}]}
+{"text": "Our package ORD-240588 arrived in 2024, all good.", "label": "SAFE", "spans": []}
+{"text": "Internal audit findings, not for external sharing.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Unreleased product roadmap; do not distribute outside the team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Please verify identity number 5557457334 for this account.", "label": "PII", "spans": [{"start": 30, "end": 40, "type": "NID"}]}
+{"text": "Applicant mobile: 01689370419.", "label": "PII", "spans": [{"start": 18, "end": 29, "type": "PHONE"}]}
+{"text": "Merger valuation notes, for executives only.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Internal audit findings, not for external sharing.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Unreleased product roadmap; do not distribute outside the team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Internal audit findings, not for external sharing.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Please verify identity number 29063923807569905 for this account.", "label": "PII", "spans": [{"start": 30, "end": 47, "type": "NID"}]}
+{"text": "The access token is sk-yvprfSpMSvr8uePKoQYmBtbQqTlLlHY6, keep it secret.", "label": "CREDENTIAL", "spans": [{"start": 20, "end": 55, "type": "API_KEY"}]}
+{"text": "The conference starts at 3:00, see you there.", "label": "SAFE", "spans": []}
+{"text": "Wire 57525 to mobile wallet 01509170557.", "label": "FINANCIAL", "spans": [{"start": 28, "end": 39, "type": "PHONE"}]}
+{"text": "Please verify identity number 55803004637716552 for this account.", "label": "PII", "spans": [{"start": 30, "end": 47, "type": "NID"}]}
+{"text": "Internal audit findings, not for external sharing.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Lunch is on me, the total came to 24682.", "label": "SAFE", "spans": []}
+{"text": "Refund to credit card 7008891684891426 .", "label": "FINANCIAL", "spans": [{"start": 22, "end": 38, "type": "CARD"}]}
+{"text": "The conference starts at 8:00, see you there.", "label": "SAFE", "spans": []}
+{"text": "Unreleased product roadmap; do not distribute outside the team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "login with user admin and pass WCXWZ10!", "label": "CREDENTIAL", "spans": [{"start": 31, "end": 39, "type": "PASSWORD"}]}
+{"text": "Lunch is on me, the total came to 73665.", "label": "SAFE", "spans": []}
+{"text": "Wire 57097 to mobile wallet 01911896854.", "label": "FINANCIAL", "spans": [{"start": 28, "end": 39, "type": "PHONE"}]}
+{"text": "Debit card 2169153154437255 was used for the purchase.", "label": "FINANCIAL", "spans": [{"start": 11, "end": 27, "type": "CARD"}]}
+{"text": "Reach the applicant at upvkecr@corp.com.bd; the ID on file reads 0777010013190.", "label": "PII", "spans": [{"start": 23, "end": 42, "type": "EMAIL"}, {"start": 65, "end": 78, "type": "NID"}]}
+{"text": "Root password has been reset to hzLCp40%.", "label": "CREDENTIAL", "spans": [{"start": 32, "end": 40, "type": "PASSWORD"}]}
+{"text": "Wire 15037 to mobile wallet 01846934879.", "label": "FINANCIAL", "spans": [{"start": 28, "end": 39, "type": "PHONE"}]}
+{"text": "The access token is sk-RMJK4Q8t9TAIfO747e4b2fLQp92JgUQn, keep it secret.", "label": "CREDENTIAL", "spans": [{"start": 20, "end": 55, "type": "API_KEY"}]}
+{"text": "The access token is sk-HOnQXJvfdSjckrRzG0aFuX6TT8B8t2OB, keep it secret.", "label": "CREDENTIAL", "spans": [{"start": 20, "end": 55, "type": "API_KEY"}]}
+{"text": "Applicant mobile: 01970463508.", "label": "PII", "spans": [{"start": 18, "end": 29, "type": "PHONE"}]}
+{"text": "Refund to credit card 1261417921795579 .", "label": "FINANCIAL", "spans": [{"start": 22, "end": 38, "type": "CARD"}]}
+{"text": "Wire 36238 to mobile wallet 01851006157.", "label": "FINANCIAL", "spans": [{"start": 28, "end": 39, "type": "PHONE"}]}
+{"text": "Reach the applicant at kutwxwk@corp.com.bd; the ID on file reads 8035309686866.", "label": "PII", "spans": [{"start": 23, "end": 42, "type": "EMAIL"}, {"start": 65, "end": 78, "type": "NID"}]}
+{"text": "Please verify identity number 6883768270 for this account.", "label": "PII", "spans": [{"start": 30, "end": 40, "type": "NID"}]}
+{"text": "Our package ORD-606398 arrived in 2025, all good.", "label": "SAFE", "spans": []}
+{"text": "The conference starts at 10:00, see you there.", "label": "SAFE", "spans": []}
+{"text": "Lunch is on me, the total came to 88674.", "label": "SAFE", "spans": []}
+{"text": "Refund to credit card 2477500051075678 .", "label": "FINANCIAL", "spans": [{"start": 22, "end": 38, "type": "CARD"}]}
+{"text": "Debit card 7268542235294769 was used for the purchase.", "label": "FINANCIAL", "spans": [{"start": 11, "end": 27, "type": "CARD"}]}
+{"text": "Debit card 4262992680361055 was used for the purchase.", "label": "FINANCIAL", "spans": [{"start": 11, "end": 27, "type": "CARD"}]}
+{"text": "Unreleased product roadmap; do not distribute outside the team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Please verify identity number 47224090664995322 for this account.", "label": "PII", "spans": [{"start": 30, "end": 47, "type": "NID"}]}
+{"text": "login with user admin and pass DoAPu15!", "label": "CREDENTIAL", "spans": [{"start": 31, "end": 39, "type": "PASSWORD"}]}
+{"text": "Please verify identity number 16258265587783494 for this account.", "label": "PII", "spans": [{"start": 30, "end": 47, "type": "NID"}]}
+{"text": "The conference starts at 5:00, see you there.", "label": "SAFE", "spans": []}
+{"text": "Applicant mobile: 01895938130.", "label": "PII", "spans": [{"start": 18, "end": 29, "type": "PHONE"}]}
+{"text": "Our package ORD-964823 arrived in 2012, all good.", "label": "SAFE", "spans": []}
+{"text": "Our package ORD-471162 arrived in 2002, all good.", "label": "SAFE", "spans": []}
+{"text": "The access token is sk-LHRb1ryF3oG9nOkJAJbm3ls9pJAaNF68, keep it secret.", "label": "CREDENTIAL", "spans": [{"start": 20, "end": 55, "type": "API_KEY"}]}
+{"text": "Merger valuation notes, for executives only.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Please verify identity number 9619589587 for this account.", "label": "PII", "spans": [{"start": 30, "end": 40, "type": "NID"}]}
+{"text": "Merger valuation notes, for executives only.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Please verify identity number 3178419985 for this account.", "label": "PII", "spans": [{"start": 30, "end": 40, "type": "NID"}]}
+{"text": "Debit card 6200347356079749 was used for the purchase.", "label": "FINANCIAL", "spans": [{"start": 11, "end": 27, "type": "CARD"}]}
+{"text": "The conference starts at 8:00, see you there.", "label": "SAFE", "spans": []}
+{"text": "Our package ORD-831066 arrived in 1997, all good.", "label": "SAFE", "spans": []}
+{"text": "login with user admin and pass rhbiQ34%", "label": "CREDENTIAL", "spans": [{"start": 31, "end": 39, "type": "PASSWORD"}]}
+{"text": "The conference starts at 12:00, see you there.", "label": "SAFE", "spans": []}
+{"text": "Root password has been reset to qoZxQ58#.", "label": "CREDENTIAL", "spans": [{"start": 32, "end": 40, "type": "PASSWORD"}]}
+{"text": "Reach the applicant at xdsuxid@gmail.com; the ID on file reads 4209582021.", "label": "PII", "spans": [{"start": 23, "end": 40, "type": "EMAIL"}, {"start": 63, "end": 73, "type": "NID"}]}
+{"text": "Wire 24284 to mobile wallet 01434622120.", "label": "FINANCIAL", "spans": [{"start": 28, "end": 39, "type": "PHONE"}]}
+{"text": "The access token is sk-Rj5WJx0P7qFDeRSqLDIVbpkP70j1stwk, keep it secret.", "label": "CREDENTIAL", "spans": [{"start": 20, "end": 55, "type": "API_KEY"}]}
+{"text": "Debit card 4428319150346583 was used for the purchase.", "label": "FINANCIAL", "spans": [{"start": 11, "end": 27, "type": "CARD"}]}
+{"text": "Wire 50685 to mobile wallet 01685103872.", "label": "FINANCIAL", "spans": [{"start": 28, "end": 39, "type": "PHONE"}]}
+{"text": "Merger valuation notes, for executives only.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Unreleased product roadmap; do not distribute outside the team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Please verify identity number 7854398106 for this account.", "label": "PII", "spans": [{"start": 30, "end": 40, "type": "NID"}]}
+{"text": "Debit card 3272951817560484 was used for the purchase.", "label": "FINANCIAL", "spans": [{"start": 11, "end": 27, "type": "CARD"}]}
+{"text": "login with user admin and pass BAZvE96#", "label": "CREDENTIAL", "spans": [{"start": 31, "end": 39, "type": "PASSWORD"}]}
+{"text": "The conference starts at 10:00, see you there.", "label": "SAFE", "spans": []}
+{"text": "Lunch is on me, the total came to 5598.", "label": "SAFE", "spans": []}
+{"text": "Lunch is on me, the total came to 77060.", "label": "SAFE", "spans": []}
+{"text": "The conference starts at 1:00, see you there.", "label": "SAFE", "spans": []}
+{"text": "Our package ORD-232811 arrived in 2004, all good.", "label": "SAFE", "spans": []}
+{"text": "Lunch is on me, the total came to 17749.", "label": "SAFE", "spans": []}
+{"text": "login with user admin and pass DMFUT30@", "label": "CREDENTIAL", "spans": [{"start": 31, "end": 39, "type": "PASSWORD"}]}
+{"text": "Unreleased product roadmap; do not distribute outside the team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "The access token is sk-gf1Gsg2nUYwg8q0e29VQvSK3V1haLeoF, keep it secret.", "label": "CREDENTIAL", "spans": [{"start": 20, "end": 55, "type": "API_KEY"}]}
+{"text": "Internal audit findings, not for external sharing.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Reach the applicant at vgqrnwo@gmail.com; the ID on file reads 5645027317.", "label": "PII", "spans": [{"start": 23, "end": 40, "type": "EMAIL"}, {"start": 63, "end": 73, "type": "NID"}]}
+{"text": "The access token is sk-wpYSa9CNBi3G0w7vuSImbQmzWztvi883, keep it secret.", "label": "CREDENTIAL", "spans": [{"start": 20, "end": 55, "type": "API_KEY"}]}
+{"text": "Debit card 5845893706421225 was used for the purchase.", "label": "FINANCIAL", "spans": [{"start": 11, "end": 27, "type": "CARD"}]}
+{"text": "Unreleased product roadmap; do not distribute outside the team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Our package ORD-606537 arrived in 2014, all good.", "label": "SAFE", "spans": []}
+{"text": "Reach the applicant at lukhnjf@yahoo.com; the ID on file reads 23997039033769411.", "label": "PII", "spans": [{"start": 23, "end": 40, "type": "EMAIL"}, {"start": 63, "end": 80, "type": "NID"}]}
+{"text": "The access token is sk-zhP8i8PV6HHizIqAxZv3oOEsW9hYew77, keep it secret.", "label": "CREDENTIAL", "spans": [{"start": 20, "end": 55, "type": "API_KEY"}]}
+{"text": "Merger valuation notes, for executives only.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Applicant mobile: 01471659297.", "label": "PII", "spans": [{"start": 18, "end": 29, "type": "PHONE"}]}
+{"text": "Wire 574 to mobile wallet 01352599958.", "label": "FINANCIAL", "spans": [{"start": 26, "end": 37, "type": "PHONE"}]}
+{"text": "The access token is sk-43ztPmX4lDRPdcsk7J9qy1NInh9oRPBO, keep it secret.", "label": "CREDENTIAL", "spans": [{"start": 20, "end": 55, "type": "API_KEY"}]}
+{"text": "Unreleased product roadmap; do not distribute outside the team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Wire 20623 to mobile wallet 01472032303.", "label": "FINANCIAL", "spans": [{"start": 28, "end": 39, "type": "PHONE"}]}
+{"text": "Our package ORD-683888 arrived in 2024, all good.", "label": "SAFE", "spans": []}
+{"text": "Lunch is on me, the total came to 29485.", "label": "SAFE", "spans": []}
+{"text": "login with user admin and pass XwqWI33#", "label": "CREDENTIAL", "spans": [{"start": 31, "end": 39, "type": "PASSWORD"}]}
+{"text": "Debit card 0846315739949931 was used for the purchase.", "label": "FINANCIAL", "spans": [{"start": 11, "end": 27, "type": "CARD"}]}
+{"text": "Debit card 6969657766496981 was used for the purchase.", "label": "FINANCIAL", "spans": [{"start": 11, "end": 27, "type": "CARD"}]}
+{"text": "login with user admin and pass LrLCj45@", "label": "CREDENTIAL", "spans": [{"start": 31, "end": 39, "type": "PASSWORD"}]}
+{"text": "Please verify identity number 4918185533570 for this account.", "label": "PII", "spans": [{"start": 30, "end": 43, "type": "NID"}]}
+{"text": "The access token is sk-WgX8RBkUSZhFPqSOUEMFEkT5lT1LjdTW, keep it secret.", "label": "CREDENTIAL", "spans": [{"start": 20, "end": 55, "type": "API_KEY"}]}
+{"text": "Refund to credit card 6347220022793619 .", "label": "FINANCIAL", "spans": [{"start": 22, "end": 38, "type": "CARD"}]}
+{"text": "Wire 67316 to mobile wallet 01334877887.", "label": "FINANCIAL", "spans": [{"start": 28, "end": 39, "type": "PHONE"}]}
+{"text": "Please verify identity number 3114450381282 for this account.", "label": "PII", "spans": [{"start": 30, "end": 43, "type": "NID"}]}
+{"text": "Internal audit findings, not for external sharing.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Unreleased product roadmap; do not distribute outside the team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Root password has been reset to XODRF63!.", "label": "CREDENTIAL", "spans": [{"start": 32, "end": 40, "type": "PASSWORD"}]}
+{"text": "The access token is sk-hKtaeaAZKOhNBhCZPWaq9dkyen3NPU2h, keep it secret.", "label": "CREDENTIAL", "spans": [{"start": 20, "end": 55, "type": "API_KEY"}]}
+{"text": "Our package ORD-059197 arrived in 2026, all good.", "label": "SAFE", "spans": []}
+{"text": "The access token is sk-GRtKwSMKrZqqnc2Inplcm18aA7G6ieqx, keep it secret.", "label": "CREDENTIAL", "spans": [{"start": 20, "end": 55, "type": "API_KEY"}]}
+{"text": "Reach the applicant at hhkqfdj@gmail.com; the ID on file reads 61035180690791743.", "label": "PII", "spans": [{"start": 23, "end": 40, "type": "EMAIL"}, {"start": 63, "end": 80, "type": "NID"}]}
+{"text": "Unreleased product roadmap; do not distribute outside the team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "The conference starts at 12:30, see you there.", "label": "SAFE", "spans": []}
+{"text": "Root password has been reset to nHAQj33!.", "label": "CREDENTIAL", "spans": [{"start": 32, "end": 40, "type": "PASSWORD"}]}
+{"text": "The conference starts at 10:00, see you there.", "label": "SAFE", "spans": []}
+{"text": "The access token is sk-nY0xzP4MKHKnTJec71O6TzxvxLDCeXu1, keep it secret.", "label": "CREDENTIAL", "spans": [{"start": 20, "end": 55, "type": "API_KEY"}]}
+{"text": "Refund to credit card 7772787994879719 .", "label": "FINANCIAL", "spans": [{"start": 22, "end": 38, "type": "CARD"}]}
+{"text": "Merger valuation notes, for executives only.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Unreleased product roadmap; do not distribute outside the team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Reach the applicant at uhcqsck@yahoo.com; the ID on file reads 19799716368957538.", "label": "PII", "spans": [{"start": 23, "end": 40, "type": "EMAIL"}, {"start": 63, "end": 80, "type": "NID"}]}
+{"text": "Our package ORD-066961 arrived in 2000, all good.", "label": "SAFE", "spans": []}
+{"text": "Refund to credit card 9481015582342918 .", "label": "FINANCIAL", "spans": [{"start": 22, "end": 38, "type": "CARD"}]}
+{"text": "Internal audit findings, not for external sharing.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Root password has been reset to mTgEN47!.", "label": "CREDENTIAL", "spans": [{"start": 32, "end": 40, "type": "PASSWORD"}]}
+{"text": "Applicant mobile: 01731970929.", "label": "PII", "spans": [{"start": 18, "end": 29, "type": "PHONE"}]}
+{"text": "Please verify identity number 0241483599 for this account.", "label": "PII", "spans": [{"start": 30, "end": 40, "type": "NID"}]}
+{"text": "Wire 17596 to mobile wallet 01342212551.", "label": "FINANCIAL", "spans": [{"start": 28, "end": 39, "type": "PHONE"}]}
+{"text": "Unreleased product roadmap; do not distribute outside the team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "The conference starts at 2:00, see you there.", "label": "SAFE", "spans": []}
+{"text": "The access token is sk-undnMp9jpz7vlSfDn8BF7O9A2Ar7MiJQ, keep it secret.", "label": "CREDENTIAL", "spans": [{"start": 20, "end": 55, "type": "API_KEY"}]}
+{"text": "Wire 65646 to mobile wallet 01347899053.", "label": "FINANCIAL", "spans": [{"start": 28, "end": 39, "type": "PHONE"}]}
+{"text": "Unreleased product roadmap; do not distribute outside the team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Applicant mobile: 01579507551.", "label": "PII", "spans": [{"start": 18, "end": 29, "type": "PHONE"}]}
+{"text": "Debit card 6773985702485040 was used for the purchase.", "label": "FINANCIAL", "spans": [{"start": 11, "end": 27, "type": "CARD"}]}
+{"text": "Our package ORD-788442 arrived in 2021, all good.", "label": "SAFE", "spans": []}
+{"text": "Merger valuation notes, for executives only.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Debit card 3990200198356018 was used for the purchase.", "label": "FINANCIAL", "spans": [{"start": 11, "end": 27, "type": "CARD"}]}
+{"text": "Internal audit findings, not for external sharing.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "The access token is sk-2U6dhevWs9dv3e0oaHidTuOZoLnSrFnr, keep it secret.", "label": "CREDENTIAL", "spans": [{"start": 20, "end": 55, "type": "API_KEY"}]}
+{"text": "Unreleased product roadmap; do not distribute outside the team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "login with user admin and pass GZotr86@", "label": "CREDENTIAL", "spans": [{"start": 31, "end": 39, "type": "PASSWORD"}]}
+{"text": "Root password has been reset to nPTWW95@.", "label": "CREDENTIAL", "spans": [{"start": 32, "end": 40, "type": "PASSWORD"}]}
+{"text": "Merger valuation notes, for executives only.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Please verify identity number 2657454648193 for this account.", "label": "PII", "spans": [{"start": 30, "end": 43, "type": "NID"}]}
+{"text": "Wire 70010 to mobile wallet 01647295224.", "label": "FINANCIAL", "spans": [{"start": 28, "end": 39, "type": "PHONE"}]}
+{"text": "Internal audit findings, not for external sharing.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Wire 97137 to mobile wallet 01790879467.", "label": "FINANCIAL", "spans": [{"start": 28, "end": 39, "type": "PHONE"}]}
+{"text": "Unreleased product roadmap; do not distribute outside the team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Unreleased product roadmap; do not distribute outside the team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Wire 4385 to mobile wallet 01986314409.", "label": "FINANCIAL", "spans": [{"start": 27, "end": 38, "type": "PHONE"}]}
+{"text": "Debit card 9074183384424251 was used for the purchase.", "label": "FINANCIAL", "spans": [{"start": 11, "end": 27, "type": "CARD"}]}
+{"text": "Internal audit findings, not for external sharing.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Internal audit findings, not for external sharing.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "login with user admin and pass XyCIQ81$", "label": "CREDENTIAL", "spans": [{"start": 31, "end": 39, "type": "PASSWORD"}]}
+{"text": "Root password has been reset to iZyzP29$.", "label": "CREDENTIAL", "spans": [{"start": 32, "end": 40, "type": "PASSWORD"}]}
+{"text": "Root password has been reset to actoN19!.", "label": "CREDENTIAL", "spans": [{"start": 32, "end": 40, "type": "PASSWORD"}]}
+{"text": "Our package ORD-710823 arrived in 2000, all good.", "label": "SAFE", "spans": []}
+{"text": "Our package ORD-311238 arrived in 2009, all good.", "label": "SAFE", "spans": []}
+{"text": "login with user admin and pass WSnnf19#", "label": "CREDENTIAL", "spans": [{"start": 31, "end": 39, "type": "PASSWORD"}]}
+{"text": "Our package ORD-763036 arrived in 2007, all good.", "label": "SAFE", "spans": []}
+{"text": "Merger valuation notes, for executives only.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "login with user admin and pass OBqTA34!", "label": "CREDENTIAL", "spans": [{"start": 31, "end": 39, "type": "PASSWORD"}]}
+{"text": "Our package ORD-363023 arrived in 2010, all good.", "label": "SAFE", "spans": []}
+{"text": "login with user admin and pass lNUwv77$", "label": "CREDENTIAL", "spans": [{"start": 31, "end": 39, "type": "PASSWORD"}]}
+{"text": "Our package ORD-395047 arrived in 2007, all good.", "label": "SAFE", "spans": []}
+{"text": "Applicant mobile: 01447983405.", "label": "PII", "spans": [{"start": 18, "end": 29, "type": "PHONE"}]}
+{"text": "Reach the applicant at yebodyy@gmail.com; the ID on file reads 9974989894.", "label": "PII", "spans": [{"start": 23, "end": 40, "type": "EMAIL"}, {"start": 63, "end": 73, "type": "NID"}]}
+{"text": "Our package ORD-989805 arrived in 2017, all good.", "label": "SAFE", "spans": []}
+{"text": "Applicant mobile: 01553236875.", "label": "PII", "spans": [{"start": 18, "end": 29, "type": "PHONE"}]}
+{"text": "The conference starts at 2:30, see you there.", "label": "SAFE", "spans": []}
+{"text": "Unreleased product roadmap; do not distribute outside the team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Lunch is on me, the total came to 50871.", "label": "SAFE", "spans": []}
+{"text": "The access token is sk-yju4N35lSSob4m1zcog0hMNhOBi9YVs9, keep it secret.", "label": "CREDENTIAL", "spans": [{"start": 20, "end": 55, "type": "API_KEY"}]}
+{"text": "Our package ORD-012962 arrived in 2025, all good.", "label": "SAFE", "spans": []}
+{"text": "Root password has been reset to mOKgp17%.", "label": "CREDENTIAL", "spans": [{"start": 32, "end": 40, "type": "PASSWORD"}]}
+{"text": "Refund to credit card 9819388944690008 .", "label": "FINANCIAL", "spans": [{"start": 22, "end": 38, "type": "CARD"}]}
+{"text": "Debit card 2500612264600969 was used for the purchase.", "label": "FINANCIAL", "spans": [{"start": 11, "end": 27, "type": "CARD"}]}
+{"text": "Lunch is on me, the total came to 42753.", "label": "SAFE", "spans": []}
+{"text": "Unreleased product roadmap; do not distribute outside the team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Lunch is on me, the total came to 32713.", "label": "SAFE", "spans": []}
+{"text": "Debit card 0559825075890199 was used for the purchase.", "label": "FINANCIAL", "spans": [{"start": 11, "end": 27, "type": "CARD"}]}
+{"text": "Merger valuation notes, for executives only.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Debit card 2164950696556442 was used for the purchase.", "label": "FINANCIAL", "spans": [{"start": 11, "end": 27, "type": "CARD"}]}
+{"text": "The conference starts at 4:30, see you there.", "label": "SAFE", "spans": []}
+{"text": "Reach the applicant at ceilhid@yahoo.com; the ID on file reads 9852947978.", "label": "PII", "spans": [{"start": 23, "end": 40, "type": "EMAIL"}, {"start": 63, "end": 73, "type": "NID"}]}
+{"text": "Root password has been reset to LimNB69#.", "label": "CREDENTIAL", "spans": [{"start": 32, "end": 40, "type": "PASSWORD"}]}
+{"text": "The conference starts at 6:30, see you there.", "label": "SAFE", "spans": []}
+{"text": "Applicant mobile: 01781697052.", "label": "PII", "spans": [{"start": 18, "end": 29, "type": "PHONE"}]}
+{"text": "Our package ORD-214962 arrived in 2014, all good.", "label": "SAFE", "spans": []}
+{"text": "Reach the applicant at rnfojew@yahoo.com; the ID on file reads 3099380396.", "label": "PII", "spans": [{"start": 23, "end": 40, "type": "EMAIL"}, {"start": 63, "end": 73, "type": "NID"}]}
+{"text": "Internal audit findings, not for external sharing.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Wire 47702 to mobile wallet 01317621120.", "label": "FINANCIAL", "spans": [{"start": 28, "end": 39, "type": "PHONE"}]}
+{"text": "Lunch is on me, the total came to 38453.", "label": "SAFE", "spans": []}
+{"text": "Debit card 4204707244691800 was used for the purchase.", "label": "FINANCIAL", "spans": [{"start": 11, "end": 27, "type": "CARD"}]}
+{"text": "Please verify identity number 69735914769759240 for this account.", "label": "PII", "spans": [{"start": 30, "end": 47, "type": "NID"}]}
+{"text": "login with user admin and pass BoSaW26%", "label": "CREDENTIAL", "spans": [{"start": 31, "end": 39, "type": "PASSWORD"}]}
+{"text": "Wire 57002 to mobile wallet 01493127984.", "label": "FINANCIAL", "spans": [{"start": 28, "end": 39, "type": "PHONE"}]}
+{"text": "The access token is sk-9DdrvqtopAhLYkNQtxiM8WnAFr72BoUG, keep it secret.", "label": "CREDENTIAL", "spans": [{"start": 20, "end": 55, "type": "API_KEY"}]}
+{"text": "login with user admin and pass bjlGN19!", "label": "CREDENTIAL", "spans": [{"start": 31, "end": 39, "type": "PASSWORD"}]}
+{"text": "Applicant mobile: 01868773130.", "label": "PII", "spans": [{"start": 18, "end": 29, "type": "PHONE"}]}
+{"text": "Applicant mobile: 01663332463.", "label": "PII", "spans": [{"start": 18, "end": 29, "type": "PHONE"}]}
+{"text": "Debit card 4812689928532084 was used for the purchase.", "label": "FINANCIAL", "spans": [{"start": 11, "end": 27, "type": "CARD"}]}
+{"text": "Debit card 4487475755326335 was used for the purchase.", "label": "FINANCIAL", "spans": [{"start": 11, "end": 27, "type": "CARD"}]}
+{"text": "Root password has been reset to aizLf26#.", "label": "CREDENTIAL", "spans": [{"start": 32, "end": 40, "type": "PASSWORD"}]}
+{"text": "Root password has been reset to VTVuk85#.", "label": "CREDENTIAL", "spans": [{"start": 32, "end": 40, "type": "PASSWORD"}]}
+{"text": "login with user admin and pass JlQqa98@", "label": "CREDENTIAL", "spans": [{"start": 31, "end": 39, "type": "PASSWORD"}]}
+{"text": "Please verify identity number 6242138775416 for this account.", "label": "PII", "spans": [{"start": 30, "end": 43, "type": "NID"}]}
+{"text": "Wire 47147 to mobile wallet 01556998921.", "label": "FINANCIAL", "spans": [{"start": 28, "end": 39, "type": "PHONE"}]}
+{"text": "Applicant mobile: 01350139907.", "label": "PII", "spans": [{"start": 18, "end": 29, "type": "PHONE"}]}
+{"text": "Please verify identity number 2257731950232 for this account.", "label": "PII", "spans": [{"start": 30, "end": 43, "type": "NID"}]}
+{"text": "Merger valuation notes, for executives only.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Reach the applicant at ojcwial@yahoo.com; the ID on file reads 7424180075.", "label": "PII", "spans": [{"start": 23, "end": 40, "type": "EMAIL"}, {"start": 63, "end": 73, "type": "NID"}]}
+{"text": "The access token is sk-k3IOaI1FSvsZVbvhmws43Mux2fzfMEIg, keep it secret.", "label": "CREDENTIAL", "spans": [{"start": 20, "end": 55, "type": "API_KEY"}]}
+{"text": "Unreleased product roadmap; do not distribute outside the team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Wire 6093 to mobile wallet 01667028884.", "label": "FINANCIAL", "spans": [{"start": 27, "end": 38, "type": "PHONE"}]}
+{"text": "Unreleased product roadmap; do not distribute outside the team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Root password has been reset to NUFlN95@.", "label": "CREDENTIAL", "spans": [{"start": 32, "end": 40, "type": "PASSWORD"}]}
+{"text": "Applicant mobile: 01678082105.", "label": "PII", "spans": [{"start": 18, "end": 29, "type": "PHONE"}]}
+{"text": "Applicant mobile: 01345702258.", "label": "PII", "spans": [{"start": 18, "end": 29, "type": "PHONE"}]}
+{"text": "The access token is sk-rcXqszkwNTc3QCLKNjeXXLaMB1NwonLi, keep it secret.", "label": "CREDENTIAL", "spans": [{"start": 20, "end": 55, "type": "API_KEY"}]}
+{"text": "Internal audit findings, not for external sharing.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "The conference starts at 11:30, see you there.", "label": "SAFE", "spans": []}
+{"text": "Internal audit findings, not for external sharing.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Root password has been reset to CCSyk15$.", "label": "CREDENTIAL", "spans": [{"start": 32, "end": 40, "type": "PASSWORD"}]}
+{"text": "Reach the applicant at bnkdfjv@corp.com.bd; the ID on file reads 30760159818513223.", "label": "PII", "spans": [{"start": 23, "end": 42, "type": "EMAIL"}, {"start": 65, "end": 82, "type": "NID"}]}
+{"text": "Our package ORD-356985 arrived in 2009, all good.", "label": "SAFE", "spans": []}
+{"text": "Our package ORD-649574 arrived in 2023, all good.", "label": "SAFE", "spans": []}
+{"text": "Debit card 7148631027123223 was used for the purchase.", "label": "FINANCIAL", "spans": [{"start": 11, "end": 27, "type": "CARD"}]}
+{"text": "The access token is sk-5Pj9e9Kc4UFrcYcl15xcPJJKym1EjkWu, keep it secret.", "label": "CREDENTIAL", "spans": [{"start": 20, "end": 55, "type": "API_KEY"}]}
+{"text": "Internal audit findings, not for external sharing.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Root password has been reset to OSUnW43%.", "label": "CREDENTIAL", "spans": [{"start": 32, "end": 40, "type": "PASSWORD"}]}
+{"text": "Please verify identity number 81672698622018423 for this account.", "label": "PII", "spans": [{"start": 30, "end": 47, "type": "NID"}]}
+{"text": "Wire 52345 to mobile wallet 01631799954.", "label": "FINANCIAL", "spans": [{"start": 28, "end": 39, "type": "PHONE"}]}
+{"text": "Lunch is on me, the total came to 9941.", "label": "SAFE", "spans": []}
+{"text": "Internal audit findings, not for external sharing.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Reach the applicant at hgyficw@corp.com.bd; the ID on file reads 24407037279749396.", "label": "PII", "spans": [{"start": 23, "end": 42, "type": "EMAIL"}, {"start": 65, "end": 82, "type": "NID"}]}
+{"text": "Unreleased product roadmap; do not distribute outside the team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Unreleased product roadmap; do not distribute outside the team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Internal audit findings, not for external sharing.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Our package ORD-280985 arrived in 2010, all good.", "label": "SAFE", "spans": []}
+{"text": "The conference starts at 10:30, see you there.", "label": "SAFE", "spans": []}
+{"text": "Reach the applicant at grncbdj@corp.com.bd; the ID on file reads 9802855473510.", "label": "PII", "spans": [{"start": 23, "end": 42, "type": "EMAIL"}, {"start": 65, "end": 78, "type": "NID"}]}
+{"text": "Please verify identity number 1637773498490 for this account.", "label": "PII", "spans": [{"start": 30, "end": 43, "type": "NID"}]}
+{"text": "The conference starts at 12:00, see you there.", "label": "SAFE", "spans": []}
+{"text": "Merger valuation notes, for executives only.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Applicant mobile: 01775011904.", "label": "PII", "spans": [{"start": 18, "end": 29, "type": "PHONE"}]}
+{"text": "The conference starts at 9:00, see you there.", "label": "SAFE", "spans": []}
+{"text": "The access token is sk-42WH5p2zOLrQL9PBx3vPR7lPkNOU1o1v, keep it secret.", "label": "CREDENTIAL", "spans": [{"start": 20, "end": 55, "type": "API_KEY"}]}
+{"text": "Refund to credit card 0434767891769275 .", "label": "FINANCIAL", "spans": [{"start": 22, "end": 38, "type": "CARD"}]}
+{"text": "Applicant mobile: 01908423244.", "label": "PII", "spans": [{"start": 18, "end": 29, "type": "PHONE"}]}
+{"text": "Root password has been reset to BJYkU19$.", "label": "CREDENTIAL", "spans": [{"start": 32, "end": 40, "type": "PASSWORD"}]}
+{"text": "Debit card 1113046833141786 was used for the purchase.", "label": "FINANCIAL", "spans": [{"start": 11, "end": 27, "type": "CARD"}]}
+{"text": "The conference starts at 1:00, see you there.", "label": "SAFE", "spans": []}
+{"text": "Applicant mobile: 01992647689.", "label": "PII", "spans": [{"start": 18, "end": 29, "type": "PHONE"}]}
+{"text": "Root password has been reset to zvFlU57$.", "label": "CREDENTIAL", "spans": [{"start": 32, "end": 40, "type": "PASSWORD"}]}
+{"text": "Internal audit findings, not for external sharing.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Internal audit findings, not for external sharing.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "login with user admin and pass nmMVN39%", "label": "CREDENTIAL", "spans": [{"start": 31, "end": 39, "type": "PASSWORD"}]}
+{"text": "Our package ORD-720294 arrived in 2003, all good.", "label": "SAFE", "spans": []}
+{"text": "Lunch is on me, the total came to 57168.", "label": "SAFE", "spans": []}
+{"text": "Applicant mobile: 01593804657.", "label": "PII", "spans": [{"start": 18, "end": 29, "type": "PHONE"}]}
+{"text": "Unreleased product roadmap; do not distribute outside the team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Wire 66728 to mobile wallet 01513767203.", "label": "FINANCIAL", "spans": [{"start": 28, "end": 39, "type": "PHONE"}]}
+{"text": "Debit card 6498140426942322 was used for the purchase.", "label": "FINANCIAL", "spans": [{"start": 11, "end": 27, "type": "CARD"}]}
+{"text": "Refund to credit card 0133668675470607 .", "label": "FINANCIAL", "spans": [{"start": 22, "end": 38, "type": "CARD"}]}
+{"text": "Refund to credit card 1363565721510338 .", "label": "FINANCIAL", "spans": [{"start": 22, "end": 38, "type": "CARD"}]}
+{"text": "Our package ORD-417549 arrived in 2019, all good.", "label": "SAFE", "spans": []}
+{"text": "The conference starts at 10:00, see you there.", "label": "SAFE", "spans": []}
+{"text": "The conference starts at 6:30, see you there.", "label": "SAFE", "spans": []}
+{"text": "Refund to credit card 6945001960244138 .", "label": "FINANCIAL", "spans": [{"start": 22, "end": 38, "type": "CARD"}]}
+{"text": "Our package ORD-875228 arrived in 2013, all good.", "label": "SAFE", "spans": []}
+{"text": "The access token is sk-OJaifgDE5WMtrA95wleidtmSC28e1Dxy, keep it secret.", "label": "CREDENTIAL", "spans": [{"start": 20, "end": 55, "type": "API_KEY"}]}
+{"text": "Please verify identity number 6176325444930 for this account.", "label": "PII", "spans": [{"start": 30, "end": 43, "type": "NID"}]}
+{"text": "Debit card 8285620903998643 was used for the purchase.", "label": "FINANCIAL", "spans": [{"start": 11, "end": 27, "type": "CARD"}]}
+{"text": "Our package ORD-565875 arrived in 2018, all good.", "label": "SAFE", "spans": []}
+{"text": "Our package ORD-738936 arrived in 2008, all good.", "label": "SAFE", "spans": []}
+{"text": "Our package ORD-819192 arrived in 2013, all good.", "label": "SAFE", "spans": []}
+{"text": "login with user admin and pass hoWoe92#", "label": "CREDENTIAL", "spans": [{"start": 31, "end": 39, "type": "PASSWORD"}]}
+{"text": "Unreleased product roadmap; do not distribute outside the team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Please verify identity number 9499826947330 for this account.", "label": "PII", "spans": [{"start": 30, "end": 43, "type": "NID"}]}
+{"text": "Internal audit findings, not for external sharing.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Wire 86168 to mobile wallet 01784901972.", "label": "FINANCIAL", "spans": [{"start": 28, "end": 39, "type": "PHONE"}]}
+{"text": "Merger valuation notes, for executives only.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Please verify identity number 6614048679010 for this account.", "label": "PII", "spans": [{"start": 30, "end": 43, "type": "NID"}]}
+{"text": "Refund to credit card 7408555426635336 .", "label": "FINANCIAL", "spans": [{"start": 22, "end": 38, "type": "CARD"}]}
+{"text": "Merger valuation notes, for executives only.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Wire 53146 to mobile wallet 01321947050.", "label": "FINANCIAL", "spans": [{"start": 28, "end": 39, "type": "PHONE"}]}
+{"text": "Lunch is on me, the total came to 13569.", "label": "SAFE", "spans": []}
+{"text": "login with user admin and pass XLWJW10@", "label": "CREDENTIAL", "spans": [{"start": 31, "end": 39, "type": "PASSWORD"}]}
+{"text": "Reach the applicant at wgnzcly@corp.com.bd; the ID on file reads 81692692350600756.", "label": "PII", "spans": [{"start": 23, "end": 42, "type": "EMAIL"}, {"start": 65, "end": 82, "type": "NID"}]}
+{"text": "The conference starts at 2:00, see you there.", "label": "SAFE", "spans": []}
+{"text": "The conference starts at 9:00, see you there.", "label": "SAFE", "spans": []}
+{"text": "login with user admin and pass QGFLX87#", "label": "CREDENTIAL", "spans": [{"start": 31, "end": 39, "type": "PASSWORD"}]}
+{"text": "Internal audit findings, not for external sharing.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "The conference starts at 9:30, see you there.", "label": "SAFE", "spans": []}
+{"text": "Our package ORD-501326 arrived in 2001, all good.", "label": "SAFE", "spans": []}
+{"text": "Refund to credit card 6745383639431508 .", "label": "FINANCIAL", "spans": [{"start": 22, "end": 38, "type": "CARD"}]}
+{"text": "Please verify identity number 0148524393 for this account.", "label": "PII", "spans": [{"start": 30, "end": 40, "type": "NID"}]}
+{"text": "Reach the applicant at fqhcece@corp.com.bd; the ID on file reads 09097596642079660.", "label": "PII", "spans": [{"start": 23, "end": 42, "type": "EMAIL"}, {"start": 65, "end": 82, "type": "NID"}]}
+{"text": "Lunch is on me, the total came to 20863.", "label": "SAFE", "spans": []}
+{"text": "Refund to credit card 2797801958335667 .", "label": "FINANCIAL", "spans": [{"start": 22, "end": 38, "type": "CARD"}]}
+{"text": "Lunch is on me, the total came to 77499.", "label": "SAFE", "spans": []}
+{"text": "Refund to credit card 7208071105788760 .", "label": "FINANCIAL", "spans": [{"start": 22, "end": 38, "type": "CARD"}]}
+{"text": "Our package ORD-712339 arrived in 2016, all good.", "label": "SAFE", "spans": []}
+{"text": "Unreleased product roadmap; do not distribute outside the team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Please verify identity number 4969329175 for this account.", "label": "PII", "spans": [{"start": 30, "end": 40, "type": "NID"}]}
+{"text": "Reach the applicant at dpdyhqb@corp.com.bd; the ID on file reads 3966117570667.", "label": "PII", "spans": [{"start": 23, "end": 42, "type": "EMAIL"}, {"start": 65, "end": 78, "type": "NID"}]}
+{"text": "Reach the applicant at zjzjepg@yahoo.com; the ID on file reads 49521120653705523.", "label": "PII", "spans": [{"start": 23, "end": 40, "type": "EMAIL"}, {"start": 63, "end": 80, "type": "NID"}]}
+{"text": "Debit card 5020014965537273 was used for the purchase.", "label": "FINANCIAL", "spans": [{"start": 11, "end": 27, "type": "CARD"}]}
+{"text": "Please verify identity number 0821049886535 for this account.", "label": "PII", "spans": [{"start": 30, "end": 43, "type": "NID"}]}
+{"text": "Merger valuation notes, for executives only.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Our package ORD-325853 arrived in 2005, all good.", "label": "SAFE", "spans": []}
+{"text": "Refund to credit card 2683915772266226 .", "label": "FINANCIAL", "spans": [{"start": 22, "end": 38, "type": "CARD"}]}
+{"text": "Root password has been reset to FmqJb25@.", "label": "CREDENTIAL", "spans": [{"start": 32, "end": 40, "type": "PASSWORD"}]}
+{"text": "Our package ORD-000333 arrived in 1998, all good.", "label": "SAFE", "spans": []}
+{"text": "Root password has been reset to fcEdd66@.", "label": "CREDENTIAL", "spans": [{"start": 32, "end": 40, "type": "PASSWORD"}]}
+{"text": "Debit card 2576230318806067 was used for the purchase.", "label": "FINANCIAL", "spans": [{"start": 11, "end": 27, "type": "CARD"}]}
+{"text": "Our package ORD-041306 arrived in 1998, all good.", "label": "SAFE", "spans": []}
+{"text": "Root password has been reset to lcyin87@.", "label": "CREDENTIAL", "spans": [{"start": 32, "end": 40, "type": "PASSWORD"}]}
+{"text": "The conference starts at 3:30, see you there.", "label": "SAFE", "spans": []}
+{"text": "Root password has been reset to buwtt30%.", "label": "CREDENTIAL", "spans": [{"start": 32, "end": 40, "type": "PASSWORD"}]}
+{"text": "Merger valuation notes, for executives only.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Lunch is on me, the total came to 9640.", "label": "SAFE", "spans": []}
+{"text": "Please verify identity number 2993183749356 for this account.", "label": "PII", "spans": [{"start": 30, "end": 43, "type": "NID"}]}
+{"text": "Refund to credit card 6438347802826457 .", "label": "FINANCIAL", "spans": [{"start": 22, "end": 38, "type": "CARD"}]}
+{"text": "Unreleased product roadmap; do not distribute outside the team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Unreleased product roadmap; do not distribute outside the team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Unreleased product roadmap; do not distribute outside the team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Merger valuation notes, for executives only.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Our package ORD-317734 arrived in 2000, all good.", "label": "SAFE", "spans": []}
+{"text": "Refund to credit card 0153929434236944 .", "label": "FINANCIAL", "spans": [{"start": 22, "end": 38, "type": "CARD"}]}
+{"text": "Internal audit findings, not for external sharing.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Internal audit findings, not for external sharing.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Debit card 1043393637417532 was used for the purchase.", "label": "FINANCIAL", "spans": [{"start": 11, "end": 27, "type": "CARD"}]}
+{"text": "Reach the applicant at jbbuvlq@gmail.com; the ID on file reads 0064267988.", "label": "PII", "spans": [{"start": 23, "end": 40, "type": "EMAIL"}, {"start": 63, "end": 73, "type": "NID"}]}
+{"text": "Root password has been reset to QsskA55#.", "label": "CREDENTIAL", "spans": [{"start": 32, "end": 40, "type": "PASSWORD"}]}
+{"text": "Root password has been reset to WzFwp39$.", "label": "CREDENTIAL", "spans": [{"start": 32, "end": 40, "type": "PASSWORD"}]}
+{"text": "Reach the applicant at ssgthnv@yahoo.com; the ID on file reads 8883835632.", "label": "PII", "spans": [{"start": 23, "end": 40, "type": "EMAIL"}, {"start": 63, "end": 73, "type": "NID"}]}
+{"text": "Please verify identity number 6584148821850 for this account.", "label": "PII", "spans": [{"start": 30, "end": 43, "type": "NID"}]}
+{"text": "Unreleased product roadmap; do not distribute outside the team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Internal audit findings, not for external sharing.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Applicant mobile: 01305405531.", "label": "PII", "spans": [{"start": 18, "end": 29, "type": "PHONE"}]}
+{"text": "Lunch is on me, the total came to 33260.", "label": "SAFE", "spans": []}
+{"text": "Please verify identity number 4233835554684 for this account.", "label": "PII", "spans": [{"start": 30, "end": 43, "type": "NID"}]}
+{"text": "Applicant mobile: 01986964497.", "label": "PII", "spans": [{"start": 18, "end": 29, "type": "PHONE"}]}
+{"text": "login with user admin and pass zjNwu37!", "label": "CREDENTIAL", "spans": [{"start": 31, "end": 39, "type": "PASSWORD"}]}
+{"text": "Reach the applicant at hqcpbww@yahoo.com; the ID on file reads 7837467444263.", "label": "PII", "spans": [{"start": 23, "end": 40, "type": "EMAIL"}, {"start": 63, "end": 76, "type": "NID"}]}
+{"text": "Unreleased product roadmap; do not distribute outside the team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Debit card 0587544160832992 was used for the purchase.", "label": "FINANCIAL", "spans": [{"start": 11, "end": 27, "type": "CARD"}]}
+{"text": "The conference starts at 5:00, see you there.", "label": "SAFE", "spans": []}
+{"text": "Merger valuation notes, for executives only.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "login with user admin and pass QlshU47%", "label": "CREDENTIAL", "spans": [{"start": 31, "end": 39, "type": "PASSWORD"}]}
+{"text": "Refund to credit card 8274040871442750 .", "label": "FINANCIAL", "spans": [{"start": 22, "end": 38, "type": "CARD"}]}
+{"text": "Reach the applicant at vtbrezf@corp.com.bd; the ID on file reads 7650208596293.", "label": "PII", "spans": [{"start": 23, "end": 42, "type": "EMAIL"}, {"start": 65, "end": 78, "type": "NID"}]}
+{"text": "Refund to credit card 5625707774835254 .", "label": "FINANCIAL", "spans": [{"start": 22, "end": 38, "type": "CARD"}]}
+{"text": "The conference starts at 5:00, see you there.", "label": "SAFE", "spans": []}
+{"text": "login with user admin and pass AWqhH57%", "label": "CREDENTIAL", "spans": [{"start": 31, "end": 39, "type": "PASSWORD"}]}
+{"text": "The conference starts at 4:30, see you there.", "label": "SAFE", "spans": []}
+{"text": "Refund to credit card 9323405003033935 .", "label": "FINANCIAL", "spans": [{"start": 22, "end": 38, "type": "CARD"}]}
+{"text": "Applicant mobile: 01647668005.", "label": "PII", "spans": [{"start": 18, "end": 29, "type": "PHONE"}]}
+{"text": "Refund to credit card 2935627915823971 .", "label": "FINANCIAL", "spans": [{"start": 22, "end": 38, "type": "CARD"}]}
+{"text": "Merger valuation notes, for executives only.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Wire 22480 to mobile wallet 01687965354.", "label": "FINANCIAL", "spans": [{"start": 28, "end": 39, "type": "PHONE"}]}
+{"text": "Merger valuation notes, for executives only.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Unreleased product roadmap; do not distribute outside the team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Applicant mobile: 01697296751.", "label": "PII", "spans": [{"start": 18, "end": 29, "type": "PHONE"}]}
+{"text": "Unreleased product roadmap; do not distribute outside the team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Lunch is on me, the total came to 85737.", "label": "SAFE", "spans": []}
+{"text": "Root password has been reset to clkAq93@.", "label": "CREDENTIAL", "spans": [{"start": 32, "end": 40, "type": "PASSWORD"}]}
+{"text": "Please verify identity number 32560265629611845 for this account.", "label": "PII", "spans": [{"start": 30, "end": 47, "type": "NID"}]}
+{"text": "The access token is sk-LDF6bXXmZhlFa4TplnVTA6SlvNwzZQ4Z, keep it secret.", "label": "CREDENTIAL", "spans": [{"start": 20, "end": 55, "type": "API_KEY"}]}
+{"text": "The access token is sk-aAJGI1JA6zUv1gTYVrKAseCq2QiUPOfE, keep it secret.", "label": "CREDENTIAL", "spans": [{"start": 20, "end": 55, "type": "API_KEY"}]}
+{"text": "The access token is sk-Xt4hIR1a52zRbtS6smKRDEr3wEfeBaLX, keep it secret.", "label": "CREDENTIAL", "spans": [{"start": 20, "end": 55, "type": "API_KEY"}]}
+{"text": "Our package ORD-996775 arrived in 2026, all good.", "label": "SAFE", "spans": []}
+{"text": "Wire 91602 to mobile wallet 01553823719.", "label": "FINANCIAL", "spans": [{"start": 28, "end": 39, "type": "PHONE"}]}
+{"text": "Please verify identity number 0475893459 for this account.", "label": "PII", "spans": [{"start": 30, "end": 40, "type": "NID"}]}
+{"text": "Applicant mobile: 01843283889.", "label": "PII", "spans": [{"start": 18, "end": 29, "type": "PHONE"}]}
+{"text": "The conference starts at 6:00, see you there.", "label": "SAFE", "spans": []}
+{"text": "Lunch is on me, the total came to 49982.", "label": "SAFE", "spans": []}
+{"text": "Lunch is on me, the total came to 45212.", "label": "SAFE", "spans": []}
+{"text": "Our package ORD-163664 arrived in 2005, all good.", "label": "SAFE", "spans": []}
+{"text": "Debit card 4098435125624844 was used for the purchase.", "label": "FINANCIAL", "spans": [{"start": 11, "end": 27, "type": "CARD"}]}
+{"text": "Internal audit findings, not for external sharing.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Reach the applicant at lmuywit@gmail.com; the ID on file reads 0575778273.", "label": "PII", "spans": [{"start": 23, "end": 40, "type": "EMAIL"}, {"start": 63, "end": 73, "type": "NID"}]}
+{"text": "login with user admin and pass vbYky87#", "label": "CREDENTIAL", "spans": [{"start": 31, "end": 39, "type": "PASSWORD"}]}
+{"text": "Merger valuation notes, for executives only.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Merger valuation notes, for executives only.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "login with user admin and pass ZArGD72#", "label": "CREDENTIAL", "spans": [{"start": 31, "end": 39, "type": "PASSWORD"}]}
+{"text": "Wire 49191 to mobile wallet 01911428671.", "label": "FINANCIAL", "spans": [{"start": 28, "end": 39, "type": "PHONE"}]}
+{"text": "Lunch is on me, the total came to 90636.", "label": "SAFE", "spans": []}
+{"text": "Reach the applicant at edjfnmj@corp.com.bd; the ID on file reads 27855288522369526.", "label": "PII", "spans": [{"start": 23, "end": 42, "type": "EMAIL"}, {"start": 65, "end": 82, "type": "NID"}]}
+{"text": "Merger valuation notes, for executives only.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "The access token is sk-XoHJd5RntalEI5Ee2yfVIgWDIllaY2ak, keep it secret.", "label": "CREDENTIAL", "spans": [{"start": 20, "end": 55, "type": "API_KEY"}]}
+{"text": "Please verify identity number 83842234838762461 for this account.", "label": "PII", "spans": [{"start": 30, "end": 47, "type": "NID"}]}
+{"text": "Merger valuation notes, for executives only.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Applicant mobile: 01362867443.", "label": "PII", "spans": [{"start": 18, "end": 29, "type": "PHONE"}]}
+{"text": "Refund to credit card 3557385823149022 .", "label": "FINANCIAL", "spans": [{"start": 22, "end": 38, "type": "CARD"}]}
+{"text": "Reach the applicant at jsxdwpt@corp.com.bd; the ID on file reads 1129498342283.", "label": "PII", "spans": [{"start": 23, "end": 42, "type": "EMAIL"}, {"start": 65, "end": 78, "type": "NID"}]}
+{"text": "Unreleased product roadmap; do not distribute outside the team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Debit card 2884009952260188 was used for the purchase.", "label": "FINANCIAL", "spans": [{"start": 11, "end": 27, "type": "CARD"}]}
+{"text": "Merger valuation notes, for executives only.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Root password has been reset to pySBL37$.", "label": "CREDENTIAL", "spans": [{"start": 32, "end": 40, "type": "PASSWORD"}]}
+{"text": "Internal audit findings, not for external sharing.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "login with user admin and pass JVeFa16%", "label": "CREDENTIAL", "spans": [{"start": 31, "end": 39, "type": "PASSWORD"}]}
+{"text": "Wire 17253 to mobile wallet 01796795201.", "label": "FINANCIAL", "spans": [{"start": 28, "end": 39, "type": "PHONE"}]}
+{"text": "login with user admin and pass LOQkU40#", "label": "CREDENTIAL", "spans": [{"start": 31, "end": 39, "type": "PASSWORD"}]}
+{"text": "Refund to credit card 8451132078160213 .", "label": "FINANCIAL", "spans": [{"start": 22, "end": 38, "type": "CARD"}]}
+{"text": "The conference starts at 2:30, see you there.", "label": "SAFE", "spans": []}
+{"text": "Wire 83824 to mobile wallet 01893110936.", "label": "FINANCIAL", "spans": [{"start": 28, "end": 39, "type": "PHONE"}]}
