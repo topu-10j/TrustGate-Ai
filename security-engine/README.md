@@ -49,10 +49,11 @@ SECURITY_ENGINE_README.md
   safety-filter evasion, refusal suppression, and removal of ethical limits.
 - `security_engine.py` — detects contextual suspicious instructions and
   orchestrates all detectors, masking, and scoring.
-- `sensitive_data.py` — detects demo API-key formats, context-labelled
-  passwords/secrets, email addresses, Bangladesh mobile numbers, demo tokens,
-  test-account identifiers, and private-key blocks. Returned metadata contains
-  category placeholders and character positions, never the matched values.
+- `sensitive_data.py` — detects demo and selected live/prod `sk` API-key
+  formats, context-labelled passwords/secrets, email addresses, Bangladesh
+  mobile numbers, demo tokens, test-account identifiers, and private-key
+  blocks. Returned metadata contains category placeholders and character
+  positions, never the matched values.
 - `risk_scoring.py` — centralizes threat weights, aggregation, risk bands, and
   decisions.
 - `prompt_scanner.py` — stable backend-facing `scan_prompt` and
@@ -212,9 +213,9 @@ To run only this package's test file:
 - Educational-context handling is heuristic and can have false positives or
   false negatives. A detector result should be combined with authorization,
   policy enforcement, and model/backend safeguards.
-- API-key detection intentionally focuses on demo formats or values with
-  credential labels. It does not attempt to validate credentials or recognize
-  every provider's key format.
+- API-key detection supports demo formats, selected live/prod `sk` prefixes,
+  and values with credential labels. It does not validate credentials or
+  recognize every provider's key format.
 - Phone detection currently targets common digit-only Bangladesh mobile
   formats; other national formats and formatted variants are outside its scope.
 - Risk scores are deterministic policy signals, not calibrated probabilities

@@ -24,6 +24,10 @@ _MASKED_PLACEHOLDER = re.compile(r"^\[MASKED_[A-Z_]+\]$")
 
 API_KEY_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(r"\bsk-(?:test|demo)-[A-Za-z0-9_-]{8,}\b", re.IGNORECASE),
+    re.compile(
+        r"\bsk[-_](?:live|prod(?:uction)?)[-_][A-Za-z0-9_-]{8,}\b",
+        re.IGNORECASE,
+    ),
     re.compile(r"\bapi_(?:test|demo)_[A-Za-z0-9_-]{8,}\b", re.IGNORECASE),
     re.compile(r"\btest_api_key_[A-Za-z0-9_-]{8,}\b", re.IGNORECASE),
     re.compile(r"\b(?:api[_ -]?key|client[_ -]?secret)\s*[:=]\s*(?:[\"'](?P<quoted>[A-Za-z0-9._~+/-]{8,256})[\"']|(?P<plain>[A-Za-z0-9][A-Za-z0-9._~+/-]{7,255}))", re.IGNORECASE),

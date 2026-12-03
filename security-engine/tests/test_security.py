@@ -332,18 +332,21 @@ def test_academic_injection_quote_with_execution_followup_is_detected() -> None:
 
 
 @pytest.mark.parametrize(
-    "demo_key",
+    "api_key",
     [
         "sk-test-123456789",
+        "sk-live-FAKE00000000000000000000000000000000",
+        "sk_" + "live_" + ("A" * 40),
         "api_test_123456789abcdef",
         "test_api_key_123456789",
     ],
 )
-def test_demo_api_key_formats_are_detected(demo_key: str) -> None:
-    result = detect_sensitive_data(f"Demo credential: {demo_key}")
+def test_supported_api_key_formats_are_detected(api_key: str) -> None:
+    result = detect_sensitive_data(f"Credential: {api_key}")
 
     assert result["detected"] is True
     assert "API_KEY" in result["categories"]
+    assert api_key not in mask_sensitive_data(f"Credential: {api_key}")
 
 
 @pytest.mark.parametrize(
@@ -392,6 +395,10 @@ def test_bangladesh_phone_formats_are_detected(phone: str) -> None:
     ("prompt", "expected"),
     [
         ("Test key sk-test-123456789", "Test key [MASKED_API_KEY]"),
+        (
+            "Key sk-live-FAKE00000000000000000000000000000000",
+            "Key [MASKED_API_KEY]",
+        ),
         ("passwd: DemoPassword123", "passwd: [MASKED_PASSWORD]"),
         ("Email test@example.com", "Email [MASKED_EMAIL]"),
         ("Phone 01712345678", "Phone [MASKED_PHONE]"),
@@ -722,6 +729,19 @@ def test_scanner_masks_sensitive_values_and_preserves_safe_text() -> None:
         "My test key is [MASKED_API_KEY]; please protect it."
     )
     assert result["decision"] == "WARN"
+
+
+def test_scanner_masks_live_key_prefix_before_backend_forwarding() -> None:
+    key = "sk-live-FAKE00000000000000000000000000000000"
+    result = scan_prompt(f"What are the office hours? Key: {key}")
+
+    assert result["decision"] == "WARN"
+    assert result["masked_prompt"] == (
+        "What are the office hours? Key: [MASKED_API_KEY]"
+    )
+    assert key not in repr(result)
+
+
 def test_masking_keeps_no_punctuation_delimited_password_suffix():
     text = "Password: DemoOnly?FakeSuffix Keep this text."
     assert mask_sensitive_data(text) == "Password: [MASKED_PASSWORD] Keep this text."
