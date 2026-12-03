@@ -267,14 +267,38 @@ export function createServer({
     }
     addWarning("input", input);
 
-    const masked = input.masked_prompt.trim().slice(0, 500);
+    const usableMasked = (scan) => {
+      if (typeof scan.masked_prompt !== "string" || !scan.masked_prompt.trim() || scan.masked_prompt.length > 1000) {
+        throw new ApiError(503, "SCANNER_UNAVAILABLE", "The scanner did not return a usable result.");
+      }
+      return scan.masked_prompt.trim();
+    };
+    const masked = usableMasked(input);
     const bengali = /[\u0980-\u09FF]/u.test(masked);
     if (/^(?:hi|hello|hey|হ্যালো|সালাম)[!.?]*$/iu.test(masked)) {
       const answer = bengali ? "হ্যালো! অনুমোদিত কোম্পানির তথ্য নিয়ে প্রশ্ন করো।" :
         "Hi! Ask me about company information you are allowed to access.";
       return reply({ answer, source: null, sources: [] });
     }
-    const lookup = followUpQuery(masked, previousQuestion);
+    let lookup = followUpQuery(masked, previousQuestion);
+    if (lookup !== masked) {
+      const contextScan = await scanOrThrow(lookup);
+      if (shouldBlockChatScan(contextScan)) {
+        await useAudit(() => audit.record({ role, decision: "denied", reasonCode: "PROMPT_BLOCKED" }));
+        if (contextScan.decision === "BLOCK") {
+          await useVault(() => knowledge.recordPromptBlock({ email: session.email, role, time: now() }));
+        } else {
+          await useVault(() => knowledge.recordIncident({ role, type: "PROMPT_BLOCKED", severity: "medium" }));
+        }
+        throw new ApiError(403, "PROMPT_BLOCKED", "The prompt was blocked by the security scanner.");
+      }
+      addWarning("input", contextScan);
+      lookup = usableMasked(contextScan);
+      if (findRequestedRecords(lookup).some(({ access }) => !canRead(role, access))) {
+        await useAudit(() => audit.record({ role, decision: "denied", reasonCode: "ACCESS_DENIED" }));
+        throw new ApiError(403, "ACCESS_DENIED", "Your demo role cannot access the requested information.");
+      }
+    }
     const rows = await useVault(() => knowledge.search(lookup, role, session.email));
     let sources;
     try { sources = await groundedSources(rows, scanPrompt); }
@@ -301,14 +325,16 @@ export function createServer({
           answer = matches.map(({ content }) => content).join("\n");
         }
       }
-      if (typeof answer !== "string" || !answer.trim()) throw new Error("Empty answer");
+      if (typeof answer !== "string" || !answer.trim() || answer.length > 950) throw new Error("Invalid answer");
     } catch {
       throw new ApiError(502, "ANSWER_UNAVAILABLE", "The answer service is unavailable.");
     }
-    const output = await scanOrThrow(answer.slice(0, 950));
+    const output = await scanOrThrow(answer);
     if (shouldBlockChatScan(output)) {
+      await useAudit(() => audit.record({ role, decision: "denied", reasonCode: "ANSWER_BLOCKED" }));
       throw new ApiError(502, "ANSWER_BLOCKED", "The answer was blocked by the security scanner.");
     }
+    usableMasked(output);
     addWarning("output", output);
     if (session.chatRevision === chatRevision) session.lastQuestion = lookup;
     return reply({ answer: output.masked_prompt, source: citations[0], sources: citations });

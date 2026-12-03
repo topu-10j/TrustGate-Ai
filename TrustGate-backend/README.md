@@ -340,3 +340,18 @@ The frontend mode selector is a separate integration task. Existing callers rema
 Do not submit real confidential text: the rule-based scanner does not guarantee detection
 of every sensitive value. General prompts are sent to the configured external provider after scanning.
 Custom models, persistent history, and live provider validation are separate tasks.
+
+## Enterprise Chat routing hardening (Task 04)
+
+The existing enterprise route remains the default and retains server-side
+role and document-scope checks. General chat cannot fall back into enterprise
+retrieval, and enterprise chat does not fall back to general chat when no
+approved source exists. Follow-up context is re-scanned before retrieval;
+if the combined query would exceed the scanner limit, use the current question
+without the old context instead of truncating it. Masked input must be usable.
+Provider answers over 950 JavaScript UTF-16 code units are rejected rather
+than scanned as a truncated prefix. Blocked output is audited. Scanner and
+retrieval failures do not return unchecked responses. These checks apply to
+integrated Enterprise Chat; legacy standalone demo behavior is unchanged.
+Rule-based masking is not a guarantee against all confidential information
+leaks. Use synthetic data for cloud tests until stronger controls are verified.
