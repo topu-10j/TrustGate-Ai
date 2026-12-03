@@ -7,6 +7,7 @@ import { splitDocument, retrievalTerms, createPostgresKnowledge } from "../src/p
 import { readSlackMessages } from "../src/slack-reader.js";
 import { scanAndExtract } from "../src/vault-worker.js";
 import { createGeminiGroundedProvider } from "../src/gemini-answer.js";
+import { scanPrompt as productionScanPrompt } from "../src/scanner.js";
 import { access, readFile } from "node:fs/promises";
 
 function scan(text) {
@@ -62,6 +63,33 @@ async function setup(t, options = {}) {
   }
   return { login, incidents, request };
 }
+
+test("live API-key prefixes are masked before the grounded provider receives the question", async (t) => {
+  const key = "sk-live-FAKE00000000000000000000000000000000";
+  const providerCalls = [];
+  const api = await setup(t, {
+    scanPrompt: productionScanPrompt,
+    knowledge: {
+      async search(question, role) {
+        assert.equal(role, "employee");
+        assert.match(question, /\[MASKED_API_KEY\]/);
+        assert.doesNotMatch(question, /sk-live-FAKE/);
+        return [{ id: "office-hours", title: "Office hours", body: "Office opens at nine." }];
+      }
+    },
+    async generateGrounded(request) {
+      providerCalls.push(request);
+      return "Office opens at nine.";
+    }
+  });
+  const employee = await api.login("employee");
+  const response = await employee.chat(`What are the office hours? Fake key: ${key}`);
+
+  assert.equal(response.status, 200);
+  assert.equal(providerCalls.length, 1);
+  assert.match(JSON.stringify(providerCalls), /\[MASKED_API_KEY\]/);
+  assert.doesNotMatch(JSON.stringify(providerCalls), /sk-live-FAKE/);
+});
 
 test("grounded chat passes only masked question and approved excerpts, and cites source IDs locally", async (t) => {
   const calls = [];
