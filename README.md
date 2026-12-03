@@ -80,3 +80,12 @@ See the [backend guide](TrustGate-backend/README.md),
 [frontend setup](frontend/README.md),
 [integration test report](frontend/TEST_REPORT.md), and
 [Python engine guide](security-engine/README.md).
+
+## DevOps & Infrastructure (Member 4)
+- **Dockerized:** Complete staging environment running with `docker-compose.staging.yml`.
+- **CI/CD:** GitHub Actions configured for automated builds and security scans (`.github/workflows/`).
+- **Security:** Nginx Reverse Proxy with Self-signed SSL, isolated DB network, and strict password policies.
+- **AI Model API:** FastAPI serving the Document Security model on port `8000` (Dockerized).
+- **Automation:** Scripts for DB Backup, Restoration, Model Retraining, and Monitoring available in `scripts/`.
+
+*For detailed DevOps documentation, check `DEVOPS_README.md` and `INFRASTRUCTURE_REPORT.md`.*

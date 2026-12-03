@@ -1,0 +1,37 @@
+name: TrustGate CI/CD
+
+on:
+  push:
+    branches: [ "main", "devops/member4" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install Backend Dependencies
+        working-directory: ./TrustGate-backend
+        run: npm ci
+
+      - name: Run Backend Tests
+        working-directory: ./TrustGate-backend
+        run: npm test --if-present
+
+      - name: Install Frontend Dependencies
+        working-directory: ./frontend
+        run: npm ci
+
+      - name: Build Frontend
+        working-directory: ./frontend
+        run: npm run build
+      
+      - name: Docker Build Backend
+        run: docker build -f TrustGate-backend/Dockerfile -t trustgate-backend:test .
