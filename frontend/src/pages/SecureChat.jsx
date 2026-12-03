@@ -114,8 +114,8 @@ export default function SecureChat() {
       const data = await sendChat(message, mode, request.signal);
       const warnings = chatWarnings(data);
       if (!request.signal.aborted) {
+        add({ role: "assistant", content: data.answer, sources: Array.isArray(data.sources) ? data.sources : [], decision: warnings.length ? "WARN" : data.decision || "ALLOW", warnings, historyId: data.historyId || null });
         if (data.historyId) await loadHistory(request.signal);
-        else add({ role: "assistant", content: data.answer, sources: Array.isArray(data.sources) ? data.sources : [], decision: warnings.length ? "WARN" : data.decision || "ALLOW", warnings });
       }
     } catch (failure) {
       if (request.signal.aborted) return;
