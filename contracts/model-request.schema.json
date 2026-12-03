@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TrustGate AI Model Request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "request_id",
+    "model_id",
+    "stage",
+    "input"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "request_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "model_id": {
+      "enum": [
+        "injection_jailbreak",
+        "phishing",
+        "behavioral",
+        "dlp",
+        "document_rag"
+      ]
+    },
+    "stage": {
+      "enum": [
+        "input",
+        "retrieval",
+        "output",
+        "behavior",
+        "document"
+      ]
+    },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "features": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "requests_5m",
+            "failed_logins_5m",
+            "denied_requests_5m",
+            "documents_accessed_5m"
+          ],
+          "properties": {
+            "requests_5m": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "failed_logins_5m": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "denied_requests_5m": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "documents_accessed_5m": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "model_id": { "const": "behavioral" }
+        }
+      },
+      "then": {
+        "properties": {
+          "stage": { "const": "behavior" },
+          "input": {
+            "required": ["features"],
+            "not": { "required": ["text"] }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "stage": {
+            "enum": ["input", "retrieval", "output", "document"]
+          },
+          "input": {
+            "required": ["text"],
+            "not": { "required": ["features"] }
+          }
+        }
+      }
+    }
+  ]
+}
