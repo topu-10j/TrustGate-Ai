@@ -1,8 +1,28 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { createServer as createHttpServer } from "node:http";
 import { createServer } from "../src/server.js";
+import { scanPrompt } from "../src/scanner.js";
 import { listenForFetch } from "../test-support/http-server.js";
 import { deploymentConfig } from "../src/deployment.js";
+
+test("invalid scanner timeout is rejected before starting the Python process", async (t) => {
+  const previousTimeout = process.env.TRUSTGATE_SCANNER_TIMEOUT_MS;
+  const previousPython = process.env.TRUSTGATE_PYTHON;
+  process.env.TRUSTGATE_SCANNER_TIMEOUT_MS = "invalid";
+  process.env.TRUSTGATE_PYTHON = "python-path-must-not-be-used";
+  t.after(() => {
+    if (previousTimeout === undefined) delete process.env.TRUSTGATE_SCANNER_TIMEOUT_MS;
+    else process.env.TRUSTGATE_SCANNER_TIMEOUT_MS = previousTimeout;
+    if (previousPython === undefined) delete process.env.TRUSTGATE_PYTHON;
+    else process.env.TRUSTGATE_PYTHON = previousPython;
+  });
+
+  await assert.rejects(
+    scanPrompt("ordinary prompt"),
+    /Invalid TRUSTGATE_SCANNER_TIMEOUT_MS/
+  );
+});
 import { splitDocument, retrievalTerms, createPostgresKnowledge } from "../src/postgres-knowledge.js";
 import { readSlackMessages } from "../src/slack-reader.js";
 import { scanAndExtract } from "../src/vault-worker.js";
@@ -341,6 +361,125 @@ test("integrated chat blocks instruction WARNs, reports other WARNs, and keeps s
   const blockedOutput = await intern.chat("Check output");
   assert.equal(blockedOutput.status, 502);
   assert.equal((await blockedOutput.json()).code, "ANSWER_BLOCKED");
+});
+
+test("Member 04 Model API results flow through the security scanner and block grounded chat", async (t) => {
+  const apiKey = "integration-test-key";
+  const seenPaths = [];
+  const modelServer = createHttpServer(async (request, response) => {
+    if (request.method === "GET" && request.url === "/health") {
+      response.writeHead(200, { "Content-Type": "application/json" });
+      response.end(JSON.stringify({ ok: true }));
+      return;
+    }
+    const chunks = [];
+    for await (const chunk of request) chunks.push(chunk);
+    const body = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+    seenPaths.push(request.url);
+    assert.equal(request.headers["x-api-key"], apiKey);
+    assert.equal(body.text, "Contact alice@example.com");
+    const details = [
+      { model: "Document Security", is_malicious: false, score: 0.02 },
+      { model: "Prompt Injection", is_malicious: false, score: 0.01 },
+      { model: "Phishing Detection", is_malicious: false, score: 0.02 },
+      { model: "Behavioral Threat", is_malicious: false, score: 0.01 },
+      {
+        model: "Sensitive Data (DLP)",
+        is_malicious: true,
+        score: 0.82,
+        label: "PII",
+        confidence: 0.82,
+        spans: [{ start: 8, end: 25, type: "EMAIL", source: "regex" }]
+      }
+    ];
+    response.writeHead(200, { "Content-Type": "application/json" });
+    response.end(JSON.stringify({
+      overall_status: "BLOCK",
+      max_threat_score: 0.82,
+      details
+    }));
+  });
+  const modelBaseUrl = await listenForFetch(t, modelServer);
+  const previousEnvironment = {
+    baseUrl: process.env.MODEL_API_BASE_URL,
+    apiKey: process.env.MODEL_API_KEY,
+    failurePolicy: process.env.MODEL_API_FAILURE_POLICY
+  };
+  process.env.MODEL_API_BASE_URL = modelBaseUrl;
+  process.env.MODEL_API_KEY = apiKey;
+  process.env.MODEL_API_FAILURE_POLICY = "closed";
+  let providerCalls = 0;
+  try {
+    const api = await setup(t, {
+      scanPrompt: productionScanPrompt,
+      async generateGrounded() {
+        providerCalls++;
+        return "This must not be reached.";
+      }
+    });
+    const intern = await api.login("intern");
+    const standalone = await intern.post("/api/security/scan", {
+      prompt: "Contact alice@example.com"
+    });
+    assert.equal(standalone.status, 200);
+    const scanResult = await standalone.json();
+    assert.equal(scanResult.decision, "BLOCK");
+    assert.equal(scanResult.risk_score, 82);
+    assert.equal(scanResult.local_risk_score, 10);
+    assert.equal(scanResult.model_risk_score, 82);
+    assert.equal(scanResult.masked_prompt, "Contact [MASKED_DLP]");
+    assert.equal(scanResult.model_analysis.integration_mode, "orchestrator");
+    assert.equal(scanResult.model_analysis.details[4].model, "Sensitive Data (DLP)");
+    assert.doesNotMatch(JSON.stringify(scanResult), /alice@example\.com|integration-test-key/);
+
+    const chat = await intern.chat("Contact alice@example.com");
+    assert.equal(chat.status, 403);
+    assert.equal((await chat.json()).code, "PROMPT_BLOCKED");
+    assert.equal(providerCalls, 0);
+    assert.deepEqual(seenPaths, ["/predict/orchestrator", "/predict/orchestrator"]);
+  } finally {
+    if (previousEnvironment.baseUrl === undefined) delete process.env.MODEL_API_BASE_URL;
+    else process.env.MODEL_API_BASE_URL = previousEnvironment.baseUrl;
+    if (previousEnvironment.apiKey === undefined) delete process.env.MODEL_API_KEY;
+    else process.env.MODEL_API_KEY = previousEnvironment.apiKey;
+    if (previousEnvironment.failurePolicy === undefined) delete process.env.MODEL_API_FAILURE_POLICY;
+    else process.env.MODEL_API_FAILURE_POLICY = previousEnvironment.failurePolicy;
+  }
+});
+
+test("review-required Model API results stop integrated chat before retrieval", async (t) => {
+  let retrievalCalls = 0;
+  let providerCalls = 0;
+  const api = await setup(t, {
+    scanPrompt: async () => ({
+      decision: "WARN",
+      risk_level: "LOW",
+      risk_score: 0,
+      threats: [],
+      masked_prompt: "ordinary prompt",
+      model_analysis: { status: "REVIEW_REQUIRED", error_code: "TIMEOUT" }
+    }),
+    knowledge: {
+      async search() {
+        retrievalCalls++;
+        return [];
+      }
+    },
+    async generateGrounded() {
+      providerCalls++;
+      return "Must not run.";
+    }
+  });
+  const intern = await api.login("intern");
+  const standalone = await intern.post("/api/security/scan", { prompt: "ordinary prompt" });
+  assert.equal(standalone.status, 200);
+  assert.equal((await standalone.json()).model_analysis.status, "REVIEW_REQUIRED");
+
+  const chat = await intern.chat("ordinary prompt");
+  assert.equal(chat.status, 503);
+  assert.equal((await chat.json()).code, "MODEL_API_REVIEW_REQUIRED");
+  assert.equal(retrievalCalls, 0);
+  assert.equal(providerCalls, 0);
 });
 
 test("Slack import reads only a validated channel, limits messages and omits token from URL", async () => {

@@ -245,8 +245,13 @@ export function createServer({
   }
 
   async function scanOrThrow(text) {
-    try { return await scanPrompt(text); }
+    let result;
+    try { result = await scanPrompt(text); }
     catch { throw new ApiError(503, "SCANNER_UNAVAILABLE", "The scanner is temporarily unavailable."); }
+    if (result.model_analysis?.status === "REVIEW_REQUIRED") {
+      throw new ApiError(503, "MODEL_API_REVIEW_REQUIRED", "Security analysis requires review.");
+    }
+    return result;
   }
 
   async function integratedChat(res, session, sessionToken, question, matches, chatRevision, previousQuestion) {
