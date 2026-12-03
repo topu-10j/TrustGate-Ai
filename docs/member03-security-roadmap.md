@@ -46,15 +46,15 @@ systems were probed.
 | 23 | XSS testing | PARTIAL | Existing frontend tests cover printable HTML escaping and spreadsheet formula injection. | `frontend/tests/export-utils.test.js`; frontend suite. | No browser-based DOM/XSS assessment or third-party content review. |
 | 24 | CSRF testing | PARTIAL | Tests reject untrusted login/logout origins; cookie uses `HttpOnly`, `SameSite=Strict`, and exact-origin CORS. | `login.test.js`, `server.test.js`. | No browser-based cross-site scenario test or production proxy test. |
 | 25 | IDOR and broken access control | PARTIAL | Role-gated routes, private document queries, account scopes, and denied access cases are tested. | Backend `server.test.js`, `vault.test.js`, account/scope tests. | No exhaustive object-ID fuzzing or live PostgreSQL access review. |
-| 26 | Brute force and rate limits | COMPLETE | Login attempts and concurrent logins are bounded and exercised by deterministic tests. | `TrustGate-backend/src/server.js`, `login.test.js`. | Limit is process-local and global, not distributed across replicas. |
-| 27 | Session security and privilege escalation | PARTIAL | Random opaque session tokens, role derived from stored accounts, expiry, logout/revocation, cookie flags, and role denial are tested. | `local-accounts.js`, `server.js`, login/server tests. | Sessions are process-memory state; no MFA or distributed session store. |
+| 26 | Brute force and rate limits | PARTIAL | PostgreSQL-backed mode uses an atomic shared login-attempt counter across instances; default demo/local login retains its process-local limiter. | `postgres-sessions.js`, `server.js`, `login.test.js`, `postgres-sessions.test.js`; focused auth/store tests **11 passed**, full backend **74 passed**; commit `b7fc31594b55f3bc9b1ed84cc22d076f81a069c0`. | Counter keeps the existing global 8-attempt/60-second policy; a live PostgreSQL run was not available. |
+| 27 | Session security and privilege escalation | PARTIAL | PostgreSQL-backed sessions are shared across instances; only a SHA-256 token hash is stored. Expiry, logout/revocation and compare-and-set chat revision updates are covered. | `postgres-sessions.js`, `server.js`, `alert-stream.js`; backend tests; commit `b7fc31594b55f3bc9b1ed84cc22d076f81a069c0`. | Demo and JSON local-login modes remain process-local; no MFA. Live PostgreSQL validation remains pending. |
 | 28 | Multi-tenant isolation | PARTIAL | Account/document scopes and role-aware PostgreSQL query construction are tested. | `postgres-vault.js`, `document-scopes.js`, Vault/scope tests. | Real multi-tenant database deployment was not available for verification. |
 | 29 | Malicious file upload testing | PARTIAL | Size/type/signature checks, private temp copies, scanner failure handling, and no-extraction-on-rejection are covered. | `vault-upload.js`, `vault-worker.js`, Vault/Defender tests. | Current test run used fixtures; no live antivirus or malicious sample was run. |
 | 30 | RAG poisoning testing | COMPLETE | A retrieved instruction-injection fixture is rejected by the production scanner before provider invocation. | `integrated-backend.test.js`; commit `56d0e644144da6b4fbccf731df87a3adac057c71`. | One known-pattern test does not establish resistance to all poisoned documents. |
 | 31 | AI data leakage testing | PARTIAL | Tests verify live-key, NID, and email masking at retrieval/provider/response boundaries. | Python sensitive-data tests and backend integration tests; commits `61324b794fa6e78620fe5e64817b6bc08b561eca` and `56d0e644144da6b4fbccf731df87a3adac057c71`. | Only supported formats and local fake providers were exercised. |
 | 32 | Privacy and compliance review | PARTIAL | Data minimization, prompt/audit handling, and sensitive-value masking are documented; no formal compliance claim is made. | [Assessment](security-assessment-report.md), [DLP report](dlp-model-report.md). | No legal review, DPIA, retention schedule, or certification evidence. |
 | 33 | False-positive/false-negative analysis | PARTIAL | Added benign educational Bangla quotes, unlabelled-number negative case, and active-threat positives. | `security-engine/tests/test_security.py`; 100% statement coverage. | No representative labeled corpus, so rates cannot be calculated. |
-| 34 | Final security regression testing | COMPLETE | Python, backend, frontend suites and frontend production build were rerun. | [Testing results](security-testing-results.md); docs commit visible in `git log`. | No live integrations were part of the final local run. |
+| 34 | Final security regression testing | COMPLETE | Python, backend, frontend suites and frontend production build were rerun; backend rerun after TG-02 changes. | [Testing results](security-testing-results.md); docs and code commits are visible in `git log`. | No live integrations were part of the final local run. |
 | 35 | Security assessment report | COMPLETE | Findings, limitations, and verification boundaries are recorded. | [Security assessment](security-assessment-report.md); documentation commit visible in `git log`. | Assessment is not a formal third-party penetration test. |
 | 36 | Live attack demonstration rehearsal | NOT RUN | Existing README contains a safe local demo walkthrough. | Root `README.md`; no rehearsal performed in this execution. | Requires a controlled browser/database setup and human operator. |
 
@@ -65,6 +65,7 @@ systems were probed.
 - `be2471618dc8768ab4cbd1733a8ef3a68ad75341` — live API-key backend integration test.
 - `61324b794fa6e78620fe5e64817b6bc08b561eca` — Bangla/Unicode detection, NID masking, DLP dataset validation.
 - `56d0e644144da6b4fbccf731df87a3adac057c71` — backend DLP/RAG boundary regressions.
+- `b7fc31594b55f3bc9b1ed84cc22d076f81a069c0` — PostgreSQL-shared sessions and login throttling.
 
 ## Next actions
 
@@ -76,4 +77,5 @@ systems were probed.
 3. Decide and document a human-reviewed account suspension policy before any
    suspension automation.
 4. Validate deployments on the actual PostgreSQL, HTTPS proxy, browser, model
-   provider, and antivirus configuration.
+   provider, and antivirus configuration, including concurrent sessions and
+   login throttling across separate backend processes.

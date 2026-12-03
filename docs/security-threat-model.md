@@ -57,7 +57,7 @@ This is a repository-level model, not an assessment of a deployed service.
 | Tampering | Strict request schemas; parameterized SQL; transactional account/document scope updates; file signature checks; scanner-before-extraction workflow. | No production database, storage, or proxy was exercised in this task. |
 | Repudiation | Audit entries contain role/decision/reason and avoid prompt, token, and record content; incidents support acknowledgement/resolution. | Local audit availability/retention and operational export to a SIEM are not established. |
 | Information disclosure | Role/access-tier checks, document/account scopes, masked prompt/excerpt/output, provider tests, and no-store response behavior. | Pattern-based DLP can miss unknown formats; only selected Bangla and Unicode encodings are covered. |
-| Denial of service | Bounded request bodies, login attempts/concurrency, session count, upload concurrency/size, scanner queues, timeouts, and output caps. | Login throttling and sessions are process-local; distributed deployment requires shared controls. |
+| Denial of service | Bounded request bodies, login attempts/concurrency, session count, upload concurrency/size, scanner queues, timeouts, and output caps. PostgreSQL mode shares session and login-limit state across backend instances. | Demo and JSON local-login modes are process-local; PostgreSQL shared-store behavior still needs live deployment validation. |
 | Elevation of privilege | Role derived from account store, Admin-only Vault/incident operations, permission matrix denies unknown values, and SQL scope filters. | No exhaustive live multi-tenant or privilege-fuzz assessment was run. |
 
 ## Highest-priority residual risks
@@ -71,9 +71,10 @@ This is a repository-level model, not an assessment of a deployed service.
 2. **Heuristic detection coverage.** English and selected Bangla phrases plus
    Unicode compatibility/format-control normalization are useful signals, not
    a general injection, jailbreak, or DLP guarantee.
-3. **Single-process auth state.** Sessions and login attempt limits are held in
-   process memory. Multi-replica deployments need a shared session/rate-limit
-   design, or a documented single-instance constraint.
+3. **Local-mode auth state.** Demo and JSON-backed local login keep sessions
+   and login attempt counters in process memory. This mode is loopback-only;
+   network mode requires PostgreSQL and uses the new shared session/rate-limit
+   tables. The new adapter has not yet been exercised against a live database.
 4. **No external security operations integration.** No threat-intelligence
    feed, SIEM destination, centralized monitoring, or documented suspension
    policy is configured.
