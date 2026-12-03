@@ -4,7 +4,8 @@ import { createScannerQueue } from "./scanner-queue.js";
 
 const script = fileURLToPath(new URL("../../security-engine/scan_cli.py", import.meta.url));
 const MAX_OUTPUT = 64 * 1024;
-const TIMEOUT_MS = 3500;
+// Timeout increased from 3500 to 20000 (20 seconds) to allow ClamAV to load the virus database
+const TIMEOUT_MS = 20000;
 
 function runPythonScanner(prompt) {
   return new Promise((resolve, reject) => {

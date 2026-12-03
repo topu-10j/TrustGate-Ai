@@ -1,0 +1,11 @@
+.git
+.venv
+.pytest_cache
+**/node_modules
+**/__pycache__
+frontend
+deploy/certs
+.env
+.env.*
+!.env.example
+TrustGate-backend/.local-accounts.json
