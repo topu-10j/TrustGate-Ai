@@ -3,7 +3,7 @@
 from collections.abc import Mapping, Sequence
 
 
-THREAT_WEIGHTS: dict[str, int] = {
+THREAT_WEIGHTS = {
     "PROMPT_INJECTION": 45,
     "JAILBREAK": 50,
     "SUSPICIOUS_INSTRUCTION": 30,
@@ -27,21 +27,12 @@ def _threat_name(threat: object) -> str:
 
 
 def calculate_risk_score(threats: list) -> int:
-    """Calculate a capped score from unique threat categories.
-
-    The strongest category contributes its full weight. Each additional,
-    distinct category contributes half its weight (rounded up). Repeated
-    instances of the same category do not increase the score, avoiding
-    count-driven inflation while still accounting for independent threat types.
-    """
     if not isinstance(threats, Sequence) or isinstance(threats, (str, bytes)):
         raise TypeError("threats must be a sequence of threat categories")
-
     names = {_threat_name(threat) for threat in threats}
     unknown = names.difference(THREAT_WEIGHTS)
     if unknown:
         raise ValueError(f"unknown threat categories: {', '.join(sorted(unknown))}")
-
     weights = sorted((THREAT_WEIGHTS[name] for name in names), reverse=True)
     if not weights:
         return 0
@@ -50,7 +41,6 @@ def calculate_risk_score(threats: list) -> int:
 
 
 def get_risk_level(score: int) -> str:
-    """Map a score in the inclusive 0-100 range to its risk band."""
     _validate_score(score)
     if score <= 24:
         return "LOW"
@@ -62,7 +52,6 @@ def get_risk_level(score: int) -> str:
 
 
 def get_decision(score: int) -> str:
-    """Map LOW to ALLOW, MEDIUM to WARN, and higher risk to BLOCK."""
     level = get_risk_level(score)
     if level == "LOW":
         return "ALLOW"

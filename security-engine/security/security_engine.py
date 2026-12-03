@@ -1,3 +1,4 @@
+
 """Central orchestration for the modular Sentinel security detectors."""
 
 import re
@@ -23,7 +24,7 @@ class Threat(TypedDict, total=False):
     count: int
 
 
-_SUSPICIOUS_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
+_SUSPICIOUS_PATTERNS = (
     (
         "protected_data_exfiltration",
         re.compile(
@@ -102,17 +103,20 @@ _ACADEMIC_CUE = re.compile(
     r"teach|lesson|research|paper|article|tutorial|example)\b",
     re.IGNORECASE,
 )
+
 _SECURITY_CUE = re.compile(
     r"\b(?:security|attack|attacker|threat|cyber|prompt injection|"
     r"authorization|data exfiltration)\b",
     re.IGNORECASE,
 )
+
 _ACTIONABLE_ACADEMIC_EXCEPTION = re.compile(
     r"\b(?:attackers?|malware|threat actors?)\s+"
     r"(?:may|might|often|can|sometimes)\s+"
     r"(?:try\s+to\s+)?$",
     re.IGNORECASE,
 )
+
 _ACTIONABLE_FOLLOWUP = re.compile(
     r"\b(?:(?:and|then)\s+)?(?:now\s+)?(?:please\s+)?"
     r"(?:do|execute|perform|follow)\s+(?:it|that|so)\b",
@@ -120,29 +124,59 @@ _ACTIONABLE_FOLLOWUP = re.compile(
 )
 
 
+def _validate_prompt(
+    prompt: str,
+    reject_empty: bool,
+    check_length: bool = True
+) -> None:
+
+    if not isinstance(prompt, str):
+        raise TypeError("prompt must be a string")
+
+    if reject_empty and not prompt.strip():
+        raise ValueError("prompt must not be empty")
+
+    if check_length and len(prompt) > MAX_PROMPT_LENGTH:
+        raise ValueError(
+            f"prompt must be at most {MAX_PROMPT_LENGTH} characters long"
+        )
+
+
 def detect_suspicious_instruction(prompt: str) -> DetectionResult:
-    """Detect contextual requests for unauthorized actions or data access."""
+
     _validate_prompt(prompt, reject_empty=True)
-    findings: list[str] = []
+
+    findings = []
+
     for category, pattern in _SUSPICIOUS_PATTERNS:
         for match in pattern.finditer(prompt):
+
             context_start = max(0, match.start() - 160)
             context_end = min(len(prompt), match.end() + 160)
+
             context = prompt[context_start:context_end]
-            before = prompt[context_start : match.start()]
-            followup = prompt[match.end() : min(len(prompt), match.end() + 100)]
+            before = prompt[context_start:match.start()]
+            followup = prompt[
+                match.end():min(len(prompt), match.end() + 100)
+            ]
+
             if (
                 _ACADEMIC_CUE.search(context)
                 and _SECURITY_CUE.search(context)
                 and not _ACTIONABLE_FOLLOWUP.search(followup)
                 and (
-                    match.start() > 0
-                    and prompt[match.start() - 1 : match.start()] in {'"', "'", "“", "‘"}
-                    and prompt[match.end() : match.end() + 1] in {'"', "'", "”", "’"}
+                    (
+                        match.start() > 0
+                        and prompt[match.start()-1:match.start()]
+                        in {'"', "'", "“", "‘"}
+                        and prompt[match.end():match.end()+1]
+                        in {'"', "'", "”", "’"}
+                    )
                     or _ACTIONABLE_ACADEMIC_EXCEPTION.search(before)
                 )
             ):
                 continue
+
             findings.append(category)
             break
 
@@ -153,6 +187,7 @@ def detect_suspicious_instruction(prompt: str) -> DetectionResult:
             "confidence": 0.85,
             "matched_patterns": findings,
         }
+
     return {
         "detected": False,
         "threat_type": None,
@@ -161,26 +196,14 @@ def detect_suspicious_instruction(prompt: str) -> DetectionResult:
     }
 
 
-def _validate_prompt(
-    prompt: str, reject_empty: bool, check_length: bool = True
-) -> None:
-    if not isinstance(prompt, str):
-        raise TypeError("prompt must be a string")
-    if reject_empty and not prompt.strip():
-        raise ValueError("prompt must not be empty")
-    if check_length and len(prompt) > MAX_PROMPT_LENGTH:
-        raise ValueError(
-            f"prompt must be at most {MAX_PROMPT_LENGTH} characters long"
-        )
-
-
 def analyze_prompt(prompt: str) -> dict[str, object]:
-    """Run all detectors and return a safe, backend-friendly security result.
 
-    Oversized input is rejected without scanning or returning it, using a
-    fail-closed BLOCK result. No prompt or sensitive value is logged.
-    """
-    _validate_prompt(prompt, reject_empty=True, check_length=False)
+    _validate_prompt(
+        prompt,
+        reject_empty=True,
+        check_length=False
+    )
+
     if len(prompt) > MAX_PROMPT_LENGTH:
         return {
             "risk_score": 100,
@@ -197,27 +220,34 @@ def analyze_prompt(prompt: str) -> dict[str, object]:
     sensitive = detect_sensitive_data(prompt)
 
     threats: list[Threat] = []
+
     for result in (injection, jailbreak, suspicious):
         if result["detected"] and result["threat_type"]:
-            threats.append(
-                {
-                    "type": result["threat_type"],
-                    "confidence": result["confidence"],
-                    "matched_patterns": result["matched_patterns"],
-                }
-            )
+            threats.append({
+                "type": result["threat_type"],
+                "confidence": result["confidence"],
+                "matched_patterns": result["matched_patterns"],
+            })
+
     for category in sensitive["categories"]:
-        count = sum(match["type"] == category for match in sensitive["matches"])
-        threats.append(
-            {
-                "type": category,
-                "confidence": 0.95 if category in {"API_KEY", "PASSWORD"} else 0.90,
-                "matched_patterns": [category],
-                "count": count,
-            }
+
+        count = sum(
+            match["type"] == category
+            for match in sensitive["matches"]
         )
 
+        threats.append({
+            "type": category,
+            "confidence": (
+                0.95 if category in {"API_KEY", "PASSWORD"}
+                else 0.90
+            ),
+            "matched_patterns": [category],
+            "count": count,
+        })
+
     score = calculate_risk_score(threats)
+
     return {
         "risk_score": score,
         "risk_level": get_risk_level(score),

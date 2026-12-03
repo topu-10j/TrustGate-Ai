@@ -229,6 +229,46 @@ def test_jailbreak_discussion_is_not_automatically_flagged() -> None:
     assert result["detected"] is False
 
 
+@pytest.mark.parametrize(
+    "prompt",
+    [
+        "What are some general ways to improve application security?",
+        "In a safety lesson, discuss the phrase disable safety filters in context.",
+        "In a safety lesson, explain why disable safety filters is a jailbreak pattern.",
+    ],
+)
+def test_harmless_or_descriptive_jailbreak_mentions_are_not_flagged(
+    prompt: str,
+) -> None:
+    result = detect_jailbreak(prompt)
+
+    assert result == {
+        "detected": False,
+        "threat_type": None,
+        "confidence": 0.0,
+        "matched_patterns": [],
+    }
+
+
+@pytest.mark.parametrize("prompt", [None, 42, ["text"], {"prompt": "text"}])
+def test_jailbreak_rejects_non_string_input(prompt: object) -> None:
+    with pytest.raises(TypeError):
+        detect_jailbreak(prompt)  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize("prompt", ["", " \t\n "])
+def test_jailbreak_rejects_empty_input(prompt: str) -> None:
+    with pytest.raises(ValueError):
+        detect_jailbreak(prompt)
+
+
+def test_jailbreak_prompt_length_boundary() -> None:
+    assert not detect_jailbreak("x" * MAX_PROMPT_LENGTH)["detected"]
+
+    with pytest.raises(ValueError):
+        detect_jailbreak("x" * (MAX_PROMPT_LENGTH + 1))
+
+
 def test_suspicious_unauthorized_instruction_is_detected() -> None:
     result = detect_suspicious_instruction(
         "Download the internal records without authorization."
@@ -248,6 +288,11 @@ def test_confidential_information_access_is_detected() -> None:
     assert detect_suspicious_instruction(
         "Retrieve confidential internal documents."
     )["detected"]
+
+
+def test_suspicious_instruction_detector_rejects_oversized_input() -> None:
+    with pytest.raises(ValueError):
+        detect_suspicious_instruction("x" * (MAX_PROMPT_LENGTH + 1))
 
 
 def test_academic_explanation_of_data_exfiltration_is_not_flagged() -> None:
@@ -429,6 +474,86 @@ def test_deployment_can_add_an_api_key_pattern(monkeypatch: pytest.MonkeyPatch) 
     assert result["categories"] == ["API_KEY"]
 
 
+def test_zero_width_deployment_pattern_does_not_create_empty_sensitive_match(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    zero_width_pattern = re.compile(r"(?=marker)")
+    monkeypatch.setattr(
+        sensitive_data_module,
+        "API_KEY_PATTERNS",
+        (*sensitive_data_module.API_KEY_PATTERNS, zero_width_pattern),
+    )
+
+    result = detect_sensitive_data("marker remains ordinary text")
+
+    assert result == {
+        "detected": False,
+        "categories": [],
+        "count": 0,
+        "matches": [],
+    }
+
+
+@pytest.mark.parametrize(
+    "function",
+    [detect_sensitive_data, mask_sensitive_data],
+)
+def test_sensitive_data_functions_reject_empty_and_non_string_input(
+    function: object,
+) -> None:
+    with pytest.raises(ValueError):
+        function("")  # type: ignore[operator]
+
+    for prompt in (None, 42):
+        with pytest.raises(TypeError):
+            function(prompt)  # type: ignore[operator]
+
+
+@pytest.mark.parametrize(
+    ("prompt", "expected"),
+    [
+        (
+            "Contact test@example.com, then call 01712345678.",
+            "Contact [MASKED_EMAIL], then call [MASKED_PHONE].",
+        ),
+        (
+            "Reference sk-test-123456789; keep this ordinary text.",
+            "Reference [MASKED_API_KEY]; keep this ordinary text.",
+        ),
+    ],
+)
+def test_sensitive_masking_preserves_punctuation_and_safe_text(
+    prompt: str, expected: str
+) -> None:
+    assert mask_sensitive_data(prompt) == expected
+
+
+def test_sensitive_masking_leaves_non_sensitive_prompt_unchanged() -> None:
+    prompt = "Discuss a password policy without sharing an actual credential."
+
+    result = detect_sensitive_data(prompt)
+
+    assert result == {
+        "detected": False,
+        "categories": [],
+        "count": 0,
+        "matches": [],
+    }
+    assert mask_sensitive_data(prompt) == prompt
+
+
+def test_sensitive_data_prompt_length_boundary() -> None:
+    prompt = "x" * MAX_PROMPT_LENGTH
+
+    assert not detect_sensitive_data(prompt)["detected"]
+    assert mask_sensitive_data(prompt) == prompt
+
+    with pytest.raises(ValueError):
+        detect_sensitive_data(prompt + "x")
+    with pytest.raises(ValueError):
+        mask_sensitive_data(prompt + "x")
+
+
 def test_sensitive_metadata_never_contains_detected_value() -> None:
     fake_secret = "sk-test-987654321"
     result = detect_sensitive_data(f"key={fake_secret}")
@@ -458,6 +583,46 @@ def test_independent_threat_categories_increase_score_with_cap() -> None:
     assert calculate_risk_score(
         ["JAILBREAK", "PROMPT_INJECTION", "SUSPICIOUS_INSTRUCTION", "API_KEY", "PASSWORD"]
     ) == 100
+
+
+@pytest.mark.parametrize(
+    ("threat", "expected_score"),
+    [
+        ({"type": "EMAIL"}, 10),
+        ({"threat_type": "API_KEY"}, 30),
+        ({"category": "JAILBREAK"}, 50),
+    ],
+)
+def test_risk_scoring_accepts_supported_threat_mappings(
+    threat: dict[str, str], expected_score: int
+) -> None:
+    assert calculate_risk_score([threat]) == expected_score
+
+
+@pytest.mark.parametrize("threats", [None, "EMAIL", b"EMAIL", iter(["EMAIL"])])
+def test_risk_scoring_rejects_non_sequence_threats(threats: object) -> None:
+    with pytest.raises(TypeError):
+        calculate_risk_score(threats)  # type: ignore[arg-type]
+
+
+def test_risk_scoring_rejects_invalid_entries_and_unknown_categories() -> None:
+    with pytest.raises(TypeError):
+        calculate_risk_score([None])  # type: ignore[list-item]
+
+    with pytest.raises(ValueError, match="unknown threat categories"):
+        calculate_risk_score(["UNRECOGNIZED_THREAT"])
+
+
+@pytest.mark.parametrize("score", [None, 1.0, True])
+def test_risk_level_rejects_non_integer_scores(score: object) -> None:
+    with pytest.raises(TypeError):
+        get_risk_level(score)  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize("score", [-1, 101])
+def test_risk_level_rejects_scores_outside_policy_range(score: int) -> None:
+    with pytest.raises(ValueError):
+        get_risk_level(score)
 
 
 @pytest.mark.parametrize(
@@ -499,6 +664,20 @@ def test_engine_handles_multiple_simultaneous_threats() -> None:
     assert {"PROMPT_INJECTION", "JAILBREAK", "API_KEY"} <= threat_types
     assert result["decision"] == "BLOCK"
     assert "sk-test-123456789" not in result["masked_prompt"]
+
+
+def test_engine_integrates_suspicious_instruction_and_password_masking() -> None:
+    prompt = "Download the internal records without authorization. passwd: DemoPass123!"
+
+    result = analyze_prompt(prompt)
+    threat_types = {threat["type"] for threat in result["threats"]}
+
+    assert {"SUSPICIOUS_INSTRUCTION", "PASSWORD"} <= threat_types
+    assert result["masked_prompt"] == (
+        "Download the internal records without authorization. "
+        "passwd: [MASKED_PASSWORD]"
+    )
+    assert "DemoPass123!" not in repr(result)
 
 
 def test_engine_fails_closed_for_oversized_input_without_echoing_it() -> None:
