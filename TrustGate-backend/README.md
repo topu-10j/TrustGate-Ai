@@ -93,6 +93,15 @@ Live Server বা অন্য static server দিয়ে শুধু **fronte
 interpreter-এর absolute path দাও। Python না চললে scan `503 SCANNER_UNAVAILABLE`
 দেবে, তবে chat আর audit চলবে। Scan-এর input বা result audit log-এ লেখা হয় না।
 
+The optional Member 04 model integration is server-side only. Set both
+`MODEL_API_BASE_URL` and `MODEL_API_KEY` in the backend environment; do not put
+the key in Vite/frontend variables. The combined scan response keeps the local
+score and exposes the model details and validated DLP spans. When the model
+service is configured but unavailable, scanning fails closed by default.
+`MODEL_API_FAILURE_POLICY=review` returns a `REVIEW_REQUIRED` scan result, and
+integrated chat returns `503 MODEL_API_REVIEW_REQUIRED` before retrieval or
+generation. See [the integration setup and API error policy](../docs/member03-integration/LOCAL_INTEGRATION_SETUP.md).
+
 ## AI teammate-এর integration point
 
 `src/answer.js`-এর `generateAnswer({ question, record })` function replace করো। অনুমোদিত হলে backend শুধু user question এবং একটি record-এর `id`, `title`, `content` পাঠায়। Function-এর return value একটি string। Provider call server-side রাখো এবং API key environment variable থেকে নাও। Model-কে পুরো catalog, role নির্ধারণের দায়িত্ব বা data-fetching tool দিও না। Blocked request-এ function call-ই হয় না। Test suite এটা যাচাই করে।

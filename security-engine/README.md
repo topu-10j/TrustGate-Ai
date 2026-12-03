@@ -52,6 +52,9 @@ SECURITY_ENGINE_README.md
   It also detects selected Bangla safety-bypass phrases.
 - `security_engine.py` — detects contextual suspicious instructions and
   orchestrates all detectors, masking, and scoring.
+- `model_api.py` — optional authenticated client for Member 04's hosted model
+  API, with response validation, timeouts, DLP-span checks, and explicit
+  unavailable handling.
 - `sensitive_data.py` — detects demo and selected live/prod `sk` API-key
   formats, context-labelled passwords/secrets, email addresses, Bangladesh
   mobile numbers, context-labelled Bangladesh NID values, demo tokens,
@@ -100,7 +103,9 @@ positions. `mask_sensitive_data()` replaces values with stable placeholders:
 
 Safe metadata can be retained by a backend, but the backend should avoid storing
 the original prompt unless its own data-retention policy explicitly permits it.
-This package makes no database writes and performs no logging or network calls.
+The local detectors make no database writes, logging, or network calls. The
+optional Member 04 integration sends the prompt to that configured service and
+never logs the request or API key.
 
 ## Risk scoring
 
@@ -180,6 +185,30 @@ In particular, a backend should not continue with the original prompt after
 the scanner returns a masked version. `WARN` is available for application
 review or policy-specific handling; the scanner does not impose backend
 workflow.
+
+### Optional Member 04 Model API
+
+The backend scanner opts into the hosted Model API only when both
+`MODEL_API_BASE_URL` and `MODEL_API_KEY` are set in the backend process
+environment. With neither set, existing local-only scanning remains unchanged.
+For focused analysis, `security.model_api.ModelApiClient` exposes health,
+document, prompt-injection, phishing, behavioral, DLP, and orchestrator calls.
+
+The integrated scanner prefers `/predict/orchestrator` and validates its five
+model details and all score/span boundaries. The currently published Member 04
+source returns DLP `label`/`confidence`/`spans` without the `score` field the
+orchestrator aggregates. On that HTTP 500 only, the client explicitly uses the
+five individual endpoints and marks `integration_mode` as
+`individual_fallback`. A failed individual endpoint is not treated as `ALLOW`.
+
+The original Member 03 score is retained as `local_risk_score`. Unified
+`risk_score` is the maximum of the local score and
+`ceil(max_threat_score * 100)`. An explicit model `BLOCK` or malicious detail
+floors the combined score at the existing `50` BLOCK boundary. The original
+local score is retained, and existing risk bands and category weights remain
+unchanged. Validated DLP spans are masked before the result is returned. See
+the [integration notes](../docs/member03-integration/MEMBER04_MODEL_API_INTEGRATION.md)
+and [unified response contract](../docs/member03-integration/SECURITY_ENGINE_UNIFIED_RESPONSE.md).
 
 ## Frontend scanner demo prompts
 
