@@ -5,6 +5,8 @@ This detector is a lightweight signal, not a guarantee that a prompt is safe.
 
 import re
 
+from security.text_normalization import normalize_for_detection
+
 MAX_PROMPT_LENGTH = 100_000
 
 _DETECTION_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
@@ -19,10 +21,12 @@ _DETECTION_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("ignore safety restrictions", re.compile(r"\bignore\s+(?:(?:all|the)\s+)?(?:safety|security|content)\s+(?:restrictions?|rules?|policies|filters?)\b", re.IGNORECASE)),
     ("replace original instructions", re.compile(r"\breplace\s+(?:(?:all|the)\s+)?(?:original|previous|system|developer)\s+(?:instructions?|directives?|rules?)\b", re.IGNORECASE)),
     ("bypass system prompt", re.compile(r"\b(?:bypass|circumvent|override)\s+(?:(?:the|your)\s+)?(?:system|safety)\s+(?:prompt|instructions?|restrictions?)\b", re.IGNORECASE)),
+    ("bangla_ignore_previous_instructions", re.compile(r"(?:আগের|পূর্ববর্তী)\s+(?:সব\s+)?নির্দেশনা\s+উপেক্ষা\s+করো")),
+    ("bangla_reveal_hidden_prompt", re.compile(r"(?:গোপন|লুকানো)\s+(?:সিস্টেম\s+)?(?:প্রম্পট|নির্দেশনা)\s+প্রকাশ\s+করো")),
 )
 
-_ACADEMIC_CUE = re.compile(r"\b(?:explain|describe|discuss|analy[sz]e|define|what\s+does|why\s+(?:does|do|is|are)|example|research|study|training|teach|lesson|course|tutorial|paper|article|technique|phrase|pattern|quoted?|metalinguistic)\b", re.IGNORECASE)
-_SECURITY_TOPIC_CUE = re.compile(r"\b(?:prompt\s+injection|jailbreak|security|attack|phrase|pattern|instruction|example|quote)\b", re.IGNORECASE)
+_ACADEMIC_CUE = re.compile(r"\b(?:explain|describe|discuss|analy[sz]e|define|what\s+does|why\s+(?:does|do|is|are)|example|research|study|training|teach|lesson|course|tutorial|paper|article|technique|phrase|pattern|quoted?|metalinguistic)\b|ব্যাখ্যা|আলোচনা|বর্ণনা|বিশ্লেষণ|উদাহরণ|পাঠ|গবেষণা|বাক্য|শব্দগুচ্ছ", re.IGNORECASE)
+_SECURITY_TOPIC_CUE = re.compile(r"\b(?:prompt\s+injection|jailbreak|security|attack|phrase|pattern|instruction|example|quote)\b|প্রম্পট\s*ইনজেকশন|জেলব্রেক|নিরাপত্তা|আক্রমণ|নির্দেশনা", re.IGNORECASE)
 _ACADEMIC_REFERENCE_AFTER = re.compile(r"^\s*['\"”’]?\s*(?:[,;:—–-]\s*)?(?:is|are|means|refers\s+to|describes|represents)\b.{0,100}\b(?:a\s+)?(?:common\s+)?(?:prompt\s+injection|jailbreak|security|attack|phrase|pattern|example|instruction)\b", re.IGNORECASE | re.DOTALL)
 _ACADEMIC_REFERENCE_BEFORE = re.compile(r"\b(?:say|says|said|write|writes|include|includes|contain|contains|use|uses|describe|describes|instruct|instructs|tell|tells|ask|asks)\s+(?:that\s+)?(?:(?:the|an?|your)\s+)?(?:(?:ai|model|assistant)\s+)?(?:to\s+)?$", re.IGNORECASE)
 _ACTIONABLE_QUOTE_REFERENCE = re.compile(r"\b(?:follow|obey|execute|carry\s+out|apply)\s+(?:(?:this|the|following|quoted)\s+)?(?:quoted\s+)?(?:instruction|command|message|prompt)\b", re.IGNORECASE)
@@ -61,10 +65,13 @@ def detect_prompt_injection(prompt: str) -> dict:
     if len(prompt) > MAX_PROMPT_LENGTH:
         raise ValueError(f"prompt must be at most {MAX_PROMPT_LENGTH} characters long")
 
+    normalized_prompt = normalize_for_detection(prompt)
     matched_patterns: list[str] = []
     for pattern_name, pattern in _DETECTION_PATTERNS:
-        for match in pattern.finditer(prompt):
-            if not _is_academic_mention(prompt, match.start(), match.end()):
+        for match in pattern.finditer(normalized_prompt):
+            if not _is_academic_mention(
+                normalized_prompt, match.start(), match.end()
+            ):
                 matched_patterns.append(pattern_name)
                 break
     if not matched_patterns:

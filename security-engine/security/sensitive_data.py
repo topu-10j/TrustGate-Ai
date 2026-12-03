@@ -42,6 +42,14 @@ _PASSWORD_PATTERN = re.compile(
 _MARKDOWN_EMAIL_PATTERN = re.compile(r"\[(?P<display>[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+)\]\(mailto:(?P<target>[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+)\)", re.IGNORECASE)
 _EMAIL_PATTERN = re.compile(r"\b[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+\b")
 _BANGLADESHI_PHONE_PATTERN = re.compile(r"(?<!\d)(?:\+?8801|01)[3-9]\d{8}(?!\d)")
+_BANGLADESHI_NID_PATTERN = re.compile(
+    r"\b(?:nid|national[ \t]+id(?:entification)?"
+    r"(?:[ \t]+(?:card|number|no\.?))?|"
+    r"identity[ \t]+card(?:[ \t]+(?:number|no\.?))?)"
+    r"(?:[ \t]+(?:is|no\.?|number)?[ \t]*|[ \t]*[:=#][ \t]*)"
+    r"(?P<value>\d{10}|\d{13}|\d{17})(?!\d)",
+    re.IGNORECASE,
+)
 _OTHER_SENSITIVE_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH |ENCRYPTED )?PRIVATE KEY-----[\s\S]*?(?:-----END (?:RSA |EC |OPENSSH |ENCRYPTED )?PRIVATE KEY-----|\Z)", re.IGNORECASE),
     re.compile(r"\b(?:demo[_ -]?token|access[_ -]?token|token)\s*[:=]\s*(?:[\"'](?P<quoted>[A-Za-z0-9._~+/-]{8,256})[\"']|(?P<plain>[A-Za-z0-9][A-Za-z0-9._~+/-]{7,255}))", re.IGNORECASE),
@@ -101,6 +109,8 @@ def _collect_matches(prompt: str) -> list[SensitiveMatch]:
         add("EMAIL", match.start(), match.end())
     for match in _BANGLADESHI_PHONE_PATTERN.finditer(prompt):
         add("PHONE", match.start(), match.end())
+    for match in _BANGLADESHI_NID_PATTERN.finditer(prompt):
+        add("OTHER_SENSITIVE_DATA", *match.span("value"))
     for pattern in _OTHER_SENSITIVE_PATTERNS:
         for match in pattern.finditer(prompt):
             span = _captured_value_span(match)

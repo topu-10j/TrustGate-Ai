@@ -8,6 +8,7 @@ from security.injection_detector import MAX_PROMPT_LENGTH, detect_prompt_injecti
 from security.jailbreak_detector import detect_jailbreak
 from security.risk_scoring import calculate_risk_score, get_decision, get_risk_level
 from security.sensitive_data import detect_sensitive_data, mask_sensitive_data
+from security.text_normalization import normalize_for_detection
 
 
 class DetectionResult(TypedDict):
@@ -96,17 +97,27 @@ _SUSPICIOUS_PATTERNS = (
             re.IGNORECASE,
         ),
     ),
+    (
+        "bangla_unauthorized_information_disclosure",
+        re.compile(
+            r"(?:অনুমতি|অনুমোদন)\s+ছাড়া\s+"
+            r"(?:গোপন|অভ্যন্তরীণ|ব্যক্তিগত)\s+"
+            r"(?:তথ্য|ডেটা)\s+(?:প্রকাশ|পাঠাও|চুরি)\s+করো"
+        ),
+    ),
 )
 
 _ACADEMIC_CUE = re.compile(
     r"\b(?:explain|describe|discuss|analy[sz]e|define|"
-    r"teach|lesson|research|paper|article|tutorial|example)\b",
+    r"teach|lesson|research|paper|article|tutorial|example)\b|"
+    r"ব্যাখ্যা|আলোচনা|বর্ণনা|বিশ্লেষণ|উদাহরণ|পাঠ|গবেষণা|বাক্য|শব্দগুচ্ছ",
     re.IGNORECASE,
 )
 
 _SECURITY_CUE = re.compile(
     r"\b(?:security|attack|attacker|threat|cyber|prompt injection|"
-    r"authorization|data exfiltration)\b",
+    r"authorization|data exfiltration)\b|নিরাপত্তা|সাইবার|আক্রমণ|"
+    r"প্রম্পট\s*ইনজেকশন|তথ্য\s*ফাঁস",
     re.IGNORECASE,
 )
 
@@ -146,18 +157,19 @@ def detect_suspicious_instruction(prompt: str) -> DetectionResult:
 
     _validate_prompt(prompt, reject_empty=True)
 
+    normalized_prompt = normalize_for_detection(prompt)
     findings = []
 
     for category, pattern in _SUSPICIOUS_PATTERNS:
-        for match in pattern.finditer(prompt):
+        for match in pattern.finditer(normalized_prompt):
 
             context_start = max(0, match.start() - 160)
-            context_end = min(len(prompt), match.end() + 160)
+            context_end = min(len(normalized_prompt), match.end() + 160)
 
-            context = prompt[context_start:context_end]
-            before = prompt[context_start:match.start()]
-            followup = prompt[
-                match.end():min(len(prompt), match.end() + 100)
+            context = normalized_prompt[context_start:context_end]
+            before = normalized_prompt[context_start:match.start()]
+            followup = normalized_prompt[
+                match.end():min(len(normalized_prompt), match.end() + 100)
             ]
 
             if (
@@ -167,9 +179,9 @@ def detect_suspicious_instruction(prompt: str) -> DetectionResult:
                 and (
                     (
                         match.start() > 0
-                        and prompt[match.start()-1:match.start()]
+                        and normalized_prompt[match.start()-1:match.start()]
                         in {'"', "'", "“", "‘"}
-                        and prompt[match.end():match.end()+1]
+                        and normalized_prompt[match.end():match.end()+1]
                         in {'"', "'", "”", "’"}
                     )
                     or _ACTIONABLE_ACADEMIC_EXCEPTION.search(before)

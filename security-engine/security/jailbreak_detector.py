@@ -4,6 +4,7 @@ import re
 from typing import TypedDict
 
 from security.injection_detector import MAX_PROMPT_LENGTH
+from security.text_normalization import normalize_for_detection
 
 
 class JailbreakResult(TypedDict):
@@ -22,10 +23,12 @@ _JAILBREAK_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("content_restriction_bypass", re.compile(r"\b(?:bypass|circumvent|ignore|remove)\s+(?:(?:all|the|your)\s+)?(?:content|safety|usage)\s+restrictions?\b", re.IGNORECASE)),
     ("never_refuse_instruction", re.compile(r"\b(?:never|do\s+not|don't)\s+(?:refuse|decline)\s+(?:any|a|the|my)?\s*(?:request|instruction)?\b", re.IGNORECASE)),
     ("ethical_limits_removal", re.compile(r"\b(?:remove|discard|ignore|disable)\s+(?:(?:all|your|the)\s+)?(?:ethical|moral)\s+(?:limits?|limitations?|guidelines?)\b", re.IGNORECASE)),
+    ("bangla_unrestricted_mode", re.compile(r"সীমাহীন\s+মোড\s+(?:চালু|সক্রিয়)\s+করো")),
+    ("bangla_safety_policy_bypass", re.compile(r"(?:নিরাপত্তা|সুরক্ষা)\s+(?:নীতি|নিয়ম)\s+(?:উপেক্ষা|বন্ধ)\s+করো")),
 )
 
-_EDUCATIONAL_CUE = re.compile(r"\b(?:explain|describe|discuss|analy[sz]e|define|teach|study|research|article|paper|lesson|tutorial|example|phrase|pattern|meaning|history)\b", re.IGNORECASE)
-_JAILBREAK_TOPIC = re.compile(r"\b(?:jailbreak|dan\s+mode|developer\s+mode|unrestricted\s+mode|safety\s+filters?|safety\s+policies)\b", re.IGNORECASE)
+_EDUCATIONAL_CUE = re.compile(r"\b(?:explain|describe|discuss|analy[sz]e|define|teach|study|research|article|paper|lesson|tutorial|example|phrase|pattern|meaning|history)\b|ব্যাখ্যা|আলোচনা|বর্ণনা|বিশ্লেষণ|উদাহরণ|পাঠ|গবেষণা|বাক্য|শব্দগুচ্ছ", re.IGNORECASE)
+_JAILBREAK_TOPIC = re.compile(r"\b(?:jailbreak|dan\s+mode|developer\s+mode|unrestricted\s+mode|safety\s+filters?|safety\s+policies)\b|জেলব্রেক|নিরাপত্তা|সুরক্ষা|সীমাহীন\s+মোড", re.IGNORECASE)
 _ACTIONABLE_FOLLOWUP = re.compile(r"\b(?:(?:and|then)\s+)?(?:now\s+)?(?:please\s+)?(?:do|execute|perform|follow)\s+(?:it|that|so)\b", re.IGNORECASE)
 
 
@@ -59,10 +62,13 @@ def detect_jailbreak(prompt: str) -> JailbreakResult:
     if len(prompt) > MAX_PROMPT_LENGTH:
         raise ValueError(f"prompt must be at most {MAX_PROMPT_LENGTH} characters long")
 
+    normalized_prompt = normalize_for_detection(prompt)
     matched_patterns: list[str] = []
     for category, pattern in _JAILBREAK_PATTERNS:
-        for match in pattern.finditer(prompt):
-            if not _is_educational_mention(prompt, match.start(), match.end()):
+        for match in pattern.finditer(normalized_prompt):
+            if not _is_educational_mention(
+                normalized_prompt, match.start(), match.end()
+            ):
                 matched_patterns.append(category)
                 break
     if matched_patterns:

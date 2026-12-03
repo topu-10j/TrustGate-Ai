@@ -44,20 +44,27 @@ SECURITY_ENGINE_README.md
 
 - `injection_detector.py` — compiled, case-insensitive patterns for common
   instruction overrides, safety bypasses, and attempts to reveal hidden
-  instructions. It discounts some clearly quoted or educational mentions.
+  instructions, plus selected Bangla phrases. It normalizes Unicode
+  compatibility characters and invisible format controls for matching, and
+  discounts some clearly quoted or educational mentions.
 - `jailbreak_detector.py` — separately detects DAN/developer/unrestricted modes,
   safety-filter evasion, refusal suppression, and removal of ethical limits.
+  It also detects selected Bangla safety-bypass phrases.
 - `security_engine.py` — detects contextual suspicious instructions and
   orchestrates all detectors, masking, and scoring.
 - `sensitive_data.py` — detects demo and selected live/prod `sk` API-key
   formats, context-labelled passwords/secrets, email addresses, Bangladesh
-  mobile numbers, demo tokens, test-account identifiers, and private-key
-  blocks. Returned metadata contains category placeholders and character
-  positions, never the matched values.
+  mobile numbers, context-labelled Bangladesh NID values, demo tokens,
+  test-account identifiers, and private-key blocks. Returned metadata
+  contains category placeholders and character positions, never the matched
+  values.
 - `risk_scoring.py` — centralizes threat weights, aggregation, risk bands, and
   decisions.
 - `prompt_scanner.py` — stable backend-facing `scan_prompt` and
   `mask_sensitive_data` functions.
+- `dlp_dataset.py` — validates CSV labels and text, identifies normalized
+  duplicates, and creates seeded stratified train/validation/test splits only
+  when there are at least three unique rows per label.
 - `__init__.py` — exports the public detector and scanner functions.
 
 No separate suspicious-instruction module is needed; that detector is kept in
@@ -74,6 +81,12 @@ Deployment-approved compiled API-key formats can be added to
 `security.sensitive_data.API_KEY_PATTERNS`; keep these patterns specific and
 avoid broad rules that match ordinary identifiers.
 
+Run `python dlp_dataset.py` from this directory to inspect the tracked
+`datasets/dlp_dataset.csv` without printing its example text. The current file
+has only three rows and does not document label meaning. It is not suitable for
+training or evaluation; the split utility rejects it rather than reporting
+misleading model metrics. No learned DLP model is shipped.
+
 `detect_sensitive_data()` reports only the category, placeholder, and span
 positions. `mask_sensitive_data()` replaces values with stable placeholders:
 
@@ -83,7 +96,7 @@ positions. `mask_sensitive_data()` replaces values with stable placeholders:
 | Password or labelled secret | `[MASKED_PASSWORD]` |
 | Email (including Markdown mailto links) | `[MASKED_EMAIL]` |
 | Bangladesh phone number | `[MASKED_PHONE]` |
-| Other supported sensitive value | `[MASKED_OTHER]` |
+| Bangladesh NID and other supported sensitive values | `[MASKED_OTHER]` |
 
 Safe metadata can be retained by a backend, but the backend should avoid storing
 the original prompt unless its own data-retention policy explicitly permits it.
@@ -208,8 +221,10 @@ To run only this package's test file:
 
 ## Known limitations
 
-- Regexes recognize known patterns; paraphrases, obfuscation, multilingual
-  attacks, and novel techniques may not match.
+- Regexes recognize known patterns; paraphrases, obfuscation beyond Unicode
+  compatibility normalization and invisible format-control removal, Bangla
+  variants beyond the explicitly implemented phrases, and novel techniques
+  may not match.
 - Educational-context handling is heuristic and can have false positives or
   false negatives. A detector result should be combined with authorization,
   policy enforcement, and model/backend safeguards.
@@ -218,6 +233,8 @@ To run only this package's test file:
   recognize every provider's key format.
 - Phone detection currently targets common digit-only Bangladesh mobile
   formats; other national formats and formatted variants are outside its scope.
+- Bangladesh NID detection is context-labelled and supports 10-, 13-, and
+  17-digit values. Unlabelled numeric strings are not treated as NIDs.
 - Risk scores are deterministic policy signals, not calibrated probabilities
   or a substitute for human review.
 - This regex-based layer is not a complete defense against all prompt
