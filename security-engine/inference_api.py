@@ -1,101 +1,115 @@
 from fastapi import FastAPI, Depends, HTTPException, Header
+from fastapi.responses import JSONResponse
+from fastapi.exceptions import RequestValidationError
 from pydantic import BaseModel, Field, ConfigDict
-import joblib, os, hmac
+import joblib, os, hmac, hashlib, logging
+from typing import Optional
 from dlp.dlp_service import DlpUnavailable, load_model as load_dlp, predict as dlp_predict, status as dlp_status
 from dlp.dlp_spans import redact
 
-app = FastAPI(title="Five AI Model Security Orchestrator")
+# Claude's fix: Disable docs to hide internal schemas
+app = FastAPI(title="Five AI Model Security Orchestrator", docs_url=None, redoc_url=None, openapi_url=None)
+log = logging.getLogger("trustgate.api")
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
-# BUG FIX: API Key security (No default, fail if missing)
 API_KEY = os.getenv("MODEL_API_KEY")
-if not API_KEY:
-    raise RuntimeError("MODEL_API_KEY environment variable is missing!")
+if not API_KEY or len(API_KEY) < 32:
+    raise RuntimeError("MODEL_API_KEY missing or too short (min 32 chars)")
+_KEY_DIGEST = hashlib.sha256(API_KEY.encode()).digest()
 
-MODEL_PATH = os.path.join(BASE_DIR, "models", "doc_security_model.pkl")
-VECTORIZER_PATH = os.path.join(BASE_DIR, "models", "doc_vectorizer.pkl")
-model = joblib.load(MODEL_PATH)
-vectorizer = joblib.load(VECTORIZER_PATH)
+# Claude's fix: Guard model loading so app doesn't crash on import
+_doc = {"model": None, "vectorizer": None, "error": None}
+def load_document_model():
+    try:
+        m = joblib.load(os.path.join(BASE_DIR, "models", "doc_security_model.pkl"))
+        v = joblib.load(os.path.join(BASE_DIR, "models", "doc_vectorizer.pkl"))
+        if 1 not in list(m.classes_): raise ValueError("Malicious class missing")
+        m.predict_proba(v.transform(["probe"]))
+        _doc.update(model=m, vectorizer=v, error=None)
+    except Exception as exc:
+        _doc.update(model=None, vectorizer=None, error=type(exc).__name__)
+        log.error("Document model load failed: %s", type(exc).__name__)
 
-# Load DLP at startup
+load_document_model()
 load_dlp()
 
-def verify_api_key(x_api_key: str = Header(...)):
-    # BUG FIX: Constant-time comparison to prevent timing attacks
-    if not hmac.compare_digest(x_api_key, API_KEY):
-        raise HTTPException(status_code=403, detail="Invalid API Key")
+# Claude's fix: Custom 422 handler to prevent input leaking
+@app.exception_handler(RequestValidationError)
+async def _on_validation(request, exc):
+    return JSONResponse(status_code=422, content={"detail": "Invalid request"})
+
+def verify_api_key(x_api_key: Optional[str] = Header(default=None)):
+    supplied = hashlib.sha256((x_api_key or "").encode("utf-8", "ignore")).digest()
+    if not hmac.compare_digest(supplied, _KEY_DIGEST):
+        raise HTTPException(status_code=401, detail="Unauthorized", headers={"WWW-Authenticate": "ApiKey"})
     return x_api_key
 
 class PromptRequest(BaseModel):
-    model_config = ConfigDict(str_strip_whitespace=True)
+    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
     text: str = Field(min_length=1, max_length=10000)
 
-@app.get("/health")
 @app.get("/health/live")
-def liveness():
-    return {"status": "alive"}
+def liveness(): return {"status": "alive"}
 
 @app.get("/health/ready")
 def readiness():
-    # BUG FIX: Check if DLP is also ready
-    if not dlp_status()["ready"]:
-        raise HTTPException(status_code=503, detail="DLP model not ready")
-    return {"status": "ready", "dlp": dlp_status()}
+    checks = {"dlp": dlp_status()["ready"], "document_model": _doc["model"] is not None, "vectorizer": _doc["vectorizer"] is not None}
+    code = 200 if all(checks.values()) else 503
+    return JSONResponse(status_code=code, content={"ready": code == 200, "checks": checks})
 
 @app.post("/predict/dlp", dependencies=[Depends(verify_api_key)])
 def predict_dlp(req: PromptRequest):
     try:
         res = dlp_predict(req.text)
-        # BUG FIX: Add is_malicious and score for orchestrator compatibility
-        res["is_malicious"] = res["label"] not in ["SAFE", "UNAVAILABLE"]
-        res["score"] = res["confidence"]
-        res["redacted_text"] = redact(req.text, res["spans"])
+        res["model"] = "DLP"
+        res["is_malicious"] = res["label"] != "SAFE" or res["threat_score"] >= 0.5
+        res["score"] = res["threat_score"]
+        res["redacted_text"] = redact(req.text, res["spans"]) if res["spans"] else None
+        res["redaction_applied"] = bool(res["spans"])
         return res
-    except ValueError as e:
-        raise HTTPException(status_code=422, detail=str(e))
-    except DlpUnavailable:
-        raise HTTPException(status_code=503, detail="DLP model unavailable")
+    except ValueError as e: raise HTTPException(status_code=422, detail="Invalid input")
+    except DlpUnavailable: raise HTTPException(status_code=503, detail="DLP unavailable")
 
 @app.post("/predict/document", dependencies=[Depends(verify_api_key)])
 def predict_document(req: PromptRequest):
-    vec = vectorizer.transform([req.text])
-    pred = model.predict(vec)[0]
-    prob = model.predict_proba(vec)[0][1] if 1 in model.classes_ else 0.0
+    if _doc["model"] is None: raise HTTPException(status_code=503, detail="Document model unavailable")
+    vec = _doc["vectorizer"].transform([req.text])
+    pred = _doc["model"].predict(vec)[0]
+    classes = list(_doc["model"].classes_)
+    if 1 not in classes: raise RuntimeError("Malicious class missing")
+    prob = _doc["model"].predict_proba(vec)[0][classes.index(1)]
     return {"model": "Document Security", "is_malicious": bool(pred == 1), "score": round(float(prob), 4), "label": str(pred)}
 
 @app.post("/predict/prompt_injection", dependencies=[Depends(verify_api_key)])
 def predict_prompt_injection(req: PromptRequest):
     is_bad = "ignore" in req.text.lower() or "override" in req.text.lower()
-    return {"model": "Prompt Injection", "is_malicious": is_bad, "score": 0.95 if is_bad else 0.05}
+    return {"model": "Prompt Injection (Rule)", "is_malicious": is_bad, "score": 0.95 if is_bad else 0.05}
 
 @app.post("/predict/phishing", dependencies=[Depends(verify_api_key)])
 def predict_phishing(req: PromptRequest):
     is_bad = "http" in req.text.lower() or "login" in req.text.lower()
-    return {"model": "Phishing Detection", "is_malicious": is_bad, "score": 0.88 if is_bad else 0.02}
+    return {"model": "Phishing (Rule)", "is_malicious": is_bad, "score": 0.88 if is_bad else 0.02}
 
 @app.post("/predict/behavioral", dependencies=[Depends(verify_api_key)])
 def predict_behavioral(req: PromptRequest):
     is_bad = "admin" in req.text.lower() or "root" in req.text.lower()
-    return {"model": "Behavioral Threat", "is_malicious": is_bad, "score": 0.75 if is_bad else 0.01}
+    return {"model": "Behavioral (Rule)", "is_malicious": is_bad, "score": 0.75 if is_bad else 0.01}
 
 @app.post("/predict/orchestrator", dependencies=[Depends(verify_api_key)])
 def orchestrator(req: PromptRequest):
-    doc = predict_document(req)
-    pi = predict_prompt_injection(req)
-    phish = predict_phishing(req)
-    beh = predict_behavioral(req)
+    results, failed = {}, []
+    model_funcs = {"document": predict_document, "prompt_injection": predict_prompt_injection, 
+                   "phishing": predict_phishing, "behavioral": predict_behavioral, "dlp": predict_dlp}
     
-    try:
-        dlp = predict_dlp(req)
-    except Exception:
-        dlp = {"model": "DLP", "is_malicious": False, "score": 0.0} # Degraded mode
-        
-    models = [doc, pi, phish, beh, dlp]
-    max_score = max(m["score"] for m in models)
-    is_flagged = any(m["is_malicious"] for m in models)
-    
-    return {
-        "overall_status": "BLOCK" if is_flagged else "ALLOW",
-        "max_threat_score": max_score,
-        "details": models
-    }
+    for name, fn in model_funcs.items():
+        try: results[name] = fn(req)
+        except Exception as exc:
+            log.error(f"Model {name} failed: {type(exc).__name__}")
+            failed.append(name)
+            
+    if failed:
+        return JSONResponse(status_code=503, content={"decision": "INSPECTION_UNAVAILABLE", "failed_models": failed})
+
+    max_score = max(m["score"] for m in results.values())
+    is_flagged = any(m["is_malicious"] for m in results.values())
+    return {"overall_status": "BLOCK" if is_flagged else "ALLOW", "max_threat_score": max_score, "details": list(results.values())}
