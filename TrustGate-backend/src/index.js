@@ -62,6 +62,8 @@ if (postgresMode) {
       const embed = process.env.TRUSTGATE_VECTOR_RAG === "1"
         ? (await import("./local-embeddings.js")).embedLocally : undefined;
       options.knowledge = await createPostgresKnowledge(pool, { embed });
+      const { createPostgresChatHistory } = await import("./postgres-chat-history.js");
+      options.history = await createPostgresChatHistory(pool);
     }
     options.authenticate = postgres.createPostgresAuthenticator(pool, { network: options.secureCookies });
     options.accountSource = "postgres";

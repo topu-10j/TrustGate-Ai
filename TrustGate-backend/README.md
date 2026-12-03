@@ -355,3 +355,31 @@ retrieval failures do not return unchecked responses. These checks apply to
 integrated Enterprise Chat; legacy standalone demo behavior is unchanged.
 Rule-based masking is not a guarantee against all confidential information
 leaks. Use synthetic data for cloud tests until stronger controls are verified.
+
+## Persistent Chat History (Task 06)
+
+Integrated PostgreSQL mode creates the `trustgate_chat_history` table on startup.
+Successful scanner-approved turns may be saved automatically. The existing chat
+response gains `historyId` (UUID when saved, null when deliberately skipped).
+This is a per-turn display history, not a multi-thread conversation manager;
+no stored history is sent to Gemini or OpenAI. Existing enterprise in-memory
+follow-up behavior is unchanged. Chat reset clears context, not stored history.
+
+- GET `/api/chat/history?mode=general` or `?mode=enterprise`: authenticated
+  account only, newest 100 readable turns, response `{ "history": [...] }`.
+  Each entry contains `id`, `mode`, `question`, `answer`, `sourceIds`, `createdAt`.
+- DELETE `/api/chat/history/:id`: authenticated owner only, 204 when deleted,
+  404 for an unknown or other owner's ID. Admin has no cross-account access.
+- The server derives owner, role and source IDs. Enterprise reads re-check the
+  current role, document clean/archive state, access level, scopes and catalog
+  permissions; any inaccessible source hides the entire turn.
+- Only unchanged ALLOW input and output with zero detected threats are eligible.
+  Flagged or masked turns, blocked requests, unsafe combined follow-up context,
+  and source-less enterprise replies are not saved. Storage failure returns
+  503 HISTORY_UNAVAILABLE; an eligible save denied by current permissions
+  returns 403 ACCESS_DENIED. Legacy modes have no history endpoints.
+
+Limitations: detection is not perfect; use synthetic data only until DLP and
+privacy controls are validated. No automatic expiration, bulk deletion, encryption
+at rest specific to history, or full conversation replay is implemented here.
+Frontend integration and live PostgreSQL verification remain separate steps.

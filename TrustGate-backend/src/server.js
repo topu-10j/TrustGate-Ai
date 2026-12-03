@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { createServer as createHttpServer } from "node:http";
-import { findRequestedRecords } from "./catalog.js";
+import { findRequestedRecords, readableCatalogIds } from "./catalog.js";
+import { historyContent } from "./postgres-chat-history.js";
 import { canRead, isDemoRole } from "./policy.js";
 import { generateAnswer as defaultAnswer } from "./answer.js";
 import { createAuditLog } from "./audit.js";
@@ -87,14 +88,14 @@ function sessionCookie(token, maxAge, secureCookies) {
   return `${SESSION_COOKIE}=${token}; Path=/api; HttpOnly; SameSite=Strict; Max-Age=${maxAge}${secureCookies ? "; Secure" : ""}`;
 }
 
-function configureCors(req, res, allowedOrigins, loginMode, vaultEnabled) {
+function configureCors(req, res, allowedOrigins, loginMode, vaultEnabled, historyEnabled) {
   const origin = req.headers.origin;
   if (!origin) return;
   if (!allowedOrigins.has(origin)) {
     throw new ApiError(403, "ORIGIN_NOT_ALLOWED", "This browser origin is not allowed.");
   }
   res.setHeader("Access-Control-Allow-Origin", origin);
-  res.setHeader("Access-Control-Allow-Methods", vaultEnabled ? "GET, POST, PATCH, OPTIONS" : "GET, POST, OPTIONS");
+  res.setHeader("Access-Control-Allow-Methods", "GET, POST" + (vaultEnabled ? ", PATCH" : "") + (historyEnabled ? ", DELETE" : "") + ", OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization, Last-Event-ID");
   if (loginMode) res.setHeader("Access-Control-Allow-Credentials", "true");
 }
@@ -110,6 +111,7 @@ export function createServer({
   audit = createAuditLog(now),
   vault,
   knowledge,
+  history,
   generateGrounded = ({ sources }) => fallbackGroundedAnswer(sources),
   allowedHosts = [],
   secureCookies = false
@@ -118,6 +120,7 @@ export function createServer({
   const origins = new Set(allowedOrigins);
   const hosts = new Set(allowedHosts);
   const hasKnowledge = accountSource === "postgres" && typeof authenticate === "function" && Boolean(knowledge);
+  const historyEnabled = hasKnowledge && Boolean(history);
   const loginMode = typeof authenticate === "function";
   const mode = loginMode ? (accountSource === "postgres" ? "postgres-login" : "local-login") : "local-demo";
   let loginWindowStart = now();
@@ -140,6 +143,24 @@ export function createServer({
     } catch {
       throw new ApiError(503, "VAULT_UNAVAILABLE", "The document vault is temporarily unavailable.");
     }
+  }
+
+  async function useHistory(operation) {
+    try { return await operation(); }
+    catch { throw new ApiError(503, "HISTORY_UNAVAILABLE", "Chat history is temporarily unavailable."); }
+  }
+
+  async function saveHistory(session, mode, question, input, answer, output, { vaultIds = [], catalogIds = [], contextClean = true } = {}) {
+    if (!historyEnabled || !contextClean || !historyContent(question, input) || !historyContent(answer, output)) return null;
+    if (mode === "enterprise" && !vaultIds.length && !catalogIds.length) return null;
+    if (session.expiresAt <= now() || ![...sessions.values()].includes(session)) {
+      throw new ApiError(401, "SESSION_REQUIRED", "Sign in to start a session.");
+    }
+    const { email, role } = session;
+    const id = await useHistory(() => history.save({ email, role, mode, question, answer, vaultIds, catalogIds,
+      allowedCatalogIds: mode === "enterprise" ? readableCatalogIds(role) : [] }));
+    if (!id) throw new ApiError(403, "ACCESS_DENIED", "Your account or source permissions changed.");
+    return id;
   }
 
   // One process-local limit is sufficient for the loopback-only login milestone.
@@ -239,7 +260,8 @@ export function createServer({
       throw new ApiError(503, "SCANNER_UNAVAILABLE", "The scanner did not return a usable result.");
     }
     addWarning("output", output);
-    const body = { answer: output.masked_prompt, source: null, sources: [] };
+    const historyId = await saveHistory(session, "general", question, input, answer, output);
+    const body = { answer: output.masked_prompt, source: null, sources: [], ...(historyEnabled ? { historyId } : {}) };
     return sendJson(res, 200, warnings.length ? { ...body, warnings } : body);
   }
 
@@ -251,7 +273,10 @@ export function createServer({
         warnings.push({ stage, code: "SCANNER_WARNING", threats: scan.threats ?? [] });
       }
     };
-    const reply = (body) => sendJson(res, 200, warnings.length ? { ...body, warnings } : body);
+    const reply = (body) => {
+      const payload = historyEnabled ? { historyId: null, ...body } : body;
+      return sendJson(res, 200, warnings.length ? { ...payload, warnings } : payload);
+    };
     if (await useVault(() => knowledge.isChatPaused(session.email, now()))) {
       throw new ApiError(429, "CHAT_COOLDOWN", "Chat is temporarily paused for this session.");
     }
@@ -281,6 +306,7 @@ export function createServer({
       return reply({ answer, source: null, sources: [] });
     }
     let lookup = followUpQuery(masked, previousQuestion);
+    let contextClean = true;
     if (lookup !== masked) {
       const contextScan = await scanOrThrow(lookup);
       if (shouldBlockChatScan(contextScan)) {
@@ -293,6 +319,7 @@ export function createServer({
         throw new ApiError(403, "PROMPT_BLOCKED", "The prompt was blocked by the security scanner.");
       }
       addWarning("input", contextScan);
+      contextClean = Boolean(historyContent(lookup, contextScan));
       lookup = usableMasked(contextScan);
       if (findRequestedRecords(lookup).some(({ access }) => !canRead(role, access))) {
         await useAudit(() => audit.record({ role, decision: "denied", reasonCode: "ACCESS_DENIED" }));
@@ -336,8 +363,13 @@ export function createServer({
     }
     usableMasked(output);
     addWarning("output", output);
+    const ids = citations.map(({ id }) => id);
+    const historyId = await saveHistory(session, "enterprise", question, input, answer, output, {
+      vaultIds: sources.length ? ids : [], catalogIds: sources.length ? [] : ids, contextClean
+    });
     if (session.chatRevision === chatRevision) session.lastQuestion = lookup;
-    return reply({ answer: output.masked_prompt, source: citations[0], sources: citations });
+    return reply({ answer: output.masked_prompt, source: citations[0], sources: citations,
+      ...(historyEnabled ? { historyId } : {}) });
   }
 
   return createHttpServer({ requestTimeout: 15_000 }, async (req, res) => {
@@ -351,7 +383,7 @@ export function createServer({
       if (hosts.size ? !hosts.has(host) : !/^(localhost|127\.0\.0\.1)(:\d+)?$/i.test(host)) {
         throw new ApiError(400, "INVALID_HOST", "This host is not allowed.");
       }
-      configureCors(req, res, origins, loginMode, vaultEnabled);
+      configureCors(req, res, origins, loginMode, vaultEnabled, historyEnabled);
       const path = req.url.split("?")[0];
       const vaultMatch = vaultEnabled ? vaultItem.exec(path) : null;
       const isVaultPath = vaultEnabled && (path === vaultCollection || path === "/api/documents" || path === "/api/admin/account-scopes" || Boolean(vaultMatch));
@@ -363,7 +395,9 @@ export function createServer({
         ? [...DEMO_PATHS.filter((route) => route !== "/api/demo/session"), ...LOGIN_PATHS]
         : DEMO_PATHS;
       const chatResetPath = hasKnowledge && path === "/api/chat/reset";
-      if (req.method === "OPTIONS" && (supportedPaths.includes(path) || isVaultPath || incidentPath || chatResetPath)) {
+      const historyMatch = historyEnabled ? /^\/api\/chat\/history\/([a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})$/i.exec(path) : null;
+      const historyPath = historyEnabled && (path === "/api/chat/history" || Boolean(historyMatch));
+      if (req.method === "OPTIONS" && (supportedPaths.includes(path) || isVaultPath || incidentPath || chatResetPath || historyPath)) {
         res.writeHead(204);
         return res.end();
       }
@@ -400,6 +434,30 @@ export function createServer({
         res.setHeader("Set-Cookie", sessionCookie("", 0, secureCookies));
         res.writeHead(204);
         return res.end();
+      }
+
+      if (historyPath) {
+        const { email, role } = requireSession(req);
+        if (req.method === "GET" && !historyMatch) {
+          const params = new URLSearchParams(req.url.slice(path.length));
+          const modes = params.getAll("mode");
+          if (modes.length !== 1 || !["general", "enterprise"].includes(modes[0]) ||
+              [...params.keys()].some(key => key !== "mode")) {
+            throw new ApiError(400, "INVALID_CHAT_MODE", "Use one general or enterprise mode.");
+          }
+          const chatMode = modes[0];
+          const entries = await useHistory(() => history.list({ email, role, mode: chatMode,
+            allowedCatalogIds: chatMode === "enterprise" ? readableCatalogIds(role) : [] }));
+          return sendJson(res, 200, { history: entries });
+        }
+        if (req.method === "DELETE" && historyMatch) {
+          if (!await useHistory(() => history.remove(email, historyMatch[1]))) {
+            throw new ApiError(404, "HISTORY_NOT_FOUND", "History entry not found.");
+          }
+          res.writeHead(204);
+          return res.end();
+        }
+        throw new ApiError(404, "NOT_FOUND", "API endpoint not found.");
       }
 
       if (incidentPath) {

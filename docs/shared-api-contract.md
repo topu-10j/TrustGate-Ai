@@ -233,3 +233,16 @@ Model time budgets and calibrated thresholds will be
 verified during integration and performance testing.
 
 These contracts do not implement live inference.
+
+## 16. Persistent Chat History (Task 06)
+
+Integrated PostgreSQL mode only.
+
+- GET `/api/chat/history?mode=general` or `?mode=enterprise`: returns `{ "history": [...] }` for the authenticated account, newest 100 readable turns.
+- Each entry: `{ "id": "<uuid>", "mode": "general", "question": "Hello", "answer": "Hi", "sourceIds": [], "createdAt": "<ISO timestamp>" }`.
+- DELETE `/api/chat/history/:id`: owner only; 204 deleted, 404 missing or not owned.
+- Chat response adds `historyId`: UUID for saved turns or null for skipped turns.
+- `HISTORY_UNAVAILABLE` (503) means history storage is unavailable; authorization changes may return `ACCESS_DENIED` (403).
+- No client-specified account/role. No cross-account Admin history access. Enterprise history permissions are revalidated.
+- Flagged or masked content and source-less enterprise replies are not saved. Reset clears context only; stored entries are not passed to the provider.
+- Frontend and live DB validation are pending. This is per-turn history, not multi-thread conversation management.
