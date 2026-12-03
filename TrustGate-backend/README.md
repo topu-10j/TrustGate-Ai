@@ -325,3 +325,18 @@ credentials. To replace those credentials intentionally, use
 `npm run postgres:network-passwords` and then restart the backend. It changes
 the three existing test passwords and requires longer ones. This does not
 change the five-character rule in the localhost-only demo.
+
+
+## General Chat (Task 03)
+
+In integrated login mode, POST `/api/chat` accepts `{ "message": "What is Python?", "mode": "general" }`.
+Missing mode still defaults to `enterprise`. General chat is stateless: no company catalog,
+Vault retrieval, citations, or enterprise conversation context is sent to the provider.
+The input/output scanner, audit, and existing chat cooldown remain active.
+Use `start:integrated` (Gemini) or `start:integrated-openai` for a real provider.
+`start:integrated-local` returns 503 GENERAL_CHAT_UNAVAILABLE for an otherwise safe general request.
+Provider and scanner failures do not release an unscanned answer.
+The frontend mode selector is a separate integration task. Existing callers remain compatible.
+Do not submit real confidential text: the rule-based scanner does not guarantee detection
+of every sensitive value. General prompts are sent to the configured external provider after scanning.
+Custom models, persistent history, and live provider validation are separate tasks.

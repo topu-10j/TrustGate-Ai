@@ -65,8 +65,11 @@ async function readJson(req, ...keys) {
     throw new ApiError(400, "INVALID_JSON", "Request body must contain valid JSON.");
   }
 
+  const required = keys.filter((key) => !key.endsWith("?"));
+  const allowed = keys.map((key) => key.endsWith("?") ? key.slice(0, -1) : key);
   if (!input || typeof input !== "object" || Array.isArray(input) ||
-      Object.keys(input).length !== keys.length || !keys.every((key) => Object.hasOwn(input, key))) {
+      Object.keys(input).some((key) => !allowed.includes(key)) ||
+      !required.every((key) => Object.hasOwn(input, key))) {
     throw new ApiError(400, "INVALID_REQUEST", `Expected only these fields: ${keys.join(", ")}.`);
   }
   return keys.length === 1 ? input[keys[0]] : input;
@@ -98,6 +101,7 @@ function configureCors(req, res, allowedOrigins, loginMode, vaultEnabled) {
 
 export function createServer({
   generateAnswer = defaultAnswer,
+  generateGeneral,
   scanPrompt = defaultScanner,
   allowedOrigins = DEFAULT_ORIGINS,
   authenticate,
@@ -187,6 +191,56 @@ export function createServer({
   async function scanOrThrow(text) {
     try { return await scanPrompt(text); }
     catch { throw new ApiError(503, "SCANNER_UNAVAILABLE", "The scanner is temporarily unavailable."); }
+  }
+
+  // General chat is stateless and never queries the company catalog or RAG store.
+  // Authentication, cooldown, and security-event persistence remain mandatory.
+  async function generalChat(res, session, question) {
+    const { role, email } = session;
+    const warnings = [];
+    const addWarning = (stage, scan) => {
+      if (scan.decision === "WARN") warnings.push({ stage, code: "SCANNER_WARNING", threats: scan.threats ?? [] });
+    };
+    if (await useVault(() => knowledge.isChatPaused(email, now()))) {
+      throw new ApiError(429, "CHAT_COOLDOWN", "Chat is temporarily paused for this session.");
+    }
+    const input = await scanOrThrow(question);
+    if (shouldBlockChatScan(input)) {
+      await useAudit(() => audit.record({ role, decision: "denied", reasonCode: "PROMPT_BLOCKED" }));
+      if (input.decision === "BLOCK") {
+        await useVault(() => knowledge.recordPromptBlock({ email, role, time: now() }));
+      } else {
+        await useVault(() => knowledge.recordIncident({ role, type: "PROMPT_BLOCKED", severity: "medium" }));
+      }
+      throw new ApiError(403, "PROMPT_BLOCKED", "The prompt was blocked by the security scanner.");
+    }
+    addWarning("input", input);
+    if (typeof input.masked_prompt !== "string" || !input.masked_prompt.trim() || input.masked_prompt.length > 1000) {
+      throw new ApiError(503, "SCANNER_UNAVAILABLE", "The scanner did not return a usable result.");
+    }
+    if (typeof generateGeneral !== "function") {
+      throw new ApiError(503, "GENERAL_CHAT_UNAVAILABLE", "General chat requires a configured AI provider.");
+    }
+    await useAudit(() => audit.record({ role, decision: "allowed", reasonCode: "ACCESS_ALLOWED" }));
+    let answer;
+    try {
+      answer = await generateGeneral({ question: input.masked_prompt.trim() });
+      // Reject rather than releasing any unscanned tail of a long answer.
+      if (typeof answer !== "string" || !answer.trim() || answer.length > 950) throw new Error("Invalid answer");
+    } catch {
+      throw new ApiError(502, "ANSWER_UNAVAILABLE", "The answer service is unavailable.");
+    }
+    const output = await scanOrThrow(answer);
+    if (shouldBlockChatScan(output)) {
+      await useAudit(() => audit.record({ role, decision: "denied", reasonCode: "ANSWER_BLOCKED" }));
+      throw new ApiError(502, "ANSWER_BLOCKED", "The answer was blocked by the security scanner.");
+    }
+    if (typeof output.masked_prompt !== "string" || !output.masked_prompt.trim()) {
+      throw new ApiError(503, "SCANNER_UNAVAILABLE", "The scanner did not return a usable result.");
+    }
+    addWarning("output", output);
+    const body = { answer: output.masked_prompt, source: null, sources: [] };
+    return sendJson(res, 200, warnings.length ? { ...body, warnings } : body);
   }
 
   async function integratedChat(res, session, question, matches, chatRevision, previousQuestion) {
@@ -457,12 +511,19 @@ export function createServer({
       if (req.method === "POST" && path === "/api/chat") {
         const session = requireSession(req);
         const { role, chatRevision, lastQuestion } = session;
-        const value = await readJson(req, "message");
+        const { message: value, mode: chatMode = "enterprise" } = await readJson(req, "message", "mode?");
+        if (!["general", "enterprise"].includes(chatMode)) {
+          throw new ApiError(400, "INVALID_CHAT_MODE", "Use general or enterprise.");
+        }
         if (typeof value !== "string" || value.trim().length === 0 || value.length > 500) {
           throw new ApiError(400, "INVALID_MESSAGE", "Enter a message of 1–500 characters.");
         }
 
         const question = value.trim();
+        if (chatMode === "general") {
+          if (!hasKnowledge) throw new ApiError(503, "GENERAL_CHAT_UNAVAILABLE", "General chat requires integrated login mode.");
+          return await generalChat(res, session, question);
+        }
         const matches = findRequestedRecords(question);
         if (matches.some(({ access }) => !canRead(role, access))) {
           await useAudit(() => audit.record({ role, decision: "denied", reasonCode: "ACCESS_DENIED" }));

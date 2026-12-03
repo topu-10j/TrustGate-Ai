@@ -74,12 +74,15 @@ if (postgresMode) {
 }
 if (geminiMode) {
   const { withPasswordPrompt } = await import("./password-prompt.js");
-  const { createGeminiAnswerProvider, createGeminiGroundedProvider } = await import("./gemini-answer.js");
+  const { createGeminiAnswerProvider, createGeminiGroundedProvider, createGeminiGeneralProvider } = await import("./gemini-answer.js");
   try {
     const key = process.env.GEMINI_API_KEY || await withPasswordPrompt((secret) => secret("Gemini API key: "));
     const geminiOptions = { apiKey: key, model: process.env.TRUSTGATE_GEMINI_MODEL };
     options.generateAnswer = createGeminiAnswerProvider(geminiOptions);
-    if (integrated) options.generateGrounded = createGeminiGroundedProvider(geminiOptions);
+    if (integrated) {
+      options.generateGrounded = createGeminiGroundedProvider(geminiOptions);
+      options.generateGeneral = createGeminiGeneralProvider(geminiOptions);
+    }
   } catch (error) {
     console.error(error.code === "ABORT_ERR" ? "Cancelled." : error.message);
     await pool?.end();
