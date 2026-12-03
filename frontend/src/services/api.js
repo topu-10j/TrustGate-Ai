@@ -27,7 +27,14 @@ async function request(method, url, options = {}) {
 export const login = (email, password, signal) => request("POST", "/api/auth/login", { data: { email, password }, signal });
 export const getCurrentUser = (signal) => request("GET", "/api/auth/me", { signal });
 export const logout = (signal) => request("POST", "/api/auth/logout", { signal });
-export const sendChat = async (message, signal) => { const data=await request("POST", "/api/chat", { data: { message }, signal }); if(typeof data?.answer!=="string") throw new ApiError("TrustGate returned no chat answer."); return data; };
+export const sendChat = async (message, mode = "enterprise", signal) => { const data=await request("POST", "/api/chat", { data: { message, mode }, signal }); if(typeof data?.answer!=="string") throw new ApiError("TrustGate returned no chat answer."); return data; };
+export async function getChatHistory(mode = "enterprise", signal) {
+  if (!["general", "enterprise"].includes(mode)) throw new ApiError("Invalid chat mode.");
+  const data = await request("GET", "/api/chat/history", { params: { mode }, signal });
+  if (!Array.isArray(data?.history)) throw new ApiError("TrustGate returned an invalid chat history.");
+  return data.history;
+}
+export const deleteChatHistory = (id, signal) => request("DELETE", `/api/chat/history/${encodeURIComponent(id)}`, { signal });
 export const resetChatContext = (signal) => request("POST", "/api/chat/reset", { signal });
 export const scanPrompt = async (prompt, signal) => { const data=await request("POST", "/api/security/scan", { data: { prompt }, signal }); if(!data || typeof data!=="object") throw new ApiError("TrustGate returned an invalid scan result."); return data; };
 export const getAuditEvents = async (signal) => { const data = await request("GET", "/api/audit", { signal }); if (!Array.isArray(data?.events)) throw new ApiError("TrustGate returned an invalid audit log."); return data.events; };
