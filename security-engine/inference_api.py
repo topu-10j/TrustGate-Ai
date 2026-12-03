@@ -2,7 +2,9 @@ from fastapi import FastAPI, Depends, HTTPException, Header
 from pydantic import BaseModel, Field, ConfigDict
 import joblib
 import os
+from dlp.dlp_service import DlpUnavailable, load_model as load_dlp, predict as dlp_predict, status as dlp_status
 
+load_dlp()
 app = FastAPI(title="Five AI Model Security Orchestrator")
 
 # --- 1. Model Loading ---
@@ -71,10 +73,11 @@ def predict_behavioral(request: PromptRequest):
 
 @app.post("/predict/dlp", dependencies=[Depends(verify_api_key)])
 def predict_dlp(request: PromptRequest):
-    is_bad = "@" in request.text or "password" in request.text.lower()
-    return {"model": "Sensitive Data (Rule-based)", "is_malicious": is_bad, "score": 0.99 if is_bad else 0.00}
+    try:
+        return dlp_predict(request.text)
+    except DlpUnavailable:
+        raise HTTPException(status_code=503, detail="DLP model unavailable")
 
-# Combined Orchestrator
 @app.post("/predict/orchestrator", dependencies=[Depends(verify_api_key)])
 def orchestrator(request: PromptRequest):
     doc = predict_document(request)
