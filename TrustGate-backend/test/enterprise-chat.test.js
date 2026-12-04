@@ -148,3 +148,28 @@ test("general and enterprise requests keep their retrieval paths isolated", asyn
   assert.equal(calls.general.length, 1);
   assert.equal(calls.provider.length, 1);
 });
+
+
+test("enterprise rejects Bengali search before retrieval", async (t) => {
+    const { calls, chat } = await setup(t);
+    const result = await chat("\u0985\u09ab\u09bf\u09b8");
+    assert.equal(result.status, 400);
+    assert.equal((await result.json()).code, "LANGUAGE_NOT_SUPPORTED");
+    assert.equal(calls.search.length, 0);
+    assert.equal(calls.provider.length, 0);
+});
+
+test("enterprise rejects common Banglish search", async (t) => {
+    const { calls, chat } = await setup(t);
+    const result = await chat("Employee ra ki free breakfast pay?");
+    assert.equal(result.status, 400);
+    assert.equal((await result.json()).code, "LANGUAGE_NOT_SUPPORTED");
+    assert.equal(calls.search.length, 0);
+});
+
+test("enterprise accepts English search", async (t) => {
+    const { calls, chat } = await setup(t);
+    const result = await chat("Do employees get free breakfast?");
+    assert.equal(result.status, 200);
+    assert.equal(calls.search.length, 1);
+});

@@ -1,3 +1,4 @@
+import { isEnglishSearch } from "./search-language.js";
 import { randomBytes } from "node:crypto";
 import { createServer as createHttpServer } from "node:http";
 import { findRequestedRecords, readableCatalogIds } from "./catalog.js";
@@ -298,6 +299,20 @@ export function createServer({
       }
       return scan.masked_prompt.trim();
     };
+    if (!isEnglishSearch(question)) {
+      await useAudit(() => audit.record({
+        role,
+        decision: "denied",
+        reasonCode: "LANGUAGE_NOT_SUPPORTED"
+      }));
+
+      throw new ApiError(
+        400,
+        "LANGUAGE_NOT_SUPPORTED",
+        "Enterprise search supports English only."
+      );
+    }
+
     const masked = usableMasked(input);
     const bengali = /[\u0980-\u09FF]/u.test(masked);
     if (/^(?:hi|hello|hey|হ্যালো|সালাম)[!.?]*$/iu.test(masked)) {
