@@ -173,7 +173,12 @@ export async function createPostgresKnowledge(pool, { embed } = {}) {
         WHERE d.scan_status = 'clean' AND d.archived_at IS NULL AND d.access_level = ANY($2::text[])
           AND ${allDocumentScopesMatch("d", "$3")}
           AND (rank.score > 0 OR ${vectorRank} >= 0.78)
-        ORDER BY rank.score DESC, ${vectorRank} + 0.0 DESC, d.created_at DESC, c.ordinal ASC LIMIT 4
+        ORDER BY
+          CASE WHEN ${vectorRank} >= 0.78 THEN ${vectorRank} ELSE 0 END DESC,
+          rank.score DESC,
+          ${vectorRank} + 0.0 DESC,
+          d.created_at DESC,
+          c.ordinal ASC LIMIT 4
       `, vector ? [terms, allowed, email, vector] : [terms, allowed, email]);
       return result.rows;
     },
