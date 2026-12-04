@@ -7,7 +7,6 @@ from typing import Optional
 from dlp.dlp_service import DlpUnavailable, load_model as load_dlp, predict as dlp_predict, status as dlp_status
 from dlp.dlp_spans import redact
 
-# Claude's fix: Disable docs to hide internal schemas
 app = FastAPI(title="Five AI Model Security Orchestrator", docs_url=None, redoc_url=None, openapi_url=None)
 log = logging.getLogger("trustgate.api")
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -17,7 +16,7 @@ if not API_KEY or len(API_KEY) < 32:
     raise RuntimeError("MODEL_API_KEY missing or too short (min 32 chars)")
 _KEY_DIGEST = hashlib.sha256(API_KEY.encode()).digest()
 
-# Claude's fix: Guard model loading so app doesn't crash on import
+# Single guarded document loading
 _doc = {"model": None, "vectorizer": None, "error": None}
 def load_document_model():
     try:
@@ -33,7 +32,6 @@ def load_document_model():
 load_document_model()
 load_dlp()
 
-# Claude's fix: Custom 422 handler to prevent input leaking
 @app.exception_handler(RequestValidationError)
 async def _on_validation(request, exc):
     return JSONResponse(status_code=422, content={"detail": "Invalid request"})
@@ -57,8 +55,7 @@ def readiness():
     code = 200 if all(checks.values()) else 503
     return JSONResponse(status_code=code, content={"ready": code == 200, "checks": checks})
 
-@app.post("/predict/dlp", dependencies=[Depends(verify_api_key)])
-def predict_dlp(req: PromptRequest):
+def run_dlp(req: PromptRequest):
     try:
         res = dlp_predict(req.text)
         res["model"] = "DLP"
@@ -70,39 +67,61 @@ def predict_dlp(req: PromptRequest):
     except ValueError as e: raise HTTPException(status_code=422, detail="Invalid input")
     except DlpUnavailable: raise HTTPException(status_code=503, detail="DLP unavailable")
 
-@app.post("/predict/document", dependencies=[Depends(verify_api_key)])
-def predict_document(req: PromptRequest):
+@app.post("/predict/dlp", dependencies=[Depends(verify_api_key)])
+def predict_dlp(req: PromptRequest):
+    return run_dlp(req)
+
+def run_document(req: PromptRequest):
     if _doc["model"] is None: raise HTTPException(status_code=503, detail="Document model unavailable")
     vec = _doc["vectorizer"].transform([req.text])
     pred = _doc["model"].predict(vec)[0]
     classes = list(_doc["model"].classes_)
-    if 1 not in classes: raise RuntimeError("Malicious class missing")
     prob = _doc["model"].predict_proba(vec)[0][classes.index(1)]
     return {"model": "Document Security", "is_malicious": bool(pred == 1), "score": round(float(prob), 4), "label": str(pred)}
 
-@app.post("/predict/prompt_injection", dependencies=[Depends(verify_api_key)])
-def predict_prompt_injection(req: PromptRequest):
+@app.post("/predict/document", dependencies=[Depends(verify_api_key)])
+def predict_document(req: PromptRequest):
+    return run_document(req)
+
+def run_prompt_injection(req: PromptRequest):
     is_bad = "ignore" in req.text.lower() or "override" in req.text.lower()
     return {"model": "Prompt Injection (Rule)", "is_malicious": is_bad, "score": 0.95 if is_bad else 0.05}
 
-@app.post("/predict/phishing", dependencies=[Depends(verify_api_key)])
-def predict_phishing(req: PromptRequest):
+@app.post("/predict/prompt_injection", dependencies=[Depends(verify_api_key)])
+def predict_prompt_injection(req: PromptRequest):
+    return run_prompt_injection(req)
+
+def run_phishing(req: PromptRequest):
     is_bad = "http" in req.text.lower() or "login" in req.text.lower()
     return {"model": "Phishing (Rule)", "is_malicious": is_bad, "score": 0.88 if is_bad else 0.02}
 
-@app.post("/predict/behavioral", dependencies=[Depends(verify_api_key)])
-def predict_behavioral(req: PromptRequest):
+@app.post("/predict/phishing", dependencies=[Depends(verify_api_key)])
+def predict_phishing(req: PromptRequest):
+    return run_phishing(req)
+
+def run_behavioral(req: PromptRequest):
     is_bad = "admin" in req.text.lower() or "root" in req.text.lower()
     return {"model": "Behavioral (Rule)", "is_malicious": is_bad, "score": 0.75 if is_bad else 0.01}
 
+@app.post("/predict/behavioral", dependencies=[Depends(verify_api_key)])
+def predict_behavioral(req: PromptRequest):
+    return run_behavioral(req)
+
+# Single orchestration pipeline
 @app.post("/predict/orchestrator", dependencies=[Depends(verify_api_key)])
 def orchestrator(req: PromptRequest):
     results, failed = {}, []
-    model_funcs = {"document": predict_document, "prompt_injection": predict_prompt_injection, 
-                   "phishing": predict_phishing, "behavioral": predict_behavioral, "dlp": predict_dlp}
+    model_funcs = {
+        "document": run_document, 
+        "prompt_injection": run_prompt_injection, 
+        "phishing": run_phishing, 
+        "behavioral": run_behavioral, 
+        "dlp": run_dlp
+    }
     
     for name, fn in model_funcs.items():
-        try: results[name] = fn(req)
+        try: 
+            results[name] = fn(req)
         except Exception as exc:
             log.error(f"Model {name} failed: {type(exc).__name__}")
             failed.append(name)
