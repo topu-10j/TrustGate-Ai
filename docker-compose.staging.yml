@@ -62,15 +62,22 @@ services:
         condition: service_healthy
     networks: [db_net]
 
-  # নতুন যোগ করা Five AI Model Hosting Service
   model-api:
     build:
       context: ./security-engine
       dockerfile: Dockerfile
     restart: unless-stopped
-    ports:
-      - "8000:8000"
+    environment:
+      - MODEL_API_KEY=${MODEL_API_KEY:?MODEL_API_KEY is required}
+    expose:
+      - "8000"
     networks: [app_net]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
 
   frontend:
     build:
