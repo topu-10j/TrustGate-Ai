@@ -49,7 +49,7 @@ export function requestGroup(method, path) {
   if (path.startsWith("/api/chat")) return "chat";
   if (path === "/api/security/scan") return "scan";
   if (method === "POST" && path === "/api/vault/documents") return "upload";
-  if (path.startsWith("/api/admin/") || path.startsWith("/api/vault/") ||
+  if (path.startsWith("/api/admin/") || path.startsWith("/api/vault/") || path.startsWith("/api/workspaces") ||
       path.startsWith("/api/security/incidents") || path === "/api/audit") return "admin";
   return "api";
 }

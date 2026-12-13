@@ -276,8 +276,10 @@ schema.
 | `public.trustgate_organizations`, tenant `trustgate_database_version` | `SELECT` |
 | `public.trustgate_session_routes` | `SELECT, INSERT, DELETE` |
 | `public.trustgate_rate_limits` | `SELECT, INSERT, UPDATE, DELETE` |
-| Tenant `trustgate_accounts`, `trustgate_roles`, `trustgate_vault_documents`, `trustgate_incidents`, `trustgate_chat_limits` | `SELECT, INSERT, UPDATE` |
-| Tenant `trustgate_audit_events`, `trustgate_slack_imports`, `trustgate_vault_chunks` | `SELECT, INSERT` |
+| Tenant `trustgate_accounts`, `trustgate_roles`, `trustgate_incidents`, `trustgate_chat_limits`, `trustgate_workspace_profile` | `SELECT, INSERT, UPDATE` |
+| Tenant `trustgate_vault_documents` | `SELECT, INSERT, UPDATE, DELETE` |
+| Tenant `trustgate_slack_imports` | `SELECT, INSERT, DELETE` |
+| Tenant `trustgate_audit_events`, `trustgate_vault_chunks`, `trustgate_deleted_slack_sources` | `SELECT, INSERT` |
 | Tenant `trustgate_document_scopes`, `trustgate_account_scopes`, `trustgate_chat_history` | `SELECT, INSERT, DELETE` |
 | Tenant `trustgate_sessions`, `trustgate_mfa` | `SELECT, INSERT, UPDATE, DELETE` |
 | Tenant `trustgate_audit_events_id_seq`, `trustgate_incidents_id_seq` | `USAGE` |
@@ -318,6 +320,14 @@ activity counters. Grant the runtime role `SELECT, INSERT, UPDATE` on
 `trustgate_model_activity` in each tenant schema. The client supplies no
 behavioral counters. Authenticated activity and known-account login
 failures come from server events.
+
+The current schema version is 30. Apply it to the default tenant and all
+registered tenant schemas before enabling the updated backend. Copy the
+[configuration template](.env.example) into your deployment configuration and
+inject credentials from your secret store. Schedule retention with the
+[retention runbook](../docs/data-retention.md), which includes the grants
+for its dedicated login. The [frontend handover](../docs/MEMBER02_BACKEND_HANDOVER.md)
+covers browser integration and endpoint readiness.
 
 Run the Member 01 V4 service from `security-engine/member01_model` with
 `python -B inference.py --port 8081`. Deploy its immutable artifact with

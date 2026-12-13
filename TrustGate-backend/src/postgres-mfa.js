@@ -102,6 +102,15 @@ export async function createPostgresMfa(pool, {
   }
 
   return {
+    async status(email) {
+      const { rows: [row] } = await pool.query(`
+        SELECT enabled_secret IS NOT NULL AS enabled,
+          pending_secret IS NOT NULL AND pending_until > $2 AS pending,
+          cardinality(recovery_hashes) AS remaining FROM trustgate_mfa WHERE email = $1
+      `, [email, now()]);
+      return { enabled: row?.enabled === true, enrollmentPending: row?.pending === true,
+        recoveryCodesRemaining: row?.enabled === true ? row.remaining : 0 };
+    },
     start(account) {
       if (!encryptionKey) return { status: "unavailable" };
       return transaction(account, async (client, email) => {
@@ -124,6 +133,7 @@ export async function createPostgresMfa(pool, {
         const { rows: [row] } = await client.query("SELECT * FROM trustgate_mfa WHERE email = $1 FOR UPDATE", [email]);
         const time = now();
         const confirming = action === "confirm";
+        const regenerating = action === "regenerate";
         if (!confirming && !row?.enabled_secret) return { status: action === "login" ? "ok" : "invalid" };
         if (!encryptionKey) return { status: "unavailable" };
         const secret = confirming ? row?.pending_secret : row.enabled_secret;
@@ -131,7 +141,7 @@ export async function createPostgresMfa(pool, {
         if (otp === undefined && recoveryCode === undefined) return { status: "required" };
         const sameWindow = time - Number(row.window_start) < windowMs;
         if (sameWindow && row.attempts >= 5) return { status: "limited" };
-        const codeHash = !confirming && typeof recoveryCode === "string" && /^[a-f0-9]{32}$/.test(recoveryCode)
+        const codeHash = !confirming && !regenerating && typeof recoveryCode === "string" && /^[a-f0-9]{32}$/.test(recoveryCode)
           ? hashCode(recoveryCode) : null;
         const recovery = codeHash && row.recovery_hashes.includes(codeHash);
         const step = recovery ? null : matchingStep(decrypt(email, secret), otp, Number(row.last_step), time);
@@ -145,6 +155,14 @@ export async function createPostgresMfa(pool, {
           await client.query(`
             UPDATE trustgate_mfa SET enabled_secret = pending_secret, pending_secret = NULL,
               pending_until = NULL, recovery_hashes = $2, last_step = $3, attempts = 0 WHERE email = $1
+          `, [email, recoveryCodes.map(hashCode), step]);
+          await revoke(client, email);
+          return { status: "ok", recoveryCodes };
+        }
+        if (regenerating) {
+          const recoveryCodes = Array.from({ length: 10 }, () => randomBytes(16).toString("hex"));
+          await client.query(`
+            UPDATE trustgate_mfa SET recovery_hashes = $2, last_step = $3, attempts = 0 WHERE email = $1
           `, [email, recoveryCodes.map(hashCode), step]);
           await revoke(client, email);
           return { status: "ok", recoveryCodes };

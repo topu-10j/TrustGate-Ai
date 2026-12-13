@@ -31,7 +31,7 @@ const catalogId = /^[a-z0-9][a-z0-9-]{0,79}$/;
 
 // SQL expressions below are fixed internal literals, never request data.
 // $3 is always the authenticated account email.
-function sourcesAllowed(vaultIds, catalogIds, catalogAllowed, tierAllowed) {
+function sourcesAllowed(vaultIds, catalogIds, catalogAllowed, tierAllowed, lockSources = false) {
   return `
     ${catalogIds} <@ ${catalogAllowed}::text[]
     AND NOT EXISTS (
@@ -41,11 +41,24 @@ function sourcesAllowed(vaultIds, catalogIds, catalogAllowed, tierAllowed) {
         WHERE d.id = ref.id AND d.scan_status = 'clean' AND d.archived_at IS NULL
           AND d.access_level = ANY(${tierAllowed}::text[])
           AND ${allDocumentScopesMatch("d", "$3")}
+          ${lockSources ? "FOR KEY SHARE OF d" : ""}
       )
     )`;
 }
 
-export async function createPostgresChatHistory(pool, { migrate = true } = {}) {
+export function decodeHistoryCursor(cursor) {
+  if (typeof cursor !== "string" || !/^[A-Za-z0-9_-]{1,180}$/.test(cursor)) return null;
+  try {
+    const value = JSON.parse(Buffer.from(cursor, "base64url").toString("utf8"));
+    if (!Array.isArray(value) || value.length !== 2 || typeof value[0] !== "string" ||
+        !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{6}Z$/.test(value[0]) ||
+        !Number.isFinite(Date.parse(value[0])) || new Date(value[0]).toISOString().slice(0, 19) !== value[0].slice(0, 19) ||
+        typeof value[1] !== "string" || !uuid.test(value[1])) return null;
+    return value;
+  } catch { return null; }
+}
+
+export async function createPostgresChatHistory(pool, { migrate = true, retentionDays } = {}) {
   if (migrate) await pool.query(`
     CREATE TABLE IF NOT EXISTS trustgate_chat_history (
       id UUID PRIMARY KEY,
@@ -84,7 +97,7 @@ export async function createPostgresChatHistory(pool, { migrate = true } = {}) {
         SELECT $1::uuid, $2, a.email, $4, $5, $6, $7::uuid[], $8::text[]
         FROM trustgate_accounts a
         WHERE a.email = $3 AND a.role = $2
-          AND ${sourcesAllowed("$7::uuid[]", "$8::text[]", "$9", "$10")}
+          AND ${sourcesAllowed("$7::uuid[]", "$8::text[]", "$9", "$10", true)}
         RETURNING id
       `, [randomUUID(), role, email, mode, question, answer, docs, catalog, allowedCatalog, allowedTiers]);
       return rows[0]?.id ?? null;
@@ -92,24 +105,40 @@ export async function createPostgresChatHistory(pool, { migrate = true } = {}) {
 
     // Re-check current account role, catalog authorization and every Vault
     // source. Hide the entire turn if any contributing source is no longer readable.
-    async list({ email, role, mode, allowedCatalogIds = [], permissions }) {
+    async list({ email, role, mode, allowedCatalogIds = [], permissions, page }) {
       validateOwner(email, role, mode);
       const allowedCatalog = sourceIds(allowedCatalogIds, catalogId);
       const allowedTiers = tiers.filter(tier => canRead(role, tier, permissions));
+      const args = [mode, role, email, allowedCatalog, allowedTiers];
+      const retention = retentionDays === undefined ? "" :
+        `AND h.created_at >= statement_timestamp() - ($${args.push(retentionDays)}::int * interval '24 hours')`;
+      let cursor = "";
+      if (page?.cursor) {
+        const stamp = args.push(page.cursor[0]);
+        cursor = `AND (h.created_at, h.id) < ($${stamp}::timestamptz, $${args.push(page.cursor[1])}::uuid)`;
+      }
+      const limit = page ? `$${args.push(page.limit + 1)}` : "100";
       const { rows } = await pool.query(`
         SELECT h.id, h.mode, h.question, h.answer, h.vault_ids, h.catalog_ids, h.created_at
+          ${page ? `, to_char(h.created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS cursor_at` : ""}
         FROM trustgate_chat_history h
         JOIN trustgate_accounts a ON a.email = h.email
         WHERE h.mode = $1 AND a.role = $2 AND h.email = $3
           AND (h.mode = 'general' OR h.role_at_write = a.role)
           AND ${sourcesAllowed("h.vault_ids", "h.catalog_ids", "$4", "$5")}
-        ORDER BY h.created_at DESC, h.id DESC LIMIT 100
-      `, [mode, role, email, allowedCatalog, allowedTiers]);
-      return rows.map(row => ({
+          ${retention} ${cursor}
+        ORDER BY h.created_at DESC, h.id DESC LIMIT ${limit}
+      `, args);
+      const visible = page ? rows.slice(0, page.limit) : rows;
+      const history = visible.map(row => ({
         id: row.id, mode: row.mode, question: row.question, answer: row.answer,
         sourceIds: [...row.vault_ids, ...row.catalog_ids],
         createdAt: new Date(row.created_at).toISOString()
       }));
+      if (!page) return history;
+      const last = visible.at(-1);
+      return { history, nextCursor: rows.length > page.limit
+        ? Buffer.from(JSON.stringify([last.cursor_at, last.id])).toString("base64url") : null };
     },
 
     // Owner-only deletion. Unknown and other users' IDs return the same result.

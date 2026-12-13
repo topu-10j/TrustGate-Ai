@@ -91,6 +91,7 @@ function maskText(text, findings) {
 
 export function summarizeInspection(stages) {
   return {
+    schemaVersion: "1.0",
     decision: stages.reduce((highest, result) =>
       priorities.indexOf(result.decision) > priorities.indexOf(highest) ? result.decision : highest, "ALLOW"),
     stages: stages.map(({ stage, decision, reason, models }) => ({ stage, decision, reason, models }))
@@ -151,6 +152,18 @@ export function createModelOrchestrator({ endpoints = {}, deadlineMs = 1500, max
   return {
     configuration: () => Object.entries(MODELS).map(([modelId, definition]) =>
       ({ modelId, mandatory: Boolean(definition.required), configured: adapters.has(modelId) })),
+    async health() {
+      const signal = AbortSignal.timeout(deadlineMs);
+      return Promise.all(Object.entries(MODELS).map(async ([id, definition]) => {
+        const configured = adapters.has(id);
+        if (!configured) return { modelId: id, mandatory: Boolean(definition.required), status: "unconfigured" };
+        const input = id === "behavioral" ? { features: Object.fromEntries(FEATURES.map(key => [key, 0])) }
+          : { text: "Please summarize this synthetic meeting agenda." };
+        const [model] = await run(id, definition, definition.stages[0], input, signal);
+        return { modelId: id, mandatory: model.mandatory, status: model.status === "ok" ? "ready" : "unavailable",
+          ...(model.status === "ok" ? { modelVersion: model.modelVersion, latencyMs: model.latencyMs } : {}) };
+      }));
+    },
     async inspect(stage, { text, features } = {}, { signal: parent } = {}) {
       const definitions = Object.entries(MODELS).filter(([, model]) => model.stages.includes(stage));
       if (!definitions.length) throw new Error("Unknown inspection stage");

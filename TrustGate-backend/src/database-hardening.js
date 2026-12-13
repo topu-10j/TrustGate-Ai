@@ -1,4 +1,4 @@
-const migrationVersion = 26;
+const migrationVersion = 30;
 
 export async function verifyRuntimePrivileges(pool) {
   const { rows: [role] } = await pool.query(`
@@ -50,6 +50,17 @@ export async function recordMigration(pool) {
   await pool.query(`
     CREATE TABLE IF NOT EXISTS trustgate_database_version (version INTEGER PRIMARY KEY);
     CREATE INDEX IF NOT EXISTS trustgate_sessions_email_idx ON trustgate_sessions(email);
+    CREATE INDEX IF NOT EXISTS trustgate_history_retention_idx ON trustgate_chat_history(created_at, id);
+    CREATE INDEX IF NOT EXISTS trustgate_audit_retention_idx ON trustgate_audit_events(occurred_at, id);
+    CREATE INDEX IF NOT EXISTS trustgate_history_vault_ids_idx ON trustgate_chat_history USING gin(vault_ids);
+    CREATE INDEX IF NOT EXISTS trustgate_incidents_document_idx ON trustgate_incidents(document_id);
+    CREATE INDEX IF NOT EXISTS trustgate_slack_document_idx ON trustgate_slack_imports(document_id);
+    CREATE TABLE IF NOT EXISTS trustgate_workspace_profile (
+      singleton BOOLEAN PRIMARY KEY DEFAULT TRUE CHECK (singleton),
+      name TEXT NOT NULL CHECK (length(name) BETWEEN 1 AND 100),
+      version INTEGER NOT NULL DEFAULT 1 CHECK (version >= 1)
+    );
+    CREATE TABLE IF NOT EXISTS trustgate_deleted_slack_sources (source_hash CHAR(64) PRIMARY KEY);
     CREATE INDEX IF NOT EXISTS trustgate_vault_pending_idx ON trustgate_vault_documents(scan_retry_at, created_at, id)
       WHERE scan_status = 'pending_scan' AND archived_at IS NULL;
     DO $migration$

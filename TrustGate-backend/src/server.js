@@ -2,7 +2,7 @@ import { isEnglishSearch } from "./search-language.js";
 import { randomBytes } from "node:crypto";
 import { createServer as createHttpServer } from "node:http";
 import { findRequestedRecords, readableCatalogIds } from "./catalog.js";
-import { historyContent } from "./postgres-chat-history.js";
+import { decodeHistoryCursor, historyContent } from "./postgres-chat-history.js";
 import { canRead, hasPermission, isDemoRole, permissionNames } from "./policy.js";
 import { generateAnswer as defaultAnswer } from "./answer.js";
 import { createAuditLog } from "./audit.js";
@@ -106,7 +106,7 @@ function configureCors(req, res, allowedOrigins, loginMode, vaultEnabled, histor
     throw new ApiError(403, "ORIGIN_NOT_ALLOWED", "This browser origin is not allowed.");
   }
   res.setHeader("Access-Control-Allow-Origin", origin);
-  res.setHeader("Access-Control-Allow-Methods", "GET, POST" + (vaultEnabled ? ", PATCH" : "") + (historyEnabled ? ", DELETE" : "") + ", OPTIONS");
+  res.setHeader("Access-Control-Allow-Methods", "GET, POST" + (vaultEnabled ? ", PATCH" : "") + (historyEnabled || vaultEnabled ? ", DELETE" : "") + ", OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization, Last-Event-ID");
   res.setHeader("Access-Control-Expose-Headers", "Retry-After");
   if (loginMode) res.setHeader("Access-Control-Allow-Credentials", "true");
@@ -162,6 +162,15 @@ export function createServer({
 
   const validVersion = value => Number.isInteger(value) && value >= 0 && value <= 2147483647;
   const validRole = value => typeof value === "string" && /^[a-z][a-z0-9_-]{0,31}$/.test(value);
+  const pageLimit = value => /^\d{1,3}$/.test(value) && Number(value) >= 1 && Number(value) <= 100 ? Number(value) : null;
+
+  function queryParams(req, allowed) {
+    const params = new URLSearchParams(req.url.split("?")[1]);
+    if ([...params.keys()].some(key => !allowed.includes(key) || params.getAll(key).length !== 1)) {
+      throw new ApiError(400, "INVALID_QUERY", "Unexpected or repeated query parameter.");
+    }
+    return params;
+  }
 
   async function adminPassword(email, password) {
     if (!validCredentials(email, password) || [...password].length < 16) {
@@ -180,10 +189,20 @@ export function createServer({
       if (resource === "roles") {
         return sendJson(res, 200, { roles: await accessAdmin.listRoles(), permissions: [...permissionNames].filter(name => name !== "vault.manage") });
       }
-      const after = new URLSearchParams(req.url.split("?")[1]).get("after") ?? "";
+      const params = queryParams(req, ["after", "search", "role", "status", "limit"]);
+      const after = params.get("after") ?? "";
       if (after && !validCredentials(after, "x")) throw new ApiError(400, "INVALID_EMAIL", "Use a valid pagination email.");
-      const users = await accessAdmin.listUsers(after);
-      return sendJson(res, 200, { users, nextAfter: users.length === 100 ? users.at(-1).email : null });
+      const search = (params.get("search") ?? "").trim().toLowerCase();
+      const role = params.get("role");
+      const status = params.get("status");
+      const limit = pageLimit(params.get("limit") ?? "100");
+      if (search.length > 100 || /[\p{Cc}]/u.test(search) || (role !== null && !validRole(role)) ||
+          (status !== null && !["active", "suspended"].includes(status)) || !limit) {
+        throw new ApiError(400, "INVALID_QUERY", "Invalid account filters.");
+      }
+      const rows = await accessAdmin.listUsers(after, { search, role, active: status === null ? null : status === "active", limit: limit + 1 });
+      const users = rows.slice(0, limit);
+      return sendJson(res, 200, { users, nextAfter: rows.length > limit ? users.at(-1).email : null });
     }
     const create = !key && req.method === "POST";
     const edit = key && !reset && req.method === "PATCH";
@@ -643,7 +662,9 @@ export function createServer({
       }
       configureCors(req, res, origins, loginMode, vaultEnabled, historyEnabled);
       const path = req.url.split("?")[0];
-      const modelConfigurationPath = orchestrator && path === "/api/security/models";
+      const modelConfigurationPath = hasKnowledge && ["/api/security/models", "/api/security/models/health"].includes(path);
+      const workspaceMatch = organization && accessAdmin &&
+        /^\/api\/workspaces(?:\/([a-z][a-z0-9_]{0,29})(?:\/(members)(?:\/([^/]+)(\/password-reset)?)?)?)?$/.exec(path);
       const group = requestGroup(req.method, path);
       if (rateLimiter && group) {
         await limitRequest(res, group, { client: clientAddress(req, trustedProxies) });
@@ -652,7 +673,7 @@ export function createServer({
           if (session?.email) await limitRequest(res, group, { account: session.email });
         }
       }
-      const mfaAction = mfa && /^\/api\/auth\/mfa\/(start|confirm|disable)$/.exec(path)?.[1];
+      const mfaAction = mfa && /^\/api\/auth\/mfa\/(start|confirm|disable|status|recovery-codes)$/.exec(path)?.[1];
       const switchPath = organizationService && path === "/api/auth/organization";
       if (mfaAction || switchPath || (mfa && path === "/api/auth/login")) res.setHeader("Cache-Control", "no-store");
       const adminMatch = accessAdmin && /^\/api\/admin\/(users|roles)(?:\/([^/]+)(\/password-reset)?)?$/.exec(path);
@@ -668,7 +689,7 @@ export function createServer({
       const chatResetPath = hasKnowledge && path === "/api/chat/reset";
       const historyMatch = historyEnabled ? /^\/api\/chat\/history\/([a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})$/i.exec(path) : null;
       const historyPath = historyEnabled && (path === "/api/chat/history" || Boolean(historyMatch));
-      if (req.method === "OPTIONS" && (supportedPaths.includes(path) || isVaultPath || incidentPath || chatResetPath || historyPath || adminMatch || mfaAction || switchPath || modelConfigurationPath)) {
+      if (req.method === "OPTIONS" && (supportedPaths.includes(path) || isVaultPath || incidentPath || chatResetPath || historyPath || adminMatch || mfaAction || switchPath || modelConfigurationPath || workspaceMatch)) {
         res.writeHead(204);
         return res.end();
       }
@@ -678,18 +699,48 @@ export function createServer({
       }
       if (req.method === "GET" && modelConfigurationPath) {
         requirePermission(await requireSession(req), "incidents.read");
-        return sendJson(res, 200, { models: orchestrator.configuration() });
+        if (path.endsWith("/health")) {
+          return sendJson(res, 200, { enabled: Boolean(orchestrator), models: orchestrator ? await orchestrator.health() : [] });
+        }
+        return sendJson(res, 200, { models: orchestrator?.configuration() ?? [] });
       }
       if (adminMatch) return await adminRoute(req, res, ...adminMatch.slice(1));
+      if (workspaceMatch) {
+        const actor = await requireSession(req);
+        const [, slug, members, key, reset] = workspaceMatch;
+        if (slug && slug !== organization) throw new ApiError(404, "NOT_FOUND", "API endpoint not found.");
+        if (members) return await adminRoute(req, res, "users", key, reset);
+        if (req.method === "GET" && !slug) {
+          const workspace = await accessAdmin.workspace(organization);
+          return sendJson(res, 200, { workspaces: workspace ? [workspace] : [] });
+        }
+        if (req.method === "PATCH" && slug) {
+          if (actor.role !== "admin") throw new ApiError(403, "ACCESS_DENIED", "Only an Admin can update this workspace.");
+          const { name, version } = await readJson(req, "name", "version");
+          if (typeof name !== "string" || !name.trim() || name.trim().length > 100 || /\p{Cc}/u.test(name) || !validVersion(version)) {
+            throw new ApiError(400, "INVALID_WORKSPACE", "Provide a workspace name and current version.");
+          }
+          return sendJson(res, 200, { workspace: await accessAdmin.updateWorkspace(actor, organization, { name: name.trim(), version }) });
+        }
+        throw new ApiError(404, "NOT_FOUND", "API endpoint not found.");
+      }
 
-      if (mfaAction && req.method === "POST") {
+      if (mfaAction === "status" && req.method === "GET") {
+        const session = await requireSession(req);
+        const status = await mfa.status(session.email).catch(() => {
+          throw new ApiError(503, "MFA_UNAVAILABLE", "Multi-factor verification is temporarily unavailable.");
+        });
+        return sendJson(res, 200, status);
+      }
+      if (mfaAction && mfaAction !== "status" && req.method === "POST") {
         const session = await requireSession(req);
         const input = mfaAction === "start" ? { password: await readJson(req, "password") }
-          : await readJson(req, "password", "otp?", "recoveryCode?");
+          : mfaAction === "recovery-codes" ? await readJson(req, "password", "otp")
+            : await readJson(req, "password", "otp?", "recoveryCode?");
         const account = validCredentials(session.email, input.password) && await checkLogin(session.email, input.password);
         if (!account || account.version !== session.version) throw new ApiError(401, "INVALID_CREDENTIALS", "Reauthentication failed.");
         if (mfaAction === "confirm" && input.recoveryCode !== undefined) throw new ApiError(400, "INVALID_MFA_INPUT", "Use an authenticator code.");
-        const payload = await verifyMfa(mfa, account, input, mfaAction);
+        const payload = await verifyMfa(mfa, account, input, mfaAction === "recovery-codes" ? "regenerate" : mfaAction);
         if (mfaAction !== "start") res.setHeader("Set-Cookie", sessionCookie("", 0, secureCookies));
         return sendJson(res, 200, payload);
       }
@@ -756,18 +807,25 @@ export function createServer({
         const { email, role, permissions } = session;
         requirePermission(session, req.method === "DELETE" ? "history.delete" : "history.read");
         if (req.method === "GET" && !historyMatch) {
-          const params = new URLSearchParams(req.url.slice(path.length));
+          const params = queryParams(req, ["mode", "limit", "cursor"]);
           const modes = params.getAll("mode");
-          if (modes.length !== 1 || !["general", "enterprise"].includes(modes[0]) ||
-              [...params.keys()].some(key => key !== "mode")) {
+          if (modes.length !== 1 || !["general", "enterprise"].includes(modes[0])) {
             throw new ApiError(400, "INVALID_CHAT_MODE", "Use one general or enterprise mode.");
           }
           const chatMode = modes[0];
+          let page;
+          if (params.has("cursor") || params.has("limit")) {
+            const cursor = params.has("cursor") ? decodeHistoryCursor(params.get("cursor")) : null;
+            const limit = pageLimit(params.get("limit") ?? "25");
+            if ((params.has("cursor") && !cursor) || !limit) throw new ApiError(400, "INVALID_CURSOR", "Use a valid cursor and page limit.");
+            page = { cursor, limit };
+          }
           const entries = await useHistory(() => history.list({ email, role, mode: chatMode,
+            ...(page ? { page } : {}),
             ...(permissions ? { permissions } : {}),
             allowedCatalogIds: chatMode === "enterprise" && includeCatalog ? readableCatalogIds(role, permissions) : [] }));
           if (accessAdmin) await revalidateSession(session);
-          return sendJson(res, 200, { history: entries });
+          return sendJson(res, 200, page ? entries : { history: entries });
         }
         if (req.method === "DELETE" && historyMatch) {
           if (!await useHistory(() => history.remove(email, historyMatch[1]))) {
@@ -842,6 +900,11 @@ export function createServer({
           const document = await useVault(() => vault.update(vaultMatch[1], metadata));
           if (!document) throw new ApiError(404, "DOCUMENT_NOT_FOUND", "Document not found.");
           return sendJson(res, 200, { document });
+        }
+        if (vaultMatch && !vaultMatch[2] && req.method === "DELETE" && accessAdmin) {
+          await accessAdmin.deleteArchivedDocument(session, vaultMatch[1]);
+          res.writeHead(204);
+          return res.end();
         }
         if (vaultMatch?.[2] === "/scopes" && req.method === "POST") {
           const input = await readJson(req, "scopes", "version?");

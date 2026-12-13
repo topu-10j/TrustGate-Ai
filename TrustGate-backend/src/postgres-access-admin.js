@@ -82,6 +82,47 @@ export async function createPostgresAccessAdmin(pool, { migrate = true } = {}) {
   }
 
   return {
+    async workspace(organization) {
+      const { rows } = await pool.query(`
+        SELECT o.slug, COALESCE(p.name, o.name) AS name, COALESCE(p.version, 0) AS version
+        FROM public.trustgate_organizations o
+        LEFT JOIN trustgate_workspace_profile p ON p.singleton WHERE o.slug = $1
+      `, [organization]);
+      return rows[0];
+    },
+    updateWorkspace(actor, organization, { name, version }) {
+      return change(actor, "WORKSPACE_UPDATED", organization, async client => {
+        const result = version === 0
+          ? await client.query(`
+              INSERT INTO trustgate_workspace_profile (name) VALUES ($1)
+              ON CONFLICT DO NOTHING RETURNING name, version
+            `, [name])
+          : await client.query(`
+              UPDATE trustgate_workspace_profile SET name = $1, version = version + 1
+              WHERE singleton AND version = $2 RETURNING name, version
+            `, [name, version]);
+        if (!result.rows.length) throw conflict();
+        return { slug: organization, ...result.rows[0] };
+      });
+    },
+    deleteArchivedDocument(actor, id) {
+      return change(actor, "DOCUMENT_PERMANENTLY_DELETED", id, async client => {
+        const { rows: [document] } = await client.query(
+          "SELECT archived_at FROM trustgate_vault_documents WHERE id = $1 FOR UPDATE", [id]
+        );
+        if (!document) throw missing();
+        if (!document.archived_at) throw new AccessAdminError(409, "DOCUMENT_ACTIVE", "Archive the document before deleting it.");
+        await client.query("DELETE FROM trustgate_chat_history WHERE vault_ids @> ARRAY[$1::uuid]", [id]);
+        await client.query("UPDATE trustgate_incidents SET document_id = NULL WHERE document_id = $1", [id]);
+        await client.query(`
+          WITH removed AS (DELETE FROM trustgate_slack_imports WHERE document_id = $1 RETURNING source_key)
+          INSERT INTO trustgate_deleted_slack_sources (source_hash)
+          SELECT encode(sha256(convert_to(source_key, 'UTF8')), 'hex') FROM removed WHERE true ON CONFLICT DO NOTHING
+        `, [id]);
+        const deleted = await client.query("DELETE FROM trustgate_vault_documents WHERE id = $1 AND archived_at IS NOT NULL", [id]);
+        if (deleted.rowCount !== 1) throw conflict();
+      });
+    },
     async getUserVersion(email) {
       const { rows } = await pool.query("SELECT version FROM trustgate_accounts WHERE email = $1", [email]);
       return rows[0]?.version;
@@ -106,13 +147,17 @@ export async function createPostgresAccessAdmin(pool, { migrate = true } = {}) {
         return version + 1;
       });
     },
-    async listUsers(after) {
+    async listUsers(after, { search = "", role = null, active = null, limit = 100 } = {}) {
       const { rows } = await pool.query(`
         SELECT a.email, a.role, a.active, a.version, COALESCE(
           (SELECT json_agg(json_build_object('kind', s.kind, 'value', s.value) ORDER BY s.kind, s.value)
            FROM trustgate_account_scopes s WHERE s.email = a.email), '[]'::json) AS scopes
-        FROM trustgate_accounts a WHERE a.email > $1 ORDER BY a.email LIMIT 100
-      `, [after]);
+        FROM trustgate_accounts a WHERE a.email > $1
+          AND strpos(a.email, $2) > 0
+          AND ($3::text IS NULL OR a.role = $3)
+          AND ($4::boolean IS NULL OR a.active = $4)
+        ORDER BY a.email LIMIT $5
+      `, [after, search, role, active, limit]);
       return rows;
     },
     async listRoles() {

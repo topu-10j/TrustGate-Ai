@@ -269,7 +269,11 @@ export async function createPostgresKnowledge(pool, { embed, isolatedSchema = fa
       return transact(async (client) => {
         // A per-import transaction lock avoids duplicate documents if imports run at the same time.
         await client.query("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))", [sourceKey]);
-        const existing = await client.query("SELECT 1 FROM trustgate_slack_imports WHERE source_key = $1", [sourceKey]);
+        const existing = await client.query(`
+          SELECT 1 FROM trustgate_slack_imports WHERE source_key = $1
+          UNION ALL SELECT 1 FROM trustgate_deleted_slack_sources
+          WHERE source_hash = encode(sha256(convert_to($1, 'UTF8')), 'hex')
+        `, [sourceKey]);
         if (existing.rowCount) return false;
         const id = randomUUID();
         await client.query(`

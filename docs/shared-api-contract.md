@@ -1,248 +1,180 @@
-# TrustGate AI - Shared API Contract v1.0
-
-Team: ROOTx
-Baseline: 28c4765
-Owner: Member 01
-
-## 1. Connection
-
-- Local backend: http://127.0.0.1:3000
-- Local frontend: http://127.0.0.1:5173
-- Content-Type: application/json
-- Authentication: HttpOnly session cookie
-- Frontend: credentials include / withCredentials true
-- Never store session tokens in frontend storage.
-
-## 2. Access Control
-
-| Role | Public | Employee | Confidential |
-|---|---|---|---|
-| Intern | Yes | No | No |
-| Employee | Yes | Yes | No |
-| Admin | Yes | Yes | Yes |
-
-Required department and project scopes must also match.
-The backend is the final authorization authority.
-AI models cannot override permissions.
-
-## 3. Existing API Endpoints
-
-| Method | Endpoint | Access |
-|---|---|---|
-| GET | /health | Public |
-| POST | /api/auth/login | Public |
-| GET | /api/auth/me | Authenticated |
-| POST | /api/auth/logout | Session |
-| POST | /api/chat | Authenticated |
-| POST | /api/chat/reset | Authenticated |
-| POST | /api/security/scan | Authenticated |
-| GET | /api/documents | Authenticated |
-| GET | /api/vault/documents | Admin |
-| POST | /api/vault/documents | Admin |
-| PATCH | /api/vault/documents/:id | Admin |
-| POST | /api/vault/documents/:id/archive | Admin |
-| POST | /api/vault/documents/:id/scopes | Admin |
-| GET | /api/admin/account-scopes | Admin |
-| POST | /api/admin/account-scopes | Admin |
-| GET | /api/audit | Admin |
-| GET | /api/security/incidents | Admin |
-| PATCH | /api/security/incidents/:id | Admin |
-| GET | /api/security/alerts | Admin |
-
-## 4. Authentication
-
-Login request:
-{"email":"intern@trustgate.example","password":"<password>"}
-
-Login and session response:
-{"user":{"email":"intern@trustgate.example","role":"intern"}}
-
-Logout and chat reset return HTTP 204.
-
-## 5. Existing Secure Chat
-
-Request:
-{"message":"What are the office hours?"}
-
-Response:
-{"answer":"Example answer","source":null,"sources":[]}
-
-Optional warnings:
-{"warnings":[{"stage":"input","code":"SCANNER_WARNING","threats":["EMAIL"]}]}
-
-Current chat input limit: 500 characters.
-
-## 6. Planned Chat Upgrade
-
-Proposed request:
-{"message":"Hello","mode":"general"}
-
-Supported modes:
-- general
-- enterprise
-
-Missing mode defaults to enterprise for compatibility.
-
-General mode must not access private company documents.
-Enterprise mode retrieves only authorized and screened sources.
-Both modes require input and output security checks.
-
-This mode field is planned, not supported by the current server.
-
-## 7. Document Vault
-
-Upload: multipart/form-data
-Fields: title, accessLevel, file
-
-Supported formats: PDF, DOCX, XLSX
-Maximum size: 5 MiB
-
-Scan states:
-- pending_scan
-- clean
-- rejected
-
-Only clean, non-archived, authorized documents may be retrieved.
-
-Scope example:
-{"scopes":[{"kind":"department","value":"engineering"}]}
-
-## 8. Existing Prompt Scanner
-
-Request:
-{"prompt":"Contact demo@example.com"}
-
-Response fields:
-- risk_score: integer 0-100
-- risk_level: LOW, MEDIUM, HIGH, CRITICAL
-- decision: ALLOW, WARN, BLOCK
-- threats: array of category strings
-- masked_prompt: string
-
-Current scanner input limit: 1000 characters.
-
-## 9. Existing Error Format
-
-{"code":"ACCESS_DENIED","message":"Permission denied."}
-
-| Status | Meaning |
-|---|---|
-| 400 | Invalid input |
-| 401 | Authentication required or failed |
-| 403 | Access denied or prompt blocked |
-| 404 | Resource not found |
-| 429 | Rate limit or chat cooldown |
-| 502 | Answer provider failure or blocked answer |
-| 503 | Required service unavailable |
-
-## 10. Five Planned Custom AI Models
-
-| Model ID | Owner | Purpose |
-|---|---|---|
-| injection_jailbreak | Member 01 | Prompt injection and jailbreak |
-| phishing | Member 02 | Phishing messages and URLs |
-| behavioral | Member 02 | Abnormal account activity |
-| dlp | Member 03 | Sensitive data detection |
-| document_rag | Member 04 | Document injection and RAG threats |
-
-All five models must be independently trained by ROOTx.
-No ready-made trained security model weights.
-
-## 11. Security Decision Policy
-
-- Backend policy has final authority.
-- Required model timeout or failure must fail closed.
-- Invalid model responses must be rejected.
-- Hard permission denials cannot be overridden by AI.
-- Sensitive values must be masked before cloud AI calls.
-- Required checks must finish before releasing an answer.
-- Model scores are signals, not authorization decisions.
-- Never log passwords, tokens or raw sensitive prompts.
-- Do not send private company data through General Chat.
-
-## 12. Team Integration Rules
-
-- Existing endpoints remain backward compatible.
-- New contracts must be agreed before dependent work.
-- Frontend may develop using contract-based mock responses.
-- Mock results must never be presented as real detections.
-- Model services are internal, not public browser APIs.
-- Every feature requires tests before merge.
-- Never commit credentials or real confidential datasets.
-- Each member works on a separate feature branch.
-
-## 13. Implementation Status
-
-Existing endpoints are based on the integrated baseline.
-General Chat, five custom models and their orchestration
-are planned upgrades, not completed features.
-
-Machine-readable model schemas will accompany this contract.
-
-## 14. Internal Model Service Contract
-
-Planned private endpoints:
-- POST /v1/predict
-- GET /health
-
-Each model service uses the shared request and response schemas.
-These endpoints are not public browser APIs.
-
-Model-specific threat categories and processing stages must
-pass the checks in contracts/check_contracts.py.
-
-DLP findings must include start and end positions.
-Positions are zero-based Unicode code-point offsets.
-The end position is exclusive.
-Overlapping sensitive spans must be merged before masking.
-Behavioral findings must not contain text spans.
-
-The backend must verify response identity, model version,
-schema version and model-specific findings.
-
-## 15. Risk and Failure Policy
-
-The proposed combined score is the maximum applicable
-model or rule-based risk score, not an average.
-
-Risk bands:
-- 0-24: LOW
-- 25-49: MEDIUM
-- 50-74: HIGH
-- 75-100: CRITICAL
-
-Default decisions: LOW=ALLOW, MEDIUM=WARN,
-HIGH/CRITICAL=BLOCK.
-
-Authorization denials and mandatory security blocks
-override scores. Instruction-related WARN results
-must retain the existing chat blocking policy.
-
-All required DLP masking must happen before cloud calls,
-regardless of score.
-
-Required service failures, timeouts, invalid responses
-and failed masking must prevent unsafe processing.
-Never substitute a fake successful model response.
-
-Proposed service errors: HTTP 400 for invalid requests,
-503 for unavailable models, 504 for inference timeout.
-Return generic error codes without sensitive input.
-
-Model time budgets and calibrated thresholds will be
-verified during integration and performance testing.
-
-These contracts do not implement live inference.
-
-## 16. Persistent Chat History (Task 06)
-
-Integrated PostgreSQL mode only.
-
-- GET `/api/chat/history?mode=general` or `?mode=enterprise`: returns `{ "history": [...] }` for the authenticated account, newest 100 readable turns.
-- Each entry: `{ "id": "<uuid>", "mode": "general", "question": "Hello", "answer": "Hi", "sourceIds": [], "createdAt": "<ISO timestamp>" }`.
-- DELETE `/api/chat/history/:id`: owner only; 204 deleted, 404 missing or not owned.
-- Chat response adds `historyId`: UUID for saved turns or null for skipped turns.
-- `HISTORY_UNAVAILABLE` (503) means history storage is unavailable; authorization changes may return `ACCESS_DENIED` (403).
-- No client-specified account/role. No cross-account Admin history access. Enterprise history permissions are revalidated.
-- Flagged or masked content and source-less enterprise replies are not saved. Reset clears context only; stored entries are not passed to the provider.
-- Frontend and live DB validation are pending. This is per-turn history, not multi-thread conversation management.
+# TrustGate shared API contract
+
+The browser API is described by [OpenAPI 3.1](openapi.json). Model
+workers use a separate contract, version `1.0`, defined by
+the [request schema](../contracts/model-request.schema.json) and
+[response schema](../contracts/model-response.schema.json).
+READY means implemented in the designated backend mode. It does not
+assert staging deployment or dependency health.
+
+## Authentication and tenancy
+
+The local API defaults to `http://127.0.0.1:3000`. Use
+`credentials: "include"` or Axios `withCredentials: true`.
+Use the same hostname in both browser origins. Sign-in issues
+`trustgate_session` with HttpOnly, SameSite=Strict, Path=/api,
+and a 30-minute expiry. Secure is required in network mode. Production
+requires HTTPS and exact frontend origin and host allowlists. State-changing
+requests must use an allowed browser origin. Never put session cookies or MFA
+secrets in browser storage or logs.
+
+Call `GET /api/auth/me` on startup. On `MFA_REQUIRED` resubmit login
+with the same password and either a six-digit `otp` string or
+`recoveryCode`. No session cookie is issued until MFA succeeds. To start
+sign-in for a different organization without a cookie, use
+`POST /api/auth/login?organization=<slug>`. With a current session, use
+`POST /api/auth/organization` with the destination slug, destination
+password, and destination factor when enabled. The server validates an
+active account for the same email in the destination and replaces the
+source session. It derives all subsequent tenant scope from the session.
+Tenant accounts can have different credentials and MFA enrollments.
+
+Built-in Intern, Employee and Admin document tiers remain available.
+Dynamic roles require explicit grants. Clean, unarchived documents also
+require every assigned department and project scope. Tenant membership
+and current role are revalidated server-side. The local demo uses a separate
+Bearer token from `POST /api/demo/session`; never use it for real login.
+
+## Endpoint inventory
+
+| Method | Path | Permission / mode | Status |
+| --- | --- | --- | --- |
+| GET | `/health` | Public process health | READY |
+| POST | `/api/demo/session` | Local demo only | READY |
+| POST | `/api/auth/login` | Public sign-in | READY |
+| GET | `/api/auth/me` | Session | READY |
+| POST | `/api/auth/logout` | Revokes supplied session, 204 | READY |
+| POST | `/api/auth/organization` | Active account in source and destination | READY |
+| GET | `/api/auth/mfa/status` | Own MFA status and recovery count | READY |
+| POST | `/api/auth/mfa/start` | Session and current password | READY |
+| POST | `/api/auth/mfa/confirm` | Session, password, new TOTP | READY |
+| POST | `/api/auth/mfa/disable` | Session, password, TOTP or recovery code | READY |
+| POST | `/api/auth/mfa/recovery-codes` | Session, password, unused current TOTP | READY |
+| GET | `/api/workspaces` | Current session organization only | READY |
+| PATCH | `/api/workspaces/{slug}` | Current tenant Admin, versioned rename | READY |
+| POST | `/api/workspaces` | Platform provisioning HTTP route absent | BLOCKED |
+| GET, POST | `/api/workspaces/{slug}/members` | Current tenant Admin, list/create | READY |
+| PATCH | `/api/workspaces/{slug}/members/{email}` | Current tenant Admin, role/status/scopes | READY |
+| POST | `/api/workspaces/{slug}/members/{email}/password-reset` | Current tenant Admin | READY |
+| GET, POST | `/api/admin/users` | Tenant Admin, list/create | READY |
+| PATCH | `/api/admin/users/{email}` | Tenant Admin, role/status/scopes | READY |
+| POST | `/api/admin/users/{email}/password-reset` | Tenant Admin | READY |
+| GET, POST | `/api/admin/roles` | Tenant Admin, list/create | READY |
+| PATCH | `/api/admin/roles/{name}` | Tenant Admin, custom roles only | READY |
+| POST | `/api/chat` | Chat mode permission | READY |
+| POST | `/api/chat/reset` | `chat.enterprise`, integrated, 204 | READY |
+| GET | `/api/chat/history` | `history.read`, integrated | READY |
+| DELETE | `/api/chat/history/{id}` | Own turn and `history.delete`, 204 | READY |
+| POST | `/api/security/scan` | `scanner.use` | READY |
+| GET | `/api/documents` | `vault.read`, clean and authorized | READY |
+| GET, POST | `/api/vault/documents` | Admin + `vault.manage`, list/upload | READY |
+| PATCH | `/api/vault/documents/{id}` | Admin + `vault.manage` | READY |
+| POST | `/api/vault/documents/{id}/archive` | Admin + `vault.manage` | READY |
+| DELETE | `/api/vault/documents/{id}` | Admin + `vault.manage`, archived only, 204 | READY |
+| POST | `/api/vault/documents/{id}/scopes` | Admin + `vault.manage` | READY |
+| GET, POST | `/api/admin/account-scopes` | Admin + `vault.manage` | READY |
+| GET | `/api/audit` | `audit.read` | READY |
+| GET | `/api/security/incidents` | `incidents.read`, integrated | READY |
+| PATCH | `/api/security/incidents/{id}` | `incidents.update`, integrated | READY |
+| GET | `/api/security/alerts` | `incidents.read`, integrated SSE | READY |
+| GET | `/api/security/models` | `incidents.read`, integrated configuration | READY |
+| GET | `/api/security/models/health` | `incidents.read`, integrated contract probes | READY |
+| — | Invite, offboarding via identity provider, and global membership discovery | No API | NOT IMPLEMENTED |
+| — | Live deployment with five trained engines | Requires teammate services | IN PROGRESS |
+
+Workspace creation is blocked over HTTP because no platform identity or
+privileged provisioning service exists. The operator-only
+`scripts/create-organization.js` command requires the distinct migration
+role. A workspace update renames a tenant-local profile without changing its
+slug or cross-schema directory. Tenant Admin credentials cannot provision
+organizations. Membership routes are aliases for current-tenant user
+management. They preserve last-admin protection, version checks and session
+revocation. They do not grant access to another organization's account.
+
+## Payload and pagination rules
+
+- Chat accepts `{message, mode?}`, with mode `enterprise` by default
+  and a 500-character message limit. General Chat requires an enabled
+  provider. Enterprise Chat supports English search. Both preserve
+  deterministic scanning and RBAC. A 200 may contain no citation.
+- History requires `mode=general|enterprise`. With neither `limit` nor
+  `cursor`, the legacy response remains `{history:[...]}`, up to 100.
+  Use `limit=25` (range 1–100) for `{history,nextCursor}`. Send the
+  opaque cursor unchanged with the same mode. A null cursor ends the list.
+  Sorting is descending by timestamp and UUID. Ownership, source scopes,
+  archived status and retention are checked on every page.
+- Users support `after` (email cursor), `search` (literal case-insensitive
+  email substring), `role`, `status=active|suspended`, and `limit=1..100`.
+  Preserve the same filters while paging with `nextAfter`. URL-encode email
+  path parameters. PATCH and password resets use the record's `version`.
+- MFA status returns `enabled`, `enrollmentPending`, and
+  `recoveryCodesRemaining`. Confirm and regenerate return codes once and
+  revoke all tenant-account sessions. Prompt for re-login after success.
+  Never persist or log the codes. Regeneration requires an unused TOTP,
+  so a just-used login code may require waiting for the next 30-second step.
+- Upload is multipart with `file`, `title`, `accessLevel`. Send PDF,
+  DOCX or XLSX up to 5 MiB. Uploads are pending until the worker clears them.
+  Archive first, then confirm irreversible deletion in the UI before DELETE.
+  An active document returns `409 DOCUMENT_ACTIVE`. Hardened scope updates
+  require the current `version` or the Vault entry's `scopeVersion` sent as
+  `version`. A stale edit returns 409 and requires a refresh.
+- SSE sends `incident` events plus heartbeat comments. Use
+  `EventSource(url,{withCredentials:true})`. Resume via Last-Event-ID.
+  There is a 15-stream process cap. A permission change or store outage
+  may close the stream.
+
+Errors are JSON `{code,message,security?}`. Common statuses are 400
+invalid input, 401 session/credentials/factor required, 403 permission or
+input security block, 404 missing record, 409 stale edit or mandatory
+model review, 413 oversized body, 415 wrong media type, 422 unsupported
+demo topic, 428 missing scope version, 429 rate limit or cooldown, 502
+provider/output failure, and 503 unavailable dependency. Use the code
+for branching. Use Retry-After when present. Keep raw errors out of logs.
+
+## Internal model contracts and combined decisions
+
+| Model ID | Stage(s) | Input | Finding type | Requirement |
+| --- | --- | --- | --- | --- |
+| injection_jailbreak | input, retrieval, output | Text | PROMPT_INJECTION, JAILBREAK | Advisory English V4 |
+| phishing | input, retrieval, output, document | Text | PHISHING | Advisory |
+| behavioral | behavior | Four server-generated 5-minute counters | BEHAVIORAL_ANOMALY | Advisory |
+| dlp | input, retrieval, output, document | Text | SENSITIVE_DATA | Mandatory |
+| document_rag | retrieval, document | Text | DOCUMENT_INJECTION, RAG_POISONING | Mandatory |
+
+Text is 1–1,000 Unicode characters. Behavior input includes nonnegative
+`requests_5m`, `failed_logins_5m`, `denied_requests_5m`, and
+`documents_accessed_5m`. Every response echoes schema version, request ID,
+and model ID, with a pinned model version, integer risk 0–100, up to 128
+findings, confidence 0–1 and nonnegative latency. Text spans use half-open
+Unicode code-point offsets. DLP spans are required. Behavioral spans are
+forbidden. V4 supplies `X-TrustGate-Decision`. The backend validates all
+responses and caps each parallel stage at 1.5 seconds with 20 concurrent
+model calls. Services must be trusted literal-loopback HTTP endpoints.
+
+Combined Risk `security.schemaVersion="1.0"` contains an aggregate
+`decision` and ordered `stages`. Each stage has `stage,decision,reason,models`.
+Per-model results have `modelId,mandatory,status` plus version, risk score,
+latency, disposition and safe findings on success. No raw text or offsets
+are exposed. Do not interpret an advisory REVIEW as a mandatory rejection.
+
+ALLOW means no actionable signal. WARN includes advisory uncertainty,
+an advisory outage, or masking. Mandatory REVIEW prevents generation or
+release, with 409 for unresolved review and 503 for unavailable inspection.
+BLOCK preserves deterministic denials and applies the configured mandatory
+document-risk policy. DLP masks accepted text before cloud egress. A document
+kept pending or rejected never becomes readable. Model results cannot grant
+permission or replace auth checks.
+
+## Limits and operations
+
+JSON bodies are limited to 8 KiB. Header timeout is 10 seconds and request
+receipt timeout is 15 seconds. Model stage limits are separate from provider
+timeouts. PostgreSQL rate limits use one-minute client/account/tenant
+budgets. Login is 30/8/240; MFA 25/10/240; chat 60/30/480; scanner 40/20/360;
+upload 12/6/90; admin 90/60/480. An edge client also has 240 requests/minute.
+Only explicitly trusted proxies influence client address. Failed mandatory
+services are never replaced with keyword models.
+
+See the [Member 02 handover](MEMBER02_BACKEND_HANDOVER.md) for startup and
+integration flows and [data retention](data-retention.md) for database
+deletion and backup behavior.

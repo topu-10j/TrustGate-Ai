@@ -10,17 +10,19 @@ import { accountSessionToken } from "./server.js";
 import { recordMigration, verifyMigration } from "./database-hardening.js";
 import { clientAddress, requestGroup, securityHeaders } from "./api-security.js";
 import { createModelActivity } from "./postgres-model-activity.js";
+import { retentionPolicy } from "./retention.js";
 
 export async function organizationBackend(pool, { organization, network, integrated, embed, migrate = false, orchestrator }) {
   await verifyPostgresSchema(pool);
   if (!migrate) await verifyMigration(pool);
   if (network && !migrate) await requireNetworkAccounts(pool, { migrate: false });
   const flags = { network, managed: true, organization, migrate };
+  const retention = retentionPolicy();
   const sessionStore = await createPostgresSessionStore(pool, flags);
-  const audit = await createPostgresAuditLog(pool, Date.now, flags);
+  const audit = await createPostgresAuditLog(pool, Date.now, { ...flags, retentionDays: retention.auditDays });
   const vault = await createPostgresVault(pool, flags);
   const knowledge = integrated ? await createPostgresKnowledge(pool, { embed, isolatedSchema: organization !== "default", migrate }) : undefined;
-  const history = integrated ? await createPostgresChatHistory(pool, flags) : undefined;
+  const history = integrated ? await createPostgresChatHistory(pool, { ...flags, retentionDays: retention.chatDays }) : undefined;
   const accessAdmin = await createPostgresAccessAdmin(pool, flags);
   const mfa = await createPostgresMfa(pool, flags);
   const modelActivity = migrate || orchestrator ? await createModelActivity(pool, { migrate }) : undefined;

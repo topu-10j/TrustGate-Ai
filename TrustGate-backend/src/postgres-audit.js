@@ -1,6 +1,6 @@
 import { MAX_EVENTS } from "./audit.js";
 
-export async function createPostgresAuditLog(pool, now = Date.now, { migrate = true } = {}) {
+export async function createPostgresAuditLog(pool, now = Date.now, { migrate = true, retentionDays } = {}) {
   if (migrate) await pool.query(`
     CREATE TABLE IF NOT EXISTS trustgate_audit_events (
       id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -25,9 +25,10 @@ export async function createPostgresAuditLog(pool, now = Date.now, { migrate = t
           to_jsonb(trustgate_audit_events)->>'actor_email' AS actor_email,
           to_jsonb(trustgate_audit_events)->>'target' AS target
         FROM trustgate_audit_events
+        ${retentionDays === undefined ? "" : "WHERE occurred_at >= statement_timestamp() - ($2::int * interval '24 hours')"}
         ORDER BY id DESC
         LIMIT $1
-      `, [MAX_EVENTS]);
+      `, retentionDays === undefined ? [MAX_EVENTS] : [MAX_EVENTS, retentionDays]);
 
       return result.rows.map(({ occurred_at, role, decision, reason_code, actor_email, target }) => ({
         timestamp: new Date(occurred_at).toISOString(),
