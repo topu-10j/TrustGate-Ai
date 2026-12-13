@@ -47,6 +47,7 @@ if (postgresMode) {
   const { withPasswordPrompt } = await import("./password-prompt.js");
   const { createPostgresAuditLog } = await import("./postgres-audit.js");
   const { createPostgresVault } = await import("./postgres-vault.js");
+  const { createPostgresSessionStore } = await import("./postgres-sessions.js");
   try {
     const password = process.env.PGPASSWORD || await withPasswordPrompt(
       (secret) => secret("Database password for trustgate_app: ")
@@ -55,6 +56,7 @@ if (postgresMode) {
     pool.on("error", () => console.error("PostgreSQL connection interrupted."));
     await postgres.verifyPostgresSchema(pool);
     if (options.secureCookies) await postgres.requireNetworkAccounts(pool);
+    options.sessionStore = await createPostgresSessionStore(pool, { network: options.secureCookies });
     options.audit = await createPostgresAuditLog(pool);
     options.vault = await createPostgresVault(pool);
     if (integrated) {

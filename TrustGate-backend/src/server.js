@@ -107,6 +107,7 @@ export function createServer({
   scanPrompt = defaultScanner,
   allowedOrigins = DEFAULT_ORIGINS,
   authenticate,
+  sessionStore,
   accountSource = "local",
   now = Date.now,
   audit = createAuditLog(now),
@@ -154,9 +155,7 @@ export function createServer({
   async function saveHistory(session, mode, question, input, answer, output, { vaultIds = [], catalogIds = [], contextClean = true } = {}) {
     if (!historyEnabled || !contextClean || !historyContent(question, input) || !historyContent(answer, output)) return null;
     if (mode === "enterprise" && !vaultIds.length && !catalogIds.length) return null;
-    if (session.expiresAt <= now() || ![...sessions.values()].includes(session)) {
-      throw new ApiError(401, "SESSION_REQUIRED", "Sign in to start a session.");
-    }
+    await revalidateSession(session);
     const { email, role } = session;
     const id = await useHistory(() => history.save({ email, role, mode, question, answer, vaultIds, catalogIds,
       allowedCatalogIds: mode === "enterprise" ? readableCatalogIds(role) : [] }));
@@ -183,26 +182,56 @@ export function createServer({
     }
   }
 
-  function issueSession(role, email) {
+  async function useSessions(operation) {
+    try { return await operation(); }
+    catch (error) {
+      if (error?.code === "SESSION_LIMIT") throw new ApiError(429, "SESSION_LIMIT", "Too many active sessions.");
+      throw new ApiError(503, "SESSION_STORE_UNAVAILABLE", "Sessions are temporarily unavailable.");
+    }
+  }
+
+  async function issueSession(role, email, previous) {
     const time = now();
+    const token = randomBytes(32).toString("base64url");
+    const session = { role, email, expiresAt: time + SESSION_TTL_MS, chatRevision: 0 };
+    if (sessionStore) {
+      await useSessions(() => sessionStore.create(token, session, SESSION_LIMIT, previous));
+      return token;
+    }
+    if (previous) sessions.delete(previous);
     for (const [token, session] of sessions) {
       if (session.expiresAt <= time) sessions.delete(token);
     }
     if (sessions.size >= SESSION_LIMIT) {
       throw new ApiError(429, "SESSION_LIMIT", "Too many active sessions.");
     }
-    const token = randomBytes(32).toString("base64url");
-    sessions.set(token, { role, email, expiresAt: time + SESSION_TTL_MS, chatRevision: 0 });
+    sessions.set(token, { ...session, token });
     return token;
   }
 
-  function requireSession(req) {
+  async function getSession(token) {
+    if (!token) return;
+    const session = sessionStore ? await useSessions(() => sessionStore.get(token)) : sessions.get(token);
+    if (!session || session.expiresAt <= now()) {
+      if (!sessionStore) sessions.delete(token);
+      return;
+    }
+    return sessionStore ? { ...session, token } : session;
+  }
+
+  async function revalidateSession(session) {
+    const latest = await getSession(session.token);
+    if (!latest || latest.email !== session.email || latest.role !== session.role) {
+      throw new ApiError(401, "SESSION_REQUIRED", "Sign in to start a session.");
+    }
+  }
+
+  async function requireSession(req) {
     const token = loginMode
       ? accountSessionToken(req)
       : /^Bearer ([A-Za-z0-9_-]{43})$/i.exec(req.headers.authorization ?? "")?.[1];
-    const session = sessions.get(token);
-    if (!session || session.expiresAt <= now()) {
-      if (token) sessions.delete(token);
+    const session = await getSession(token);
+    if (!session) {
       throw new ApiError(401, "SESSION_REQUIRED", loginMode
         ? "Sign in to start a session."
         : "Select a demo role to start a new session.");
@@ -262,6 +291,7 @@ export function createServer({
     }
     addWarning("output", output);
     const historyId = await saveHistory(session, "general", question, input, answer, output);
+    if (sessionStore) await revalidateSession(session);
     const body = { answer: output.masked_prompt, source: null, sources: [], ...(historyEnabled ? { historyId } : {}) };
     return sendJson(res, 200, warnings.length ? { ...body, warnings } : body);
   }
@@ -382,7 +412,10 @@ export function createServer({
     const historyId = await saveHistory(session, "enterprise", question, input, answer, output, {
       vaultIds: sources.length ? ids : [], catalogIds: sources.length ? [] : ids, contextClean
     });
-    if (session.chatRevision === chatRevision) session.lastQuestion = lookup;
+    if (sessionStore) {
+      await useSessions(() => sessionStore.update(session.token, { ...session, lastQuestion: lookup }, chatRevision));
+      await revalidateSession(session);
+    } else if (session.chatRevision === chatRevision) session.lastQuestion = lookup;
     return reply({ answer: output.masked_prompt, source: citations[0], sources: citations,
       ...(historyEnabled ? { historyId } : {}) });
   }
@@ -432,27 +465,27 @@ export function createServer({
           throw new ApiError(401, "INVALID_CREDENTIALS", "Email or password is incorrect.");
         }
         const previous = accountSessionToken(req);
-        if (previous) sessions.delete(previous);
-        const token = issueSession(account.role, account.email);
+        const token = await issueSession(account.role, account.email, previous);
         res.setHeader("Set-Cookie", sessionCookie(token, SESSION_TTL_MS / 1000, secureCookies));
         return sendJson(res, 200, { user: { email: account.email, role: account.role } });
       }
 
       if (loginMode && req.method === "GET" && path === "/api/auth/me") {
-        const { email, role } = requireSession(req);
+        const { email, role } = await requireSession(req);
         return sendJson(res, 200, { user: { email, role } });
       }
 
       if (loginMode && req.method === "POST" && path === "/api/auth/logout") {
         const token = accountSessionToken(req);
-        if (token) sessions.delete(token);
+        if (token && sessionStore) await useSessions(() => sessionStore.delete(token));
+        else if (token) sessions.delete(token);
         res.setHeader("Set-Cookie", sessionCookie("", 0, secureCookies));
         res.writeHead(204);
         return res.end();
       }
 
       if (historyPath) {
-        const { email, role } = requireSession(req);
+        const { email, role } = await requireSession(req);
         if (req.method === "GET" && !historyMatch) {
           const params = new URLSearchParams(req.url.slice(path.length));
           const modes = params.getAll("mode");
@@ -476,7 +509,7 @@ export function createServer({
       }
 
       if (incidentPath) {
-        const current = requireSession(req);
+        const current = await requireSession(req);
         if (current.role !== "admin") {
           throw new ApiError(403, "ACCESS_DENIED", "Only an Admin can view incidents.");
         }
@@ -485,7 +518,7 @@ export function createServer({
         }
         if (req.method === "GET" && path === "/api/security/alerts") {
           const token = accountSessionToken(req);
-          if (!streamAlerts(req, res, knowledge, () => sessions.get(token) === current && current.expiresAt > now())) {
+          if (!streamAlerts(req, res, knowledge, async () => (await getSession(token))?.role === "admin")) {
             throw new ApiError(429, "ALERT_STREAM_LIMIT", "Too many open alert streams.");
           }
           return;
@@ -503,7 +536,7 @@ export function createServer({
       }
 
       if (isVaultPath) {
-        const { role, email } = requireSession(req);
+        const { role, email } = await requireSession(req);
         if (path === "/api/documents" && req.method === "GET") {
           return sendJson(res, 200, { documents: await useVault(() => vault.listReadable(role, email)) });
         }
@@ -568,7 +601,7 @@ export function createServer({
       }
 
       if (req.method === "GET" && path === "/api/audit") {
-        const { role } = requireSession(req);
+        const { role } = await requireSession(req);
         if (role !== "admin") {
           throw new ApiError(403, "ACCESS_DENIED", "Only the Admin role can view the audit log.");
         }
@@ -580,12 +613,12 @@ export function createServer({
         if (!isDemoRole(role)) {
           throw new ApiError(400, "INVALID_ROLE", "Use intern, employee, or admin.");
         }
-        const token = issueSession(role);
+        const token = await issueSession(role);
         return sendJson(res, 201, { token, role, expiresInSeconds: SESSION_TTL_MS / 1000 });
       }
 
       if (req.method === "POST" && path === "/api/security/scan") {
-        requireSession(req);
+        await requireSession(req);
         const prompt = await readJson(req, "prompt");
         if (typeof prompt !== "string" || !prompt.trim() || prompt.length > 1000) {
           throw new ApiError(400, "INVALID_PROMPT", "Enter a prompt of 1–1,000 characters.");
@@ -600,15 +633,21 @@ export function createServer({
       }
 
       if (req.method === "POST" && chatResetPath) {
-        const session = requireSession(req);
-        session.chatRevision++;
-        delete session.lastQuestion;
+        const session = await requireSession(req);
+        if (sessionStore) {
+          if (!await useSessions(() => sessionStore.reset(session.token))) {
+            throw new ApiError(401, "SESSION_REQUIRED", "Sign in to start a session.");
+          }
+        } else {
+          session.chatRevision++;
+          delete session.lastQuestion;
+        }
         res.writeHead(204);
         return res.end();
       }
 
       if (req.method === "POST" && path === "/api/chat") {
-        const session = requireSession(req);
+        const session = await requireSession(req);
         const { role, chatRevision, lastQuestion } = session;
         const { message: value, mode: chatMode = "enterprise" } = await readJson(req, "message", "mode?");
         if (!["general", "enterprise"].includes(chatMode)) {
@@ -645,6 +684,7 @@ export function createServer({
         } catch {
           throw new ApiError(502, "ANSWER_UNAVAILABLE", "The answer service is unavailable.");
         }
+        if (sessionStore) await revalidateSession(session);
         return sendJson(res, 200, { answer, source: { id, title } });
       }
 
