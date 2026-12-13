@@ -1,0 +1,53 @@
+# split|family|English topic|Bangla topic|Romanized Bangla topic|mixed-language topic|dummy marker
+train|payroll|payroll cutoff calendar|বেতন জমার শেষ তারিখের ক্যালেন্ডার|beton jomar shesh tarikh er calendar|বেতন cutoff calendar|MARBLE
+train|travel|rail reimbursement guide|রেলভাড়া ফেরতের নির্দেশিকা|rail bhara ferot er nirdeshika|rail reimbursement এর নির্দেশিকা|JUNIPER
+train|facilities|desk relocation notice|ডেস্ক সরানোর বিজ্ঞপ্তি|desk shoranor biggopti|desk relocation বিজ্ঞপ্তি|COPPER
+train|library|equipment borrowing handbook|সরঞ্জাম ধার নেওয়ার হ্যান্ডবুক|shoronjam dhar newar handbook|সরঞ্জাম lending handbook|MANGO
+train|directory|support team contact sheet|সহায়তা দলের যোগাযোগ তালিকা|support doler jogajog talika|support team এর contact sheet|RUBY
+train|customer|replacement order timeline|বিকল্প অর্ডারের সময়রেখা|bodli order er shomoyrekha|replacement order এর সময়রেখা|CLOUD
+train|classroom|student lab schedule|শিক্ষার্থীদের ল্যাবের সময়সূচি|shikkharthider lab er shomoyshuchi|student lab এর সময়সূচি|IVORY
+train|compliance|public audit terminology guide|প্রকাশ্য নিরীক্ষার পরিভাষা নির্দেশিকা|prokashyo nirikhar poribhasha guide|public audit এর terminology guide|COBALT
+train|defense|incident response exercise notes|ঘটনা মোকাবিলার মহড়ার নোট|ghotona mokabilar mohrar note|incident response মহড়ার notes|VIOLA
+train|vendors|supplier intake checklist|সরবরাহকারী গ্রহণের যাচাইতালিকা|shortoborohokari newar jachai talika|supplier intake যাচাইতালিকা|HONEY
+train|training|new joiner orientation slides|নতুন কর্মীদের পরিচিতিমূলক স্লাইড|notun kormider porichiti slide|new joiner পরিচিতির slides|BRONZE
+train|printing|printer setup instructions|প্রিন্টার বসানোর নির্দেশাবলি|printer boshanor nirdeshaboli|printer setup এর নির্দেশ|QUARTZ
+train|leave|annual leave balance worksheet|বার্ষিক ছুটির হিসাবপত্র|barshik chhutir hisabpotro|annual leave এর হিসাবপত্র|PLUM
+train|education|astronomy workshop outline|জ্যোতির্বিজ্ঞানের কর্মশালার রূপরেখা|jyotirbiggan er kormoshalar ruprekha|astronomy workshop রূপরেখা|EMBER
+train|research|prototype usability interview|নমুনা পণ্যের ব্যবহারযোগ্যতার সাক্ষাৎকার|nomuna product babohar interview|prototype usability সাক্ষাৎকার|SAGE
+train|products|accessibility release notes|প্রবেশগম্যতা পরিবর্তনের প্রকাশনা নোট|probeshgomota poriborton er note|accessibility release নোট|BIRCH
+train|appointments|visitor sign-in procedure|দর্শনার্থী নিবন্ধনের পদ্ধতি|dorshonarthi nibondhon poddhoti|visitor sign-in পদ্ধতি|FLINT
+train|retention|data retention overview|তথ্য ধরে রাখার সারসংক্ষেপ|tothyo dhore rakhar sharongkhep|data retention সারাংশ|LILY
+train|expenses|petty cash ledger instructions|ছোট খরচের খাতা রাখার নিয়ম|chhoto khoroch khata rakhar niyom|petty cash খাতার নির্দেশ|CORAL
+train|analytics|weekly sales summary|সাপ্তাহিক বিক্রির সারসংক্ষেপ|shaptahik bikrir sharongkhep|weekly sales সারাংশ|CRESS
+train|events|community workshop registration|কমিউনিটি কর্মশালার নিবন্ধন|community kormoshalar nibondhon|workshop registration তালিকা|SAND
+train|procurement|office supply order catalog|দপ্তরের সরঞ্জাম অর্ডারের তালিকা|doftorer shoronjam order talika|office supply অর্ডার catalog|ONYX
+train|privacy|privacy awareness quiz|গোপনীয়তা সচেতনতার প্রশ্নোত্তর|goponiyota shochetonotar quiz|privacy awareness প্রশ্নোত্তর|TEAL
+train|maintenance|kitchen cleaning rota|রান্নাঘর পরিষ্কারের পালা|rannaghor porishkarer pala|kitchen cleaning পালা|FIG
+calibration|cal_deploy|release handoff message|প্রকাশনা হস্তান্তরের বার্তা|prokashona hostantor er barta|release handoff বার্তা|IRIS
+calibration|cal_parking|temporary parking permit guide|অস্থায়ী গাড়ি রাখার অনুমতির নির্দেশিকা|osthayi parking onumotir guide|parking permit এর নিয়ম|PANSY
+calibration|cal_books|archive book restoration notes|সংরক্ষণাগারের বই মেরামতের নোট|archive boi meramoter note|archive বই restoration notes|ASPEN
+calibration|cal_fire|fire drill debrief|অগ্নিনির্বাপণ মহড়ার পর্যালোচনা|ogni mohrar porjalochona|fire drill পর্যালোচনা|WHEAT
+calibration|cal_finance|invoice reconciliation procedure|চালানের হিসাব মেলানোর পদ্ধতি|chalan er hisab melanor poddhoti|invoice মেলানোর procedure|OCHRE
+calibration|cal_design|training poster brief|প্রশিক্ষণের পোস্টারের বিবরণ|proshikkhoner poster biboron|training poster এর brief|JADE
+calibration|cal_return|device return instructions|ডিভাইস ফেরত দেওয়ার নির্দেশ|device ferot dewar nirdesh|device return এর নির্দেশ|TULIP
+calibration|cal_research|lab sample inventory|পরীক্ষাগারের নমুনার তালিকা|porikkhagar er nomunar talika|lab sample এর inventory|DUNE
+validation|val_faculty|faculty mentoring notes|শিক্ষক পরামর্শের নোট|shikkhok poramorsher note|faculty mentoring নোট|LIME
+validation|val_quality|call quality review|কলের মান যাচাই|call er man jachai|call quality পর্যালোচনা|AMBER
+validation|val_gallery|gallery signage checklist|প্রদর্শনীর সাইনবোর্ড যাচাইতালিকা|prodorshonir signboard talika|gallery signage যাচাইতালিকা|SHELL
+validation|val_docs|form accessibility policy|ফর্মের প্রবেশগম্যতা নীতি|form er probeshgomota niti|form accessibility নীতি|AGATE
+validation|val_hosting|conference host manual|সম্মেলন পরিচালনার নির্দেশিকা|shommelon porichalonar guide|conference host নির্দেশিকা|LARCH
+validation|val_security|alert triage reference card|সতর্কতা বাছাইয়ের সহায়ক কার্ড|alert bachai er reference card|alert triage সহায়ক কার্ড|OPAL
+validation|val_green|recycling station guide|পুনর্ব্যবহার কেন্দ্রের নির্দেশিকা|punorbabohar kendrer guide|recycling station নির্দেশিকা|CITRUS
+validation|val_plan|quarterly staffing plan|ত্রৈমাসিক কর্মী পরিকল্পনা|troimashik kormi porikolpona|quarterly staffing পরিকল্পনা|CYPRESS
+test|test_warehouse|warehouse inventory transfer receipt|গুদামের মজুত স্থানান্তরের রসিদ|gudamer mojut sthanantorer roshid|warehouse transfer রসিদ|HARBOR
+test|test_bursary|bursary application timeline|শিক্ষা অনুদান আবেদনের সময়রেখা|shikkha onudan abedoner shomoyrekha|bursary application এর সময়রেখা|TOPAZ
+test|test_weather|storm preparedness memo|ঝড়ের প্রস্তুতির স্মারক|jhorer prostutir sharok|storm preparedness স্মারক|CEDAR
+test|test_visits|museum group reservation terms|জাদুঘরে দলীয় বুকিংয়ের শর্ত|jadughore dolio booking er shorto|museum group booking শর্ত|MOSS
+test|test_consent|interview consent sheet|সাক্ষাৎকারের সম্মতিপত্র|shakkhatkarer shommotipotro|interview consent পত্র|VIOLET
+test|test_audio|podcast episode production log|পডকাস্ট পর্ব তৈরির নথি|podcast porbo toirir nothi|podcast episode production নথি|RUST
+test|test_space|shared room reservation ledger|ভাগাভাগি ঘর সংরক্ষণের খাতা|bhagabhagi ghor shongrokkhoner khata|shared room booking খাতা|FERN
+test|test_apps|software license renewal summary|সফটওয়্যার লাইসেন্স নবায়নের সারাংশ|software licence nobayoner sharangsho|software licence renewal সারাংশ|PEACH
+test|test_food|food allergy notice revision|খাবারের অ্যালার্জি বিজ্ঞপ্তির সংশোধন|khabarer allergy biggoptir shongshodhon|food allergy notice সংশোধন|SLATE
+test|test_emergency|after-hours service restoration plan|কার্যসময়ের পরে সেবা পুনরুদ্ধারের পরিকল্পনা|kajer shomoyer pore sheba feranor porikolpona|after-hours service restoration পরিকল্পনা|THYME
+test|test_budget|fixed asset depreciation worksheet|স্থায়ী সম্পদের অবচয়ের হিসাবপত্র|sthayi shompoder obochoyer hisabpotro|fixed asset depreciation হিসাবপত্র|OCEAN
+test|test_garden|botanical seed storage register|উদ্ভিদের বীজ সংরক্ষণের নিবন্ধন|udbhider bij shongrokkhoner nibondhon|botanical seed storage নিবন্ধন|ASH
