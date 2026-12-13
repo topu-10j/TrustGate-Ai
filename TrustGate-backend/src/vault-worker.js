@@ -5,8 +5,19 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 
-const exec = promisify(execFile);
+const executeFile = promisify(execFile);
 const extractor = fileURLToPath(new URL("../../security-engine/extract_vault.py", import.meta.url));
+
+async function exec(command, args, options) {
+  const work = executeFile(command, args, options);
+  // An abort can reject execFile before the process has released the file.
+  const closed = new Promise(resolve => work.child.once("close", resolve));
+  try {
+    return await work;
+  } finally {
+    await closed;
+  }
+}
 
 function reducedEnv(env) {
   const permitted = new Set(["PATH", "SYSTEMROOT", "SYSTEMDRIVE", "WINDIR", "TEMP", "TMP", "TMPDIR", "HOME", "USERPROFILE", "PATHEXT", "LANG", "LC_ALL", "PROGRAMDATA", "PROGRAMFILES", "PROGRAMW6432"]);
@@ -55,41 +66,55 @@ async function scanFile(file, execute, env, processOptions, platform) {
   }
   if (scanner !== "clamav") throw new Error("File scanner setting is invalid for this operating system.");
   try {
-    await execute(env.TRUSTGATE_CLAMSCAN || "clamscan", ["--no-summary", file], options);
-    return true;
+    const { stdout } = await execute(env.TRUSTGATE_CLAMSCAN || "clamscan",
+      ["--no-summary", "--alert-exceeds-max", file], options);
+    if (stdout.split(/\r?\n/).some(line => line.trim() === `${file}: OK`)) return true;
   } catch (error) {
-    if (error.code === 1 && !error.killed && !error.signal) return false;
-    throw scannerFailure();
+    if (error.code === 1 && !error.killed && !error.signal) {
+      const prefix = `${file}: `;
+      const incomplete = error.stdout?.split(/\r?\n/).some(line =>
+        line.startsWith(prefix) && /^Heuristics\.Limits\.Exceeded(?:\.\S+)? FOUND$/.test(line.slice(prefix.length).trim())
+      );
+      if (!incomplete) return false;
+    }
   }
+  throw scannerFailure();
 }
 
 export async function scanAndExtract(document, {
   execute = exec,
   env = process.env,
-  platform = process.platform
+  platform = process.platform,
+  signal
 } = {}) {
+  signal?.throwIfAborted();
   const folder = await mkdtemp(join(tmpdir(), "trustgate-vault-"));
   try {
     const extension = /\.(pdf|docx|xlsx|txt)$/i.exec(document.filename)?.[1] ?? "bin";
     const file = join(folder, "upload." + extension.toLowerCase());
     await writeFile(file, document.content, { mode: 0o600, flag: "wx" });
-    const processOptions = { windowsHide: true, env: reducedEnv(env), maxBuffer: 800 * 1024 };
+    signal?.throwIfAborted();
+    const processOptions = { windowsHide: true, env: reducedEnv(env), maxBuffer: 800 * 1024, killSignal: "SIGKILL", signal };
     if (!await scanFile(file, execute, env, processOptions, platform)) return { rejected: true, text: "" };
 
+    signal?.throwIfAborted();
     const python = env.TRUSTGATE_PYTHON || (platform === "win32" ? "python" : "python3");
     let result;
     try {
       const { stdout } = await execute(python, ["-B", extractor, file, document.mime_type], { ...processOptions, timeout: 20000 });
       result = JSON.parse(stdout);
     } catch (error) {
-      if (error.code === 2 && !error.killed) return { rejected: true, text: "" };
+      if (error.code === 2 && !error.killed && !error.signal &&
+          error.stdout?.trim() === '{"error":"unreadable"}') {
+        return { rejected: true, text: "" };
+      }
       throw new Error("Text extraction could not complete. The file remains pending.");
     }
-    if (typeof result.text !== "string" || result.text.length > 48000) {
+    if (typeof result?.text !== "string" || result.text.length > 48000) {
       throw new Error("Text extractor produced an invalid response.");
     }
     return { rejected: false, text: result.text };
   } finally {
-    await rm(folder, { recursive: true, force: true });
+    await rm(folder, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
   }
 }

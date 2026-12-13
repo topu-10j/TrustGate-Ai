@@ -248,19 +248,42 @@ that provider. Existing `start:postgres` and `start:gemini` modes remain availab
    the English per-file `found no threats` verdict and successful exit before
    extraction. Detections, missing verdicts, and scanner errors leave the file
    pending in Defender mode. An Admin can review or archive such uploads.
-3. Run `npm run vault:scan` from `TrustGate-backend` to process up to five eligible
-   pending files. If one fails to process, its status stays pending and the
-   worker continues with the rest of the batch. A failed file is eligible for
-   retry after one minute, behind files that have not been tried. The command
-   reports deferred files and exits nonzero if any were deferred. Rejected
-   documents are never indexed. Clean files are released only after extraction.
+3. After PostgreSQL setup, start `npm run vault:watch` from `TrustGate-backend`
+   in a separate terminal from the integrated backend. The watcher runs a
+   batch immediately, then waits 15 seconds after each batch by default.
+   Set a whole number of milliseconds from 1000 to 300000 to change the interval.
+   For example, run these commands in the worker's Windows PowerShell terminal.
+
+   ```powershell
+   Set-Location E:\TrustGate\TrustGate-backend
+   $env:TRUSTGATE_VAULT_SCANNER = 'defender'
+   $env:TRUSTGATE_VAULT_POLL_MS = '15000'
+   npm.cmd run vault:watch
+   ```
+
+   The worker prompts for the database password in an interactive terminal.
+   For unattended startup, supply `PGPASSWORD` through the worker's secret
+   configuration and use `node scripts/vault-tools.js watch` as the process
+   command. Stop it with Ctrl+C or SIGTERM where supported. The watcher
+   finishes any in-progress document and closes its PostgreSQL pool.
+
+   Run `npm run vault:scan` for one batch. Both commands process up to five
+   eligible files per batch and share a PostgreSQL lock, so only one worker
+   processes a batch for the same database at a time. Failed scans or indexing
+   attempts stay pending and become eligible for retry after one minute, behind
+   untried uploads. ClamAV scan-limit alerts also leave the file pending.
+   A database interruption is retried on the next watch poll.
+   The manual command reports deferred files and exits nonzero if it defers any.
+   A confirmed rejection records a security incident. Clean files become
+   retrievable only after extraction and indexing commit.
    PDF extraction is text-based (no OCR). DOCX covers document body text;
    XLSX covers the first 12 sheets, up to 500 rows and 40 columns per sheet.
 4. Default retrieval is PostgreSQL lexical matching (English and Bengali).
    For optional hybrid semantic retrieval, enable the `vector` extension in
    the PostgreSQL database, install `security-engine/requirements-embeddings.txt`,
-   and set `TRUSTGATE_VECTOR_RAG=1` before running both `vault:scan` and the
-   integrated backend. This loads the multilingual E5-small embedding model
+   and set `TRUSTGATE_VECTOR_RAG=1` before starting the worker
+   (`vault:watch` or `vault:scan`) and the integrated backend.
+   This loads the multilingual E5-small embedding model
    locally. Its first use needs model download access. Documents indexed
    previously without vector embeddings still use lexical matching.
 

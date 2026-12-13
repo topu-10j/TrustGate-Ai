@@ -90,24 +90,34 @@ export async function createPostgresKnowledge(pool, { embed } = {}) {
     return result.rows[0];
   };
 
-  async function transact(action) {
-    const client = await pool.connect();
+  async function transact(action, connection) {
+    const client = connection ?? await pool.connect();
+    let discard = false;
     try {
       await client.query("BEGIN");
       const result = await action(client);
       await client.query("COMMIT");
       return result;
     } catch (error) {
-      await client.query("ROLLBACK").catch(() => {});
+      try {
+        await client.query("ROLLBACK");
+      } catch {
+        discard = true;
+        if (connection) {
+          const failure = new Error("Vault transaction could not be rolled back.");
+          failure.code = "VAULT_ROLLBACK_FAILED";
+          throw failure;
+        }
+      }
       throw error;
     } finally {
-      client.release();
+      if (!connection) client.release(discard);
     }
   }
 
   return {
-    async pending(limit = 5) {
-      const result = await pool.query(`
+    async pending(limit = 5, connection = pool) {
+      const result = await connection.query(`
         SELECT id, filename, mime_type, sha256, content
         FROM trustgate_vault_documents
         WHERE scan_status = 'pending_scan' AND archived_at IS NULL
@@ -117,15 +127,15 @@ export async function createPostgresKnowledge(pool, { embed } = {}) {
       return result.rows;
     },
 
-    async deferScan(document) {
-      const { rowCount } = await pool.query(`
+    async deferScan(document, connection = pool) {
+      const { rowCount } = await connection.query(`
         UPDATE trustgate_vault_documents SET scan_retry_at = now() + interval '1 minute'
         WHERE id = $1 AND sha256 = $2 AND scan_status = 'pending_scan' AND archived_at IS NULL
       `, [document.id, document.sha256]);
       return rowCount !== 0;
     },
 
-    async finishScan(document, text, { rejected = false } = {}) {
+    async finishScan(document, text, { rejected = false } = {}, connection) {
       const chunks = rejected ? [] : splitDocument(text);
       rejected ||= chunks.length === 0;
       const vectors = rejected || !embed ? null : (await embed("passage", chunks)).map(toVector);
@@ -152,7 +162,7 @@ export async function createPostgresKnowledge(pool, { embed } = {}) {
           `, [document.id, chunks]);
         }
         return rejected ? "rejected" : "clean";
-      });
+      }, connection);
     },
 
     async search(question, role, email = null) {
