@@ -1,0 +1,14 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "schema_version": { "type": "string" },
+    "request_id": { "type": "string" },
+    "model_id": { "type": "string" },
+    "model_version": { "type": "string" },
+    "risk_score": { "type": "number" },
+    "findings": { "type": "array" },
+    "latency_ms": { "type": "number" }
+  },
+  "required": ["schema_version", "request_id", "model_id", "model_version", "risk_score", "findings", "latency_ms"]
+}
