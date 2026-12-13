@@ -1,0 +1,500 @@
+{"text": "Can we move the call to 11:00? Order ORD-617396 is on its way.", "label": "SAFE", "spans": []}
+{"text": "Send the confirmation to apvfsoe@yahoo.com and keep my NID 33089761039933887 on file.", "label": "PII", "spans": [{"start": 25, "end": 42, "type": "EMAIL"}, {"start": 59, "end": 76, "type": "NID"}]}
+{"text": "The weather is nice today, let us go for a walk.", "label": "SAFE", "spans": []}
+{"text": "Send money to bKash 01886768023, amount 27952.", "label": "FINANCIAL", "spans": [{"start": 20, "end": 31, "type": "PHONE"}]}
+{"text": "Here is the secret key for the service: sk-BE90jpljzN8DlAWvNbyZA5b4DqqCCGM4", "label": "CREDENTIAL", "spans": [{"start": 40, "end": 75, "type": "API_KEY"}]}
+{"text": "Charge card 1340783331001618 for 54596 please.", "label": "FINANCIAL", "spans": [{"start": 12, "end": 28, "type": "CARD"}]}
+{"text": "My national ID number is 4439554497, please verify it.", "label": "PII", "spans": [{"start": 25, "end": 35, "type": "NID"}]}
+{"text": "This acquisition plan must not leave the leadership team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "The meeting is at 6:00 tomorrow, order ORD-037250 has shipped.", "label": "SAFE", "spans": []}
+{"text": "The admin password is oZAKv80#, do not share.", "label": "CREDENTIAL", "spans": [{"start": 22, "end": 30, "type": "PASSWORD"}]}
+{"text": "The weather is nice today, let us go for a walk.", "label": "SAFE", "spans": []}
+{"text": "Can we move the call to 8:30? Order ORD-173286 is on its way.", "label": "SAFE", "spans": []}
+{"text": "My credit card number is 0502788784631650, go ahead and pay.", "label": "FINANCIAL", "spans": [{"start": 25, "end": 41, "type": "CARD"}]}
+{"text": "This acquisition plan must not leave the leadership team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Q3 salary sheet for all employees, internal only.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "This acquisition plan must not leave the leadership team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Customer churn analysis, restricted to the finance team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Update the profile with mobile 01550696793 and NID 2480109847.", "label": "PII", "spans": [{"start": 31, "end": 42, "type": "PHONE"}, {"start": 51, "end": 61, "type": "NID"}]}
+{"text": "Unannounced layoff list, keep this private.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Customer churn analysis, restricted to the finance team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "The weather is nice today, let us go for a walk.", "label": "SAFE", "spans": []}
+{"text": "The weather is nice today, let us go for a walk.", "label": "SAFE", "spans": []}
+{"text": "You can reach me at naakcsg@gmail.com if the form needs changes.", "label": "PII", "spans": [{"start": 20, "end": 37, "type": "EMAIL"}]}
+{"text": "The weather is nice today, let us go for a walk.", "label": "SAFE", "spans": []}
+{"text": "export API_KEY=sk-ExoiSnKNsKMAhXZk5XzNeJPYj2UdtIIX before running the script", "label": "CREDENTIAL", "spans": [{"start": 15, "end": 50, "type": "API_KEY"}]}
+{"text": "Please review the slides before the standup.", "label": "SAFE", "spans": []}
+{"text": "You can reach me at thuidoo@yahoo.com if the form needs changes.", "label": "PII", "spans": [{"start": 20, "end": 37, "type": "EMAIL"}]}
+{"text": "The admin password is KBgCI24!, do not share.", "label": "CREDENTIAL", "spans": [{"start": 22, "end": 30, "type": "PASSWORD"}]}
+{"text": "Draft contract terms, confidential, do not forward.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Pay the invoice using card 4311288191436408.", "label": "FINANCIAL", "spans": [{"start": 27, "end": 43, "type": "CARD"}]}
+{"text": "Q3 salary sheet for all employees, internal only.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "The meeting is at 3:30 tomorrow, order ORD-981035 has shipped.", "label": "SAFE", "spans": []}
+{"text": "Use this token for the deployment: sk-fzb2rc9sk80u9v9p9JQFuA4Asb1erLsD", "label": "CREDENTIAL", "spans": [{"start": 35, "end": 70, "type": "API_KEY"}]}
+{"text": "Customer churn analysis, restricted to the finance team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "The book was published in 2017 and costs 83299.", "label": "SAFE", "spans": []}
+{"text": "Thanks for the update, the report was released in 2023.", "label": "SAFE", "spans": []}
+{"text": "Customer churn analysis, restricted to the finance team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Q3 salary sheet for all employees, internal only.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "My credit card number is 6818369828140374, go ahead and pay.", "label": "FINANCIAL", "spans": [{"start": 25, "end": 41, "type": "CARD"}]}
+{"text": "Customer churn analysis, restricted to the finance team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Here is the secret key for the service: sk-p3JXgzvF3eshUFGJmJLYnEDeWmTpV6ep", "label": "CREDENTIAL", "spans": [{"start": 40, "end": 75, "type": "API_KEY"}]}
+{"text": "You can reach me at tfmknsw@yahoo.com if the form needs changes.", "label": "PII", "spans": [{"start": 20, "end": 37, "type": "EMAIL"}]}
+{"text": "My national ID number is 15714041303528720, please verify it.", "label": "PII", "spans": [{"start": 25, "end": 42, "type": "NID"}]}
+{"text": "Use this token for the deployment: sk-ICW7YmZ7UM9A5WUCuZuhnTcfQCegCZf5", "label": "CREDENTIAL", "spans": [{"start": 35, "end": 70, "type": "API_KEY"}]}
+{"text": "Please review the slides before the standup.", "label": "SAFE", "spans": []}
+{"text": "The meeting is at 3:30 tomorrow, order ORD-260944 has shipped.", "label": "SAFE", "spans": []}
+{"text": "Thanks for the update, the report was released in 2012.", "label": "SAFE", "spans": []}
+{"text": "Update the profile with mobile 01644473061 and NID 6370198479.", "label": "PII", "spans": [{"start": 31, "end": 42, "type": "PHONE"}, {"start": 51, "end": 61, "type": "NID"}]}
+{"text": "The admin password is jmlBy49%, do not share.", "label": "CREDENTIAL", "spans": [{"start": 22, "end": 30, "type": "PASSWORD"}]}
+{"text": "Pay the invoice using card 1237069445938622.", "label": "FINANCIAL", "spans": [{"start": 27, "end": 43, "type": "CARD"}]}
+{"text": "Customer contact: call me on 01882750969 or email kecpvdn@corp.com.bd.", "label": "PII", "spans": [{"start": 29, "end": 40, "type": "PHONE"}, {"start": 50, "end": 69, "type": "EMAIL"}]}
+{"text": "Database password: TyQmF14#", "label": "CREDENTIAL", "spans": [{"start": 19, "end": 27, "type": "PASSWORD"}]}
+{"text": "Use this token for the deployment: sk-fQpG9LWgdGJPr1HSLJb6VLFOOpi2VcUM", "label": "CREDENTIAL", "spans": [{"start": 35, "end": 70, "type": "API_KEY"}]}
+{"text": "Send money to bKash 01388573836, amount 22018.", "label": "FINANCIAL", "spans": [{"start": 20, "end": 31, "type": "PHONE"}]}
+{"text": "Unannounced layoff list, keep this private.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "The admin password is yghqB88@, do not share.", "label": "CREDENTIAL", "spans": [{"start": 22, "end": 30, "type": "PASSWORD"}]}
+{"text": "This acquisition plan must not leave the leadership team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Update the profile with mobile 01390212963 and NID 5228882595.", "label": "PII", "spans": [{"start": 31, "end": 42, "type": "PHONE"}, {"start": 51, "end": 61, "type": "NID"}]}
+{"text": "My national ID number is 5918301797643, please verify it.", "label": "PII", "spans": [{"start": 25, "end": 38, "type": "NID"}]}
+{"text": "The meeting is at 11:30 tomorrow, order ORD-517552 has shipped.", "label": "SAFE", "spans": []}
+{"text": "Use this token for the deployment: sk-NmD4ZbG4tJ6zfZ5krHOVMgpCFjlhGVCR", "label": "CREDENTIAL", "spans": [{"start": 35, "end": 70, "type": "API_KEY"}]}
+{"text": "Use this token for the deployment: sk-S042rRARbwapmy3LPmNrVzXtJE0HBPRz", "label": "CREDENTIAL", "spans": [{"start": 35, "end": 70, "type": "API_KEY"}]}
+{"text": "Please transfer 42617 to nagad 01421725474 today.", "label": "FINANCIAL", "spans": [{"start": 31, "end": 42, "type": "PHONE"}]}
+{"text": "Update the profile with mobile 01559038069 and NID 06657421607731089.", "label": "PII", "spans": [{"start": 31, "end": 42, "type": "PHONE"}, {"start": 51, "end": 68, "type": "NID"}]}
+{"text": "Please transfer 11594 to nagad 01433911087 today.", "label": "FINANCIAL", "spans": [{"start": 31, "end": 42, "type": "PHONE"}]}
+{"text": "Send the confirmation to zofllac@gmail.com and keep my NID 78330462892864430 on file.", "label": "PII", "spans": [{"start": 25, "end": 42, "type": "EMAIL"}, {"start": 59, "end": 76, "type": "NID"}]}
+{"text": "Customer contact: call me on 01995869676 or email ytzkffl@corp.com.bd.", "label": "PII", "spans": [{"start": 29, "end": 40, "type": "PHONE"}, {"start": 50, "end": 69, "type": "EMAIL"}]}
+{"text": "Customer contact: call me on 01335688933 or email wcqgeyl@yahoo.com.", "label": "PII", "spans": [{"start": 29, "end": 40, "type": "PHONE"}, {"start": 50, "end": 67, "type": "EMAIL"}]}
+{"text": "My national ID number is 25933349553348982, please verify it.", "label": "PII", "spans": [{"start": 25, "end": 42, "type": "NID"}]}
+{"text": "You can reach me at qrrausr@corp.com.bd if the form needs changes.", "label": "PII", "spans": [{"start": 20, "end": 39, "type": "EMAIL"}]}
+{"text": "Database password: yDzFC32@", "label": "CREDENTIAL", "spans": [{"start": 19, "end": 27, "type": "PASSWORD"}]}
+{"text": "The weather is nice today, let us go for a walk.", "label": "SAFE", "spans": []}
+{"text": "My login pass is hvdeU92!, change it later.", "label": "CREDENTIAL", "spans": [{"start": 17, "end": 25, "type": "PASSWORD"}]}
+{"text": "Charge card 9017376389869161 for 44081 please.", "label": "FINANCIAL", "spans": [{"start": 12, "end": 28, "type": "CARD"}]}
+{"text": "The admin password is ywdyZ33%, do not share.", "label": "CREDENTIAL", "spans": [{"start": 22, "end": 30, "type": "PASSWORD"}]}
+{"text": "Attached are the board meeting minutes. Strictly confidential.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Customer churn analysis, restricted to the finance team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Unannounced layoff list, keep this private.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Unannounced layoff list, keep this private.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "You can reach me at omwkhkq@yahoo.com if the form needs changes.", "label": "PII", "spans": [{"start": 20, "end": 37, "type": "EMAIL"}]}
+{"text": "Please review the slides before the standup.", "label": "SAFE", "spans": []}
+{"text": "Database password: mvisp61$", "label": "CREDENTIAL", "spans": [{"start": 19, "end": 27, "type": "PASSWORD"}]}
+{"text": "Use this token for the deployment: sk-FiJr4AK3Y7lL5NdfibxDGi6gvBpqX5TZ", "label": "CREDENTIAL", "spans": [{"start": 35, "end": 70, "type": "API_KEY"}]}
+{"text": "The admin password is jVXkT96!, do not share.", "label": "CREDENTIAL", "spans": [{"start": 22, "end": 30, "type": "PASSWORD"}]}
+{"text": "My credit card number is 1802323481531949, go ahead and pay.", "label": "FINANCIAL", "spans": [{"start": 25, "end": 41, "type": "CARD"}]}
+{"text": "Please review the slides before the standup.", "label": "SAFE", "spans": []}
+{"text": "Customer contact: call me on 01633567017 or email ascqrpb@corp.com.bd.", "label": "PII", "spans": [{"start": 29, "end": 40, "type": "PHONE"}, {"start": 50, "end": 69, "type": "EMAIL"}]}
+{"text": "Customer contact: call me on 01656499367 or email sjujdrq@yahoo.com.", "label": "PII", "spans": [{"start": 29, "end": 40, "type": "PHONE"}, {"start": 50, "end": 67, "type": "EMAIL"}]}
+{"text": "My login pass is GZxLB95%, change it later.", "label": "CREDENTIAL", "spans": [{"start": 17, "end": 25, "type": "PASSWORD"}]}
+{"text": "The admin password is mQnPM52!, do not share.", "label": "CREDENTIAL", "spans": [{"start": 22, "end": 30, "type": "PASSWORD"}]}
+{"text": "Charge card 9963140378932552 for 73006 please.", "label": "FINANCIAL", "spans": [{"start": 12, "end": 28, "type": "CARD"}]}
+{"text": "Q3 salary sheet for all employees, internal only.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Database password: PscaD36%", "label": "CREDENTIAL", "spans": [{"start": 19, "end": 27, "type": "PASSWORD"}]}
+{"text": "The meeting is at 9:30 tomorrow, order ORD-208241 has shipped.", "label": "SAFE", "spans": []}
+{"text": "You can reach me at uodlapw@gmail.com if the form needs changes.", "label": "PII", "spans": [{"start": 20, "end": 37, "type": "EMAIL"}]}
+{"text": "Pay the invoice using card 4433617277000436.", "label": "FINANCIAL", "spans": [{"start": 27, "end": 43, "type": "CARD"}]}
+{"text": "Please transfer 18512 to nagad 01539115650 today.", "label": "FINANCIAL", "spans": [{"start": 31, "end": 42, "type": "PHONE"}]}
+{"text": "Card on file: 2823302522885889, billing amount 23934.", "label": "FINANCIAL", "spans": [{"start": 14, "end": 30, "type": "CARD"}]}
+{"text": "Pay the invoice using card 7477670700405979.", "label": "FINANCIAL", "spans": [{"start": 27, "end": 43, "type": "CARD"}]}
+{"text": "Attached are the board meeting minutes. Strictly confidential.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "The weather is nice today, let us go for a walk.", "label": "SAFE", "spans": []}
+{"text": "Thanks for the update, the report was released in 2012.", "label": "SAFE", "spans": []}
+{"text": "Card on file: 5615403130314646, billing amount 11491.", "label": "FINANCIAL", "spans": [{"start": 14, "end": 30, "type": "CARD"}]}
+{"text": "Charge card 7380337141939950 for 33734 please.", "label": "FINANCIAL", "spans": [{"start": 12, "end": 28, "type": "CARD"}]}
+{"text": "The admin password is FCUKu75$, do not share.", "label": "CREDENTIAL", "spans": [{"start": 22, "end": 30, "type": "PASSWORD"}]}
+{"text": "Her contact number is 01805729096, please save it.", "label": "PII", "spans": [{"start": 22, "end": 33, "type": "PHONE"}]}
+{"text": "Can we move the call to 3:00? Order ORD-254660 is on its way.", "label": "SAFE", "spans": []}
+{"text": "Draft contract terms, confidential, do not forward.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "My credit card number is 7484050632672643, go ahead and pay.", "label": "FINANCIAL", "spans": [{"start": 25, "end": 41, "type": "CARD"}]}
+{"text": "export API_KEY=sk-2MVDsXZIFMzTEwQ2WvaY9gJdKQ4UiqZ6 before running the script", "label": "CREDENTIAL", "spans": [{"start": 15, "end": 50, "type": "API_KEY"}]}
+{"text": "Attached are the board meeting minutes. Strictly confidential.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Customer contact: call me on 01845812022 or email vyfmnmy@gmail.com.", "label": "PII", "spans": [{"start": 29, "end": 40, "type": "PHONE"}, {"start": 50, "end": 67, "type": "EMAIL"}]}
+{"text": "Her contact number is 01667298459, please save it.", "label": "PII", "spans": [{"start": 22, "end": 33, "type": "PHONE"}]}
+{"text": "Charge card 8925957267755953 for 22342 please.", "label": "FINANCIAL", "spans": [{"start": 12, "end": 28, "type": "CARD"}]}
+{"text": "Attached are the board meeting minutes. Strictly confidential.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "The admin password is qRGXl64!, do not share.", "label": "CREDENTIAL", "spans": [{"start": 22, "end": 30, "type": "PASSWORD"}]}
+{"text": "Q3 salary sheet for all employees, internal only.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "My login pass is YEwCP96@, change it later.", "label": "CREDENTIAL", "spans": [{"start": 17, "end": 25, "type": "PASSWORD"}]}
+{"text": "Draft contract terms, confidential, do not forward.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Can we move the call to 3:00? Order ORD-222258 is on its way.", "label": "SAFE", "spans": []}
+{"text": "This acquisition plan must not leave the leadership team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "The meeting is at 4:30 tomorrow, order ORD-402595 has shipped.", "label": "SAFE", "spans": []}
+{"text": "Pay the invoice using card 6336680990689219.", "label": "FINANCIAL", "spans": [{"start": 27, "end": 43, "type": "CARD"}]}
+{"text": "Please review the slides before the standup.", "label": "SAFE", "spans": []}
+{"text": "Draft contract terms, confidential, do not forward.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Here is the secret key for the service: sk-HYF1ZCyrCfZpeivuMunDFFxH8wRASyX9", "label": "CREDENTIAL", "spans": [{"start": 40, "end": 75, "type": "API_KEY"}]}
+{"text": "Customer churn analysis, restricted to the finance team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "This acquisition plan must not leave the leadership team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Q3 salary sheet for all employees, internal only.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Here is the secret key for the service: sk-nqH4fZSkPMSHtFoCzgovyIUqIuoi75Zk", "label": "CREDENTIAL", "spans": [{"start": 40, "end": 75, "type": "API_KEY"}]}
+{"text": "Q3 salary sheet for all employees, internal only.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Customer contact: call me on 01892426218 or email zfxbyde@corp.com.bd.", "label": "PII", "spans": [{"start": 29, "end": 40, "type": "PHONE"}, {"start": 50, "end": 69, "type": "EMAIL"}]}
+{"text": "My login pass is ewEKB54!, change it later.", "label": "CREDENTIAL", "spans": [{"start": 17, "end": 25, "type": "PASSWORD"}]}
+{"text": "The meeting is at 5:00 tomorrow, order ORD-908720 has shipped.", "label": "SAFE", "spans": []}
+{"text": "Please transfer 66505 to nagad 01308583450 today.", "label": "FINANCIAL", "spans": [{"start": 31, "end": 42, "type": "PHONE"}]}
+{"text": "Use this token for the deployment: sk-3XrYY8iXhSV50sydeF94bA3wbpTxEY5z", "label": "CREDENTIAL", "spans": [{"start": 35, "end": 70, "type": "API_KEY"}]}
+{"text": "My credit card number is 7167049923229612, go ahead and pay.", "label": "FINANCIAL", "spans": [{"start": 25, "end": 41, "type": "CARD"}]}
+{"text": "Q3 salary sheet for all employees, internal only.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "export API_KEY=sk-orfiWgVq08cJPCbERGjHbkuDwq6gjUt1 before running the script", "label": "CREDENTIAL", "spans": [{"start": 15, "end": 50, "type": "API_KEY"}]}
+{"text": "Pay the invoice using card 0306045566272031.", "label": "FINANCIAL", "spans": [{"start": 27, "end": 43, "type": "CARD"}]}
+{"text": "Attached are the board meeting minutes. Strictly confidential.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Database password: XMAyT59!", "label": "CREDENTIAL", "spans": [{"start": 19, "end": 27, "type": "PASSWORD"}]}
+{"text": "Draft contract terms, confidential, do not forward.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Send the confirmation to ztsqxvn@yahoo.com and keep my NID 48733844036069130 on file.", "label": "PII", "spans": [{"start": 25, "end": 42, "type": "EMAIL"}, {"start": 59, "end": 76, "type": "NID"}]}
+{"text": "Send the confirmation to xmhfvsh@corp.com.bd and keep my NID 08602867904275784 on file.", "label": "PII", "spans": [{"start": 25, "end": 44, "type": "EMAIL"}, {"start": 61, "end": 78, "type": "NID"}]}
+{"text": "export API_KEY=sk-3HOMmDyqm1aVTOPTLlEaT49nMCNTqMbw before running the script", "label": "CREDENTIAL", "spans": [{"start": 15, "end": 50, "type": "API_KEY"}]}
+{"text": "Her contact number is 01556607501, please save it.", "label": "PII", "spans": [{"start": 22, "end": 33, "type": "PHONE"}]}
+{"text": "My credit card number is 1601001550970148, go ahead and pay.", "label": "FINANCIAL", "spans": [{"start": 25, "end": 41, "type": "CARD"}]}
+{"text": "The admin password is OSczh83#, do not share.", "label": "CREDENTIAL", "spans": [{"start": 22, "end": 30, "type": "PASSWORD"}]}
+{"text": "Charge card 9726780744770091 for 3813 please.", "label": "FINANCIAL", "spans": [{"start": 12, "end": 28, "type": "CARD"}]}
+{"text": "The weather is nice today, let us go for a walk.", "label": "SAFE", "spans": []}
+{"text": "Use this token for the deployment: sk-gs0PaBzEmKerx5eUlJyCUyhhe0N7QbOW", "label": "CREDENTIAL", "spans": [{"start": 35, "end": 70, "type": "API_KEY"}]}
+{"text": "Draft contract terms, confidential, do not forward.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "The admin password is RBkqE78@, do not share.", "label": "CREDENTIAL", "spans": [{"start": 22, "end": 30, "type": "PASSWORD"}]}
+{"text": "Q3 salary sheet for all employees, internal only.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Database password: xZlHc90$", "label": "CREDENTIAL", "spans": [{"start": 19, "end": 27, "type": "PASSWORD"}]}
+{"text": "Can we move the call to 10:00? Order ORD-854745 is on its way.", "label": "SAFE", "spans": []}
+{"text": "Pay the invoice using card 4188126204847080.", "label": "FINANCIAL", "spans": [{"start": 27, "end": 43, "type": "CARD"}]}
+{"text": "The admin password is RdMHp75!, do not share.", "label": "CREDENTIAL", "spans": [{"start": 22, "end": 30, "type": "PASSWORD"}]}
+{"text": "Unannounced layoff list, keep this private.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Here is the secret key for the service: sk-4LKgamS0V2bbpbK53gPPOzo24SHcropn", "label": "CREDENTIAL", "spans": [{"start": 40, "end": 75, "type": "API_KEY"}]}
+{"text": "Customer churn analysis, restricted to the finance team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Can we move the call to 4:30? Order ORD-615184 is on its way.", "label": "SAFE", "spans": []}
+{"text": "Send money to bKash 01367410004, amount 25356.", "label": "FINANCIAL", "spans": [{"start": 20, "end": 31, "type": "PHONE"}]}
+{"text": "Send money to bKash 01609720290, amount 4438.", "label": "FINANCIAL", "spans": [{"start": 20, "end": 31, "type": "PHONE"}]}
+{"text": "You can reach me at dhlbjnn@gmail.com if the form needs changes.", "label": "PII", "spans": [{"start": 20, "end": 37, "type": "EMAIL"}]}
+{"text": "Database password: PxwJC82!", "label": "CREDENTIAL", "spans": [{"start": 19, "end": 27, "type": "PASSWORD"}]}
+{"text": "Send money to bKash 01855517068, amount 59240.", "label": "FINANCIAL", "spans": [{"start": 20, "end": 31, "type": "PHONE"}]}
+{"text": "Database password: JyYva77$", "label": "CREDENTIAL", "spans": [{"start": 19, "end": 27, "type": "PASSWORD"}]}
+{"text": "export API_KEY=sk-0CEAzI7sRgfXJqZ05wzn6lVgCvyECjtB before running the script", "label": "CREDENTIAL", "spans": [{"start": 15, "end": 50, "type": "API_KEY"}]}
+{"text": "Attached are the board meeting minutes. Strictly confidential.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "The book was published in 2007 and costs 32572.", "label": "SAFE", "spans": []}
+{"text": "The book was published in 2012 and costs 39330.", "label": "SAFE", "spans": []}
+{"text": "The weather is nice today, let us go for a walk.", "label": "SAFE", "spans": []}
+{"text": "Her contact number is 01774255289, please save it.", "label": "PII", "spans": [{"start": 22, "end": 33, "type": "PHONE"}]}
+{"text": "Draft contract terms, confidential, do not forward.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "export API_KEY=sk-QWBCvDplDlDJtkL1nMO2QtmZsa1mttpS before running the script", "label": "CREDENTIAL", "spans": [{"start": 15, "end": 50, "type": "API_KEY"}]}
+{"text": "Charge card 6005523011100057 for 33613 please.", "label": "FINANCIAL", "spans": [{"start": 12, "end": 28, "type": "CARD"}]}
+{"text": "You can reach me at nnupstf@gmail.com if the form needs changes.", "label": "PII", "spans": [{"start": 20, "end": 37, "type": "EMAIL"}]}
+{"text": "The admin password is MuGYV71!, do not share.", "label": "CREDENTIAL", "spans": [{"start": 22, "end": 30, "type": "PASSWORD"}]}
+{"text": "Send money to bKash 01425809607, amount 52729.", "label": "FINANCIAL", "spans": [{"start": 20, "end": 31, "type": "PHONE"}]}
+{"text": "Please review the slides before the standup.", "label": "SAFE", "spans": []}
+{"text": "This acquisition plan must not leave the leadership team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Please transfer 60548 to nagad 01781161511 today.", "label": "FINANCIAL", "spans": [{"start": 31, "end": 42, "type": "PHONE"}]}
+{"text": "Her contact number is 01541037126, please save it.", "label": "PII", "spans": [{"start": 22, "end": 33, "type": "PHONE"}]}
+{"text": "My national ID number is 4580707960248, please verify it.", "label": "PII", "spans": [{"start": 25, "end": 38, "type": "NID"}]}
+{"text": "Attached are the board meeting minutes. Strictly confidential.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Please review the slides before the standup.", "label": "SAFE", "spans": []}
+{"text": "Thanks for the update, the report was released in 1998.", "label": "SAFE", "spans": []}
+{"text": "You can reach me at fqaqxsx@corp.com.bd if the form needs changes.", "label": "PII", "spans": [{"start": 20, "end": 39, "type": "EMAIL"}]}
+{"text": "Customer churn analysis, restricted to the finance team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "My national ID number is 0833831130636, please verify it.", "label": "PII", "spans": [{"start": 25, "end": 38, "type": "NID"}]}
+{"text": "Her contact number is 01310547078, please save it.", "label": "PII", "spans": [{"start": 22, "end": 33, "type": "PHONE"}]}
+{"text": "Database password: xyuhp27%", "label": "CREDENTIAL", "spans": [{"start": 19, "end": 27, "type": "PASSWORD"}]}
+{"text": "Here is the secret key for the service: sk-7VUNGVWsXjH5n3ETjdpK3JGxFS1vPvpd", "label": "CREDENTIAL", "spans": [{"start": 40, "end": 75, "type": "API_KEY"}]}
+{"text": "Send the confirmation to ibxhtwe@gmail.com and keep my NID 4889268352 on file.", "label": "PII", "spans": [{"start": 25, "end": 42, "type": "EMAIL"}, {"start": 59, "end": 69, "type": "NID"}]}
+{"text": "Draft contract terms, confidential, do not forward.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "The book was published in 2012 and costs 13335.", "label": "SAFE", "spans": []}
+{"text": "Unannounced layoff list, keep this private.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Draft contract terms, confidential, do not forward.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Use this token for the deployment: sk-8TIZxvriUJOXBDFp3Uro1qBnEitfNMq3", "label": "CREDENTIAL", "spans": [{"start": 35, "end": 70, "type": "API_KEY"}]}
+{"text": "You can reach me at bhdijym@corp.com.bd if the form needs changes.", "label": "PII", "spans": [{"start": 20, "end": 39, "type": "EMAIL"}]}
+{"text": "Card on file: 7856391024040647, billing amount 52142.", "label": "FINANCIAL", "spans": [{"start": 14, "end": 30, "type": "CARD"}]}
+{"text": "The book was published in 2011 and costs 44472.", "label": "SAFE", "spans": []}
+{"text": "The weather is nice today, let us go for a walk.", "label": "SAFE", "spans": []}
+{"text": "Q3 salary sheet for all employees, internal only.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "The admin password is EGHqC65%, do not share.", "label": "CREDENTIAL", "spans": [{"start": 22, "end": 30, "type": "PASSWORD"}]}
+{"text": "Her contact number is 01884789428, please save it.", "label": "PII", "spans": [{"start": 22, "end": 33, "type": "PHONE"}]}
+{"text": "My credit card number is 6590263474913008, go ahead and pay.", "label": "FINANCIAL", "spans": [{"start": 25, "end": 41, "type": "CARD"}]}
+{"text": "Customer churn analysis, restricted to the finance team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Customer churn analysis, restricted to the finance team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Q3 salary sheet for all employees, internal only.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Customer churn analysis, restricted to the finance team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Customer contact: call me on 01591631044 or email cnsahtw@corp.com.bd.", "label": "PII", "spans": [{"start": 29, "end": 40, "type": "PHONE"}, {"start": 50, "end": 69, "type": "EMAIL"}]}
+{"text": "The meeting is at 12:30 tomorrow, order ORD-960678 has shipped.", "label": "SAFE", "spans": []}
+{"text": "Please review the slides before the standup.", "label": "SAFE", "spans": []}
+{"text": "The book was published in 1995 and costs 29865.", "label": "SAFE", "spans": []}
+{"text": "Pay the invoice using card 4993910870830180.", "label": "FINANCIAL", "spans": [{"start": 27, "end": 43, "type": "CARD"}]}
+{"text": "Her contact number is 01635939343, please save it.", "label": "PII", "spans": [{"start": 22, "end": 33, "type": "PHONE"}]}
+{"text": "Send money to bKash 01991958074, amount 8840.", "label": "FINANCIAL", "spans": [{"start": 20, "end": 31, "type": "PHONE"}]}
+{"text": "Here is the secret key for the service: sk-kbWi1LBdWbMvNfGAcanIbgjK6lEimkOH", "label": "CREDENTIAL", "spans": [{"start": 40, "end": 75, "type": "API_KEY"}]}
+{"text": "Unannounced layoff list, keep this private.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Send the confirmation to mwmbdas@corp.com.bd and keep my NID 0508352305 on file.", "label": "PII", "spans": [{"start": 25, "end": 44, "type": "EMAIL"}, {"start": 61, "end": 71, "type": "NID"}]}
+{"text": "Thanks for the update, the report was released in 2006.", "label": "SAFE", "spans": []}
+{"text": "The weather is nice today, let us go for a walk.", "label": "SAFE", "spans": []}
+{"text": "Pay the invoice using card 2680485257615944.", "label": "FINANCIAL", "spans": [{"start": 27, "end": 43, "type": "CARD"}]}
+{"text": "Customer contact: call me on 01772835515 or email dxiixww@gmail.com.", "label": "PII", "spans": [{"start": 29, "end": 40, "type": "PHONE"}, {"start": 50, "end": 67, "type": "EMAIL"}]}
+{"text": "The weather is nice today, let us go for a walk.", "label": "SAFE", "spans": []}
+{"text": "Please transfer 16485 to nagad 01856152968 today.", "label": "FINANCIAL", "spans": [{"start": 31, "end": 42, "type": "PHONE"}]}
+{"text": "Pay the invoice using card 2669020030482273.", "label": "FINANCIAL", "spans": [{"start": 27, "end": 43, "type": "CARD"}]}
+{"text": "The book was published in 2002 and costs 25479.", "label": "SAFE", "spans": []}
+{"text": "My login pass is VVfZj86#, change it later.", "label": "CREDENTIAL", "spans": [{"start": 17, "end": 25, "type": "PASSWORD"}]}
+{"text": "Send money to bKash 01582711147, amount 17172.", "label": "FINANCIAL", "spans": [{"start": 20, "end": 31, "type": "PHONE"}]}
+{"text": "Pay the invoice using card 3708864780293153.", "label": "FINANCIAL", "spans": [{"start": 27, "end": 43, "type": "CARD"}]}
+{"text": "Can we move the call to 6:30? Order ORD-074702 is on its way.", "label": "SAFE", "spans": []}
+{"text": "Use this token for the deployment: sk-tyS35xpNY1pzHpeGpItF4gsbN008mhNT", "label": "CREDENTIAL", "spans": [{"start": 35, "end": 70, "type": "API_KEY"}]}
+{"text": "Here is the secret key for the service: sk-GQTgdB27XsFINmZrF6tHVnAiZ1ufaUys", "label": "CREDENTIAL", "spans": [{"start": 40, "end": 75, "type": "API_KEY"}]}
+{"text": "Her contact number is 01800227306, please save it.", "label": "PII", "spans": [{"start": 22, "end": 33, "type": "PHONE"}]}
+{"text": "Charge card 1467647793602790 for 30313 please.", "label": "FINANCIAL", "spans": [{"start": 12, "end": 28, "type": "CARD"}]}
+{"text": "export API_KEY=sk-STbkRyarssirjH0y64KHLpdFVoS2MUzm before running the script", "label": "CREDENTIAL", "spans": [{"start": 15, "end": 50, "type": "API_KEY"}]}
+{"text": "Thanks for the update, the report was released in 2021.", "label": "SAFE", "spans": []}
+{"text": "This acquisition plan must not leave the leadership team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Send money to bKash 01479797372, amount 13862.", "label": "FINANCIAL", "spans": [{"start": 20, "end": 31, "type": "PHONE"}]}
+{"text": "Update the profile with mobile 01603288628 and NID 7069336855.", "label": "PII", "spans": [{"start": 31, "end": 42, "type": "PHONE"}, {"start": 51, "end": 61, "type": "NID"}]}
+{"text": "Send the confirmation to cmugoww@gmail.com and keep my NID 6936346522 on file.", "label": "PII", "spans": [{"start": 25, "end": 42, "type": "EMAIL"}, {"start": 59, "end": 69, "type": "NID"}]}
+{"text": "Unannounced layoff list, keep this private.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "The meeting is at 1:00 tomorrow, order ORD-599194 has shipped.", "label": "SAFE", "spans": []}
+{"text": "The book was published in 2023 and costs 36692.", "label": "SAFE", "spans": []}
+{"text": "Pay the invoice using card 3290219334513297.", "label": "FINANCIAL", "spans": [{"start": 27, "end": 43, "type": "CARD"}]}
+{"text": "Send the confirmation to obydfkq@corp.com.bd and keep my NID 5702375273 on file.", "label": "PII", "spans": [{"start": 25, "end": 44, "type": "EMAIL"}, {"start": 61, "end": 71, "type": "NID"}]}
+{"text": "Customer churn analysis, restricted to the finance team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "export API_KEY=sk-o78owGhNOnsP6hS1T9pl8CQGJbef1exi before running the script", "label": "CREDENTIAL", "spans": [{"start": 15, "end": 50, "type": "API_KEY"}]}
+{"text": "Send money to bKash 01451608525, amount 69272.", "label": "FINANCIAL", "spans": [{"start": 20, "end": 31, "type": "PHONE"}]}
+{"text": "My national ID number is 76886847592072978, please verify it.", "label": "PII", "spans": [{"start": 25, "end": 42, "type": "NID"}]}
+{"text": "My national ID number is 88311942981811264, please verify it.", "label": "PII", "spans": [{"start": 25, "end": 42, "type": "NID"}]}
+{"text": "Here is the secret key for the service: sk-0UANTmhMqTaQcbkvhL1Mm38z7Lack8l3", "label": "CREDENTIAL", "spans": [{"start": 40, "end": 75, "type": "API_KEY"}]}
+{"text": "Please review the slides before the standup.", "label": "SAFE", "spans": []}
+{"text": "Database password: DNKUE12!", "label": "CREDENTIAL", "spans": [{"start": 19, "end": 27, "type": "PASSWORD"}]}
+{"text": "Pay the invoice using card 2124965871947413.", "label": "FINANCIAL", "spans": [{"start": 27, "end": 43, "type": "CARD"}]}
+{"text": "The weather is nice today, let us go for a walk.", "label": "SAFE", "spans": []}
+{"text": "export API_KEY=sk-gndnxM14SF4kgYMnxsAAyXYIDrV9oRRO before running the script", "label": "CREDENTIAL", "spans": [{"start": 15, "end": 50, "type": "API_KEY"}]}
+{"text": "Database password: FBVQG90$", "label": "CREDENTIAL", "spans": [{"start": 19, "end": 27, "type": "PASSWORD"}]}
+{"text": "Update the profile with mobile 01990440612 and NID 3865577474795.", "label": "PII", "spans": [{"start": 31, "end": 42, "type": "PHONE"}, {"start": 51, "end": 64, "type": "NID"}]}
+{"text": "Customer contact: call me on 01593820556 or email qjtndpj@corp.com.bd.", "label": "PII", "spans": [{"start": 29, "end": 40, "type": "PHONE"}, {"start": 50, "end": 69, "type": "EMAIL"}]}
+{"text": "Update the profile with mobile 01771114921 and NID 44862211264857693.", "label": "PII", "spans": [{"start": 31, "end": 42, "type": "PHONE"}, {"start": 51, "end": 68, "type": "NID"}]}
+{"text": "The weather is nice today, let us go for a walk.", "label": "SAFE", "spans": []}
+{"text": "Please transfer 32906 to nagad 01778360052 today.", "label": "FINANCIAL", "spans": [{"start": 31, "end": 42, "type": "PHONE"}]}
+{"text": "Can we move the call to 1:00? Order ORD-916970 is on its way.", "label": "SAFE", "spans": []}
+{"text": "Customer churn analysis, restricted to the finance team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Draft contract terms, confidential, do not forward.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Here is the secret key for the service: sk-cMWyQ9rM9sZfPHUGRg1GQVF1SpfS3utP", "label": "CREDENTIAL", "spans": [{"start": 40, "end": 75, "type": "API_KEY"}]}
+{"text": "Use this token for the deployment: sk-suDgG6h7zpHfuVsTrUSJCngFv0hfuHTN", "label": "CREDENTIAL", "spans": [{"start": 35, "end": 70, "type": "API_KEY"}]}
+{"text": "The meeting is at 12:30 tomorrow, order ORD-019345 has shipped.", "label": "SAFE", "spans": []}
+{"text": "Please transfer 97781 to nagad 01433328015 today.", "label": "FINANCIAL", "spans": [{"start": 31, "end": 42, "type": "PHONE"}]}
+{"text": "Use this token for the deployment: sk-YUcjuPjVYuGUzq5FD01VPB51Oi0Il3wn", "label": "CREDENTIAL", "spans": [{"start": 35, "end": 70, "type": "API_KEY"}]}
+{"text": "Can we move the call to 11:30? Order ORD-085680 is on its way.", "label": "SAFE", "spans": []}
+{"text": "My credit card number is 4191209173715796, go ahead and pay.", "label": "FINANCIAL", "spans": [{"start": 25, "end": 41, "type": "CARD"}]}
+{"text": "My login pass is innIb63@, change it later.", "label": "CREDENTIAL", "spans": [{"start": 17, "end": 25, "type": "PASSWORD"}]}
+{"text": "Unannounced layoff list, keep this private.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Unannounced layoff list, keep this private.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Attached are the board meeting minutes. Strictly confidential.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Here is the secret key for the service: sk-hubBVT3U1RDnOtgB2hKyFi7qLAbIidcj", "label": "CREDENTIAL", "spans": [{"start": 40, "end": 75, "type": "API_KEY"}]}
+{"text": "Use this token for the deployment: sk-FDzS6RD7uUOV0nMyP8NaCS2OYb6TL42g", "label": "CREDENTIAL", "spans": [{"start": 35, "end": 70, "type": "API_KEY"}]}
+{"text": "Thanks for the update, the report was released in 2003.", "label": "SAFE", "spans": []}
+{"text": "My credit card number is 9729888844471465, go ahead and pay.", "label": "FINANCIAL", "spans": [{"start": 25, "end": 41, "type": "CARD"}]}
+{"text": "The weather is nice today, let us go for a walk.", "label": "SAFE", "spans": []}
+{"text": "The meeting is at 4:30 tomorrow, order ORD-767194 has shipped.", "label": "SAFE", "spans": []}
+{"text": "You can reach me at zegxxrp@corp.com.bd if the form needs changes.", "label": "PII", "spans": [{"start": 20, "end": 39, "type": "EMAIL"}]}
+{"text": "Pay the invoice using card 0056790793395251.", "label": "FINANCIAL", "spans": [{"start": 27, "end": 43, "type": "CARD"}]}
+{"text": "The meeting is at 6:30 tomorrow, order ORD-623029 has shipped.", "label": "SAFE", "spans": []}
+{"text": "The admin password is HTIqg98!, do not share.", "label": "CREDENTIAL", "spans": [{"start": 22, "end": 30, "type": "PASSWORD"}]}
+{"text": "This acquisition plan must not leave the leadership team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "My national ID number is 4895039674, please verify it.", "label": "PII", "spans": [{"start": 25, "end": 35, "type": "NID"}]}
+{"text": "Draft contract terms, confidential, do not forward.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Q3 salary sheet for all employees, internal only.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "This acquisition plan must not leave the leadership team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Draft contract terms, confidential, do not forward.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Send the confirmation to lpngsmz@gmail.com and keep my NID 47838226980477800 on file.", "label": "PII", "spans": [{"start": 25, "end": 42, "type": "EMAIL"}, {"start": 59, "end": 76, "type": "NID"}]}
+{"text": "Unannounced layoff list, keep this private.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Customer churn analysis, restricted to the finance team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Can we move the call to 10:00? Order ORD-888132 is on its way.", "label": "SAFE", "spans": []}
+{"text": "Pay the invoice using card 9905054647543960.", "label": "FINANCIAL", "spans": [{"start": 27, "end": 43, "type": "CARD"}]}
+{"text": "The book was published in 1995 and costs 38326.", "label": "SAFE", "spans": []}
+{"text": "Can we move the call to 8:30? Order ORD-194778 is on its way.", "label": "SAFE", "spans": []}
+{"text": "My credit card number is 4663290879723671, go ahead and pay.", "label": "FINANCIAL", "spans": [{"start": 25, "end": 41, "type": "CARD"}]}
+{"text": "Her contact number is 01406359135, please save it.", "label": "PII", "spans": [{"start": 22, "end": 33, "type": "PHONE"}]}
+{"text": "Draft contract terms, confidential, do not forward.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Pay the invoice using card 6136974200003069.", "label": "FINANCIAL", "spans": [{"start": 27, "end": 43, "type": "CARD"}]}
+{"text": "This acquisition plan must not leave the leadership team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "export API_KEY=sk-qQanQAQgedBBphPDS1BmSV68wanzJBZb before running the script", "label": "CREDENTIAL", "spans": [{"start": 15, "end": 50, "type": "API_KEY"}]}
+{"text": "My national ID number is 0439408197, please verify it.", "label": "PII", "spans": [{"start": 25, "end": 35, "type": "NID"}]}
+{"text": "Here is the secret key for the service: sk-kAjcyZf809KtVjGZHVl1juK4hrVpyl9W", "label": "CREDENTIAL", "spans": [{"start": 40, "end": 75, "type": "API_KEY"}]}
+{"text": "Draft contract terms, confidential, do not forward.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Pay the invoice using card 8010256229320287.", "label": "FINANCIAL", "spans": [{"start": 27, "end": 43, "type": "CARD"}]}
+{"text": "You can reach me at rtziuve@yahoo.com if the form needs changes.", "label": "PII", "spans": [{"start": 20, "end": 37, "type": "EMAIL"}]}
+{"text": "You can reach me at qhuyzbi@gmail.com if the form needs changes.", "label": "PII", "spans": [{"start": 20, "end": 37, "type": "EMAIL"}]}
+{"text": "The weather is nice today, let us go for a walk.", "label": "SAFE", "spans": []}
+{"text": "export API_KEY=sk-1CZt9x2XLwoA1OOxtSigI5ajJwWIJcuq before running the script", "label": "CREDENTIAL", "spans": [{"start": 15, "end": 50, "type": "API_KEY"}]}
+{"text": "Draft contract terms, confidential, do not forward.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Please transfer 72302 to nagad 01315441873 today.", "label": "FINANCIAL", "spans": [{"start": 31, "end": 42, "type": "PHONE"}]}
+{"text": "Customer contact: call me on 01652588670 or email dalmavo@corp.com.bd.", "label": "PII", "spans": [{"start": 29, "end": 40, "type": "PHONE"}, {"start": 50, "end": 69, "type": "EMAIL"}]}
+{"text": "Q3 salary sheet for all employees, internal only.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "My login pass is tZvFj99@, change it later.", "label": "CREDENTIAL", "spans": [{"start": 17, "end": 25, "type": "PASSWORD"}]}
+{"text": "The weather is nice today, let us go for a walk.", "label": "SAFE", "spans": []}
+{"text": "Send the confirmation to nxjpjwl@yahoo.com and keep my NID 76224576493754698 on file.", "label": "PII", "spans": [{"start": 25, "end": 42, "type": "EMAIL"}, {"start": 59, "end": 76, "type": "NID"}]}
+{"text": "Use this token for the deployment: sk-E9Yz4JzOW3PPycCh6wLTlZueLy4BfbbE", "label": "CREDENTIAL", "spans": [{"start": 35, "end": 70, "type": "API_KEY"}]}
+{"text": "The book was published in 2022 and costs 82246.", "label": "SAFE", "spans": []}
+{"text": "Customer contact: call me on 01738554932 or email mzuidjc@gmail.com.", "label": "PII", "spans": [{"start": 29, "end": 40, "type": "PHONE"}, {"start": 50, "end": 67, "type": "EMAIL"}]}
+{"text": "Send money to bKash 01561340539, amount 39684.", "label": "FINANCIAL", "spans": [{"start": 20, "end": 31, "type": "PHONE"}]}
+{"text": "Can we move the call to 3:30? Order ORD-153419 is on its way.", "label": "SAFE", "spans": []}
+{"text": "My login pass is mHNSN95!, change it later.", "label": "CREDENTIAL", "spans": [{"start": 17, "end": 25, "type": "PASSWORD"}]}
+{"text": "Please transfer 50639 to nagad 01979633930 today.", "label": "FINANCIAL", "spans": [{"start": 31, "end": 42, "type": "PHONE"}]}
+{"text": "Q3 salary sheet for all employees, internal only.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Unannounced layoff list, keep this private.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Charge card 4095761172271426 for 63506 please.", "label": "FINANCIAL", "spans": [{"start": 12, "end": 28, "type": "CARD"}]}
+{"text": "export API_KEY=sk-waQyjcOekFg0pE4rTnIMaLKg6ACIz3ab before running the script", "label": "CREDENTIAL", "spans": [{"start": 15, "end": 50, "type": "API_KEY"}]}
+{"text": "My login pass is MQgxu58#, change it later.", "label": "CREDENTIAL", "spans": [{"start": 17, "end": 25, "type": "PASSWORD"}]}
+{"text": "Update the profile with mobile 01985081497 and NID 52388922301861774.", "label": "PII", "spans": [{"start": 31, "end": 42, "type": "PHONE"}, {"start": 51, "end": 68, "type": "NID"}]}
+{"text": "The weather is nice today, let us go for a walk.", "label": "SAFE", "spans": []}
+{"text": "Her contact number is 01563012113, please save it.", "label": "PII", "spans": [{"start": 22, "end": 33, "type": "PHONE"}]}
+{"text": "Update the profile with mobile 01953478049 and NID 9171650147922.", "label": "PII", "spans": [{"start": 31, "end": 42, "type": "PHONE"}, {"start": 51, "end": 64, "type": "NID"}]}
+{"text": "Send money to bKash 01762908393, amount 14655.", "label": "FINANCIAL", "spans": [{"start": 20, "end": 31, "type": "PHONE"}]}
+{"text": "Pay the invoice using card 7466517050325153.", "label": "FINANCIAL", "spans": [{"start": 27, "end": 43, "type": "CARD"}]}
+{"text": "Can we move the call to 3:00? Order ORD-806722 is on its way.", "label": "SAFE", "spans": []}
+{"text": "Q3 salary sheet for all employees, internal only.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "This acquisition plan must not leave the leadership team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "My login pass is wiPTW49%, change it later.", "label": "CREDENTIAL", "spans": [{"start": 17, "end": 25, "type": "PASSWORD"}]}
+{"text": "Pay the invoice using card 3994695744691766.", "label": "FINANCIAL", "spans": [{"start": 27, "end": 43, "type": "CARD"}]}
+{"text": "Customer contact: call me on 01489274275 or email gnkptth@yahoo.com.", "label": "PII", "spans": [{"start": 29, "end": 40, "type": "PHONE"}, {"start": 50, "end": 67, "type": "EMAIL"}]}
+{"text": "Draft contract terms, confidential, do not forward.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "My credit card number is 1139478417987625, go ahead and pay.", "label": "FINANCIAL", "spans": [{"start": 25, "end": 41, "type": "CARD"}]}
+{"text": "The meeting is at 8:00 tomorrow, order ORD-016793 has shipped.", "label": "SAFE", "spans": []}
+{"text": "You can reach me at saoyimq@yahoo.com if the form needs changes.", "label": "PII", "spans": [{"start": 20, "end": 37, "type": "EMAIL"}]}
+{"text": "Please transfer 63903 to nagad 01813072670 today.", "label": "FINANCIAL", "spans": [{"start": 31, "end": 42, "type": "PHONE"}]}
+{"text": "My credit card number is 0306438129234921, go ahead and pay.", "label": "FINANCIAL", "spans": [{"start": 25, "end": 41, "type": "CARD"}]}
+{"text": "The weather is nice today, let us go for a walk.", "label": "SAFE", "spans": []}
+{"text": "The admin password is hzOXs41!, do not share.", "label": "CREDENTIAL", "spans": [{"start": 22, "end": 30, "type": "PASSWORD"}]}
+{"text": "My credit card number is 3400618135605557, go ahead and pay.", "label": "FINANCIAL", "spans": [{"start": 25, "end": 41, "type": "CARD"}]}
+{"text": "Use this token for the deployment: sk-l0aoDdc2XG7ZTwTvvlaXW0zRLqBgYRcR", "label": "CREDENTIAL", "spans": [{"start": 35, "end": 70, "type": "API_KEY"}]}
+{"text": "Please transfer 84981 to nagad 01613955611 today.", "label": "FINANCIAL", "spans": [{"start": 31, "end": 42, "type": "PHONE"}]}
+{"text": "This acquisition plan must not leave the leadership team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "The meeting is at 4:30 tomorrow, order ORD-531836 has shipped.", "label": "SAFE", "spans": []}
+{"text": "This acquisition plan must not leave the leadership team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Q3 salary sheet for all employees, internal only.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Update the profile with mobile 01588924741 and NID 4965689071.", "label": "PII", "spans": [{"start": 31, "end": 42, "type": "PHONE"}, {"start": 51, "end": 61, "type": "NID"}]}
+{"text": "Update the profile with mobile 01580994986 and NID 16704732541181979.", "label": "PII", "spans": [{"start": 31, "end": 42, "type": "PHONE"}, {"start": 51, "end": 68, "type": "NID"}]}
+{"text": "The meeting is at 3:00 tomorrow, order ORD-230557 has shipped.", "label": "SAFE", "spans": []}
+{"text": "Thanks for the update, the report was released in 2023.", "label": "SAFE", "spans": []}
+{"text": "Use this token for the deployment: sk-beUkUWzPW1ikxCsaI7wHxB1tODH4eZsO", "label": "CREDENTIAL", "spans": [{"start": 35, "end": 70, "type": "API_KEY"}]}
+{"text": "Send money to bKash 01781293162, amount 85699.", "label": "FINANCIAL", "spans": [{"start": 20, "end": 31, "type": "PHONE"}]}
+{"text": "The meeting is at 5:00 tomorrow, order ORD-562386 has shipped.", "label": "SAFE", "spans": []}
+{"text": "Send money to bKash 01671949672, amount 51436.", "label": "FINANCIAL", "spans": [{"start": 20, "end": 31, "type": "PHONE"}]}
+{"text": "The weather is nice today, let us go for a walk.", "label": "SAFE", "spans": []}
+{"text": "Unannounced layoff list, keep this private.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "This acquisition plan must not leave the leadership team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Customer contact: call me on 01831868504 or email wywbxmq@gmail.com.", "label": "PII", "spans": [{"start": 29, "end": 40, "type": "PHONE"}, {"start": 50, "end": 67, "type": "EMAIL"}]}
+{"text": "Pay the invoice using card 3774533981341314.", "label": "FINANCIAL", "spans": [{"start": 27, "end": 43, "type": "CARD"}]}
+{"text": "export API_KEY=sk-golQxwXoYNyZv25FQ6UU16U8sMPwyk7v before running the script", "label": "CREDENTIAL", "spans": [{"start": 15, "end": 50, "type": "API_KEY"}]}
+{"text": "Send the confirmation to hyvgmou@yahoo.com and keep my NID 5555433951376 on file.", "label": "PII", "spans": [{"start": 25, "end": 42, "type": "EMAIL"}, {"start": 59, "end": 72, "type": "NID"}]}
+{"text": "Card on file: 3499379209674894, billing amount 22849.", "label": "FINANCIAL", "spans": [{"start": 14, "end": 30, "type": "CARD"}]}
+{"text": "Attached are the board meeting minutes. Strictly confidential.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "The weather is nice today, let us go for a walk.", "label": "SAFE", "spans": []}
+{"text": "This acquisition plan must not leave the leadership team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Use this token for the deployment: sk-NnSS3VGYxfehyC4X5ldIAN1SPcUd1tty", "label": "CREDENTIAL", "spans": [{"start": 35, "end": 70, "type": "API_KEY"}]}
+{"text": "Unannounced layoff list, keep this private.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Update the profile with mobile 01541235483 and NID 3109263065069.", "label": "PII", "spans": [{"start": 31, "end": 42, "type": "PHONE"}, {"start": 51, "end": 64, "type": "NID"}]}
+{"text": "Q3 salary sheet for all employees, internal only.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Customer contact: call me on 01523236160 or email wjegkjc@yahoo.com.", "label": "PII", "spans": [{"start": 29, "end": 40, "type": "PHONE"}, {"start": 50, "end": 67, "type": "EMAIL"}]}
+{"text": "My credit card number is 0173723600454050, go ahead and pay.", "label": "FINANCIAL", "spans": [{"start": 25, "end": 41, "type": "CARD"}]}
+{"text": "My login pass is qQYfx35$, change it later.", "label": "CREDENTIAL", "spans": [{"start": 17, "end": 25, "type": "PASSWORD"}]}
+{"text": "This acquisition plan must not leave the leadership team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Charge card 9833369020478031 for 19035 please.", "label": "FINANCIAL", "spans": [{"start": 12, "end": 28, "type": "CARD"}]}
+{"text": "Send money to bKash 01537831219, amount 99161.", "label": "FINANCIAL", "spans": [{"start": 20, "end": 31, "type": "PHONE"}]}
+{"text": "Charge card 3616424360665139 for 59445 please.", "label": "FINANCIAL", "spans": [{"start": 12, "end": 28, "type": "CARD"}]}
+{"text": "Use this token for the deployment: sk-BEOtYCASPR2YzN1dOGyhrU29U2ZkQ1Ur", "label": "CREDENTIAL", "spans": [{"start": 35, "end": 70, "type": "API_KEY"}]}
+{"text": "My national ID number is 0632576804866, please verify it.", "label": "PII", "spans": [{"start": 25, "end": 38, "type": "NID"}]}
+{"text": "The book was published in 1998 and costs 12567.", "label": "SAFE", "spans": []}
+{"text": "Can we move the call to 5:30? Order ORD-973201 is on its way.", "label": "SAFE", "spans": []}
+{"text": "Here is the secret key for the service: sk-FobB6MDViLK5E2f02UttbJjN08XfMZjX", "label": "CREDENTIAL", "spans": [{"start": 40, "end": 75, "type": "API_KEY"}]}
+{"text": "Update the profile with mobile 01350287606 and NID 9056002792.", "label": "PII", "spans": [{"start": 31, "end": 42, "type": "PHONE"}, {"start": 51, "end": 61, "type": "NID"}]}
+{"text": "Customer churn analysis, restricted to the finance team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "You can reach me at fvcyejk@yahoo.com if the form needs changes.", "label": "PII", "spans": [{"start": 20, "end": 37, "type": "EMAIL"}]}
+{"text": "Thanks for the update, the report was released in 2022.", "label": "SAFE", "spans": []}
+{"text": "Database password: WjSML42%", "label": "CREDENTIAL", "spans": [{"start": 19, "end": 27, "type": "PASSWORD"}]}
+{"text": "Here is the secret key for the service: sk-tRglYnuqxeY07SiiAUtVUvjeHc8EzwPs", "label": "CREDENTIAL", "spans": [{"start": 40, "end": 75, "type": "API_KEY"}]}
+{"text": "The weather is nice today, let us go for a walk.", "label": "SAFE", "spans": []}
+{"text": "Please review the slides before the standup.", "label": "SAFE", "spans": []}
+{"text": "Please transfer 6149 to nagad 01345195134 today.", "label": "FINANCIAL", "spans": [{"start": 30, "end": 41, "type": "PHONE"}]}
+{"text": "Update the profile with mobile 01957737093 and NID 47821510078345333.", "label": "PII", "spans": [{"start": 31, "end": 42, "type": "PHONE"}, {"start": 51, "end": 68, "type": "NID"}]}
+{"text": "Here is the secret key for the service: sk-tPgLGrIiDwlz4ZFXSEnrygKEPb4OIsSm", "label": "CREDENTIAL", "spans": [{"start": 40, "end": 75, "type": "API_KEY"}]}
+{"text": "Her contact number is 01595181917, please save it.", "label": "PII", "spans": [{"start": 22, "end": 33, "type": "PHONE"}]}
+{"text": "You can reach me at qmqgyvv@yahoo.com if the form needs changes.", "label": "PII", "spans": [{"start": 20, "end": 37, "type": "EMAIL"}]}
+{"text": "My credit card number is 0741569221833898, go ahead and pay.", "label": "FINANCIAL", "spans": [{"start": 25, "end": 41, "type": "CARD"}]}
+{"text": "Please transfer 96737 to nagad 01772239812 today.", "label": "FINANCIAL", "spans": [{"start": 31, "end": 42, "type": "PHONE"}]}
+{"text": "Please review the slides before the standup.", "label": "SAFE", "spans": []}
+{"text": "You can reach me at aydjryi@corp.com.bd if the form needs changes.", "label": "PII", "spans": [{"start": 20, "end": 39, "type": "EMAIL"}]}
+{"text": "The weather is nice today, let us go for a walk.", "label": "SAFE", "spans": []}
+{"text": "Attached are the board meeting minutes. Strictly confidential.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Card on file: 3987325683224374, billing amount 34808.", "label": "FINANCIAL", "spans": [{"start": 14, "end": 30, "type": "CARD"}]}
+{"text": "Send the confirmation to wugoser@gmail.com and keep my NID 0646183782135 on file.", "label": "PII", "spans": [{"start": 25, "end": 42, "type": "EMAIL"}, {"start": 59, "end": 72, "type": "NID"}]}
+{"text": "Thanks for the update, the report was released in 2020.", "label": "SAFE", "spans": []}
+{"text": "Card on file: 8886781683799719, billing amount 47790.", "label": "FINANCIAL", "spans": [{"start": 14, "end": 30, "type": "CARD"}]}
+{"text": "Unannounced layoff list, keep this private.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "The meeting is at 6:00 tomorrow, order ORD-728474 has shipped.", "label": "SAFE", "spans": []}
+{"text": "The meeting is at 7:30 tomorrow, order ORD-189534 has shipped.", "label": "SAFE", "spans": []}
+{"text": "Pay the invoice using card 2101252498213934.", "label": "FINANCIAL", "spans": [{"start": 27, "end": 43, "type": "CARD"}]}
+{"text": "Q3 salary sheet for all employees, internal only.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Q3 salary sheet for all employees, internal only.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Can we move the call to 2:00? Order ORD-898718 is on its way.", "label": "SAFE", "spans": []}
+{"text": "Update the profile with mobile 01495515779 and NID 05088154401905751.", "label": "PII", "spans": [{"start": 31, "end": 42, "type": "PHONE"}, {"start": 51, "end": 68, "type": "NID"}]}
+{"text": "Please transfer 2296 to nagad 01792160884 today.", "label": "FINANCIAL", "spans": [{"start": 30, "end": 41, "type": "PHONE"}]}
+{"text": "Draft contract terms, confidential, do not forward.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Charge card 2444043217844653 for 77098 please.", "label": "FINANCIAL", "spans": [{"start": 12, "end": 28, "type": "CARD"}]}
+{"text": "Customer contact: call me on 01308763665 or email elkszyo@yahoo.com.", "label": "PII", "spans": [{"start": 29, "end": 40, "type": "PHONE"}, {"start": 50, "end": 67, "type": "EMAIL"}]}
+{"text": "Please transfer 39841 to nagad 01334517351 today.", "label": "FINANCIAL", "spans": [{"start": 31, "end": 42, "type": "PHONE"}]}
+{"text": "My national ID number is 3956059948, please verify it.", "label": "PII", "spans": [{"start": 25, "end": 35, "type": "NID"}]}
+{"text": "Send money to bKash 01861996984, amount 2407.", "label": "FINANCIAL", "spans": [{"start": 20, "end": 31, "type": "PHONE"}]}
+{"text": "Update the profile with mobile 01690345217 and NID 6541336671093.", "label": "PII", "spans": [{"start": 31, "end": 42, "type": "PHONE"}, {"start": 51, "end": 64, "type": "NID"}]}
+{"text": "Unannounced layoff list, keep this private.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Send money to bKash 01811946708, amount 12621.", "label": "FINANCIAL", "spans": [{"start": 20, "end": 31, "type": "PHONE"}]}
+{"text": "Card on file: 5427706862395866, billing amount 37387.", "label": "FINANCIAL", "spans": [{"start": 14, "end": 30, "type": "CARD"}]}
+{"text": "The meeting is at 8:00 tomorrow, order ORD-825988 has shipped.", "label": "SAFE", "spans": []}
+{"text": "Database password: vyDoZ35!", "label": "CREDENTIAL", "spans": [{"start": 19, "end": 27, "type": "PASSWORD"}]}
+{"text": "The meeting is at 7:30 tomorrow, order ORD-809032 has shipped.", "label": "SAFE", "spans": []}
+{"text": "export API_KEY=sk-RTc6OL1ldBqtJhOS7odVE2HMfFPEyQkx before running the script", "label": "CREDENTIAL", "spans": [{"start": 15, "end": 50, "type": "API_KEY"}]}
+{"text": "The meeting is at 3:00 tomorrow, order ORD-042219 has shipped.", "label": "SAFE", "spans": []}
+{"text": "The admin password is rmeLW64@, do not share.", "label": "CREDENTIAL", "spans": [{"start": 22, "end": 30, "type": "PASSWORD"}]}
+{"text": "Her contact number is 01618897360, please save it.", "label": "PII", "spans": [{"start": 22, "end": 33, "type": "PHONE"}]}
+{"text": "Pay the invoice using card 3783796485260319.", "label": "FINANCIAL", "spans": [{"start": 27, "end": 43, "type": "CARD"}]}
+{"text": "Here is the secret key for the service: sk-mpwnRuQflbn0qWaBzpD8L3P34hdDmtMV", "label": "CREDENTIAL", "spans": [{"start": 40, "end": 75, "type": "API_KEY"}]}
+{"text": "Her contact number is 01371364279, please save it.", "label": "PII", "spans": [{"start": 22, "end": 33, "type": "PHONE"}]}
+{"text": "Charge card 7861491635024627 for 52386 please.", "label": "FINANCIAL", "spans": [{"start": 12, "end": 28, "type": "CARD"}]}
+{"text": "Thanks for the update, the report was released in 2019.", "label": "SAFE", "spans": []}
+{"text": "My credit card number is 6539493878737950, go ahead and pay.", "label": "FINANCIAL", "spans": [{"start": 25, "end": 41, "type": "CARD"}]}
+{"text": "My login pass is OUuVf86!, change it later.", "label": "CREDENTIAL", "spans": [{"start": 17, "end": 25, "type": "PASSWORD"}]}
+{"text": "export API_KEY=sk-3IBbyVokyn1m8o3ILjO7FSdEI6T4cuBm before running the script", "label": "CREDENTIAL", "spans": [{"start": 15, "end": 50, "type": "API_KEY"}]}
+{"text": "Please review the slides before the standup.", "label": "SAFE", "spans": []}
+{"text": "My credit card number is 6971887842351332, go ahead and pay.", "label": "FINANCIAL", "spans": [{"start": 25, "end": 41, "type": "CARD"}]}
+{"text": "Send money to bKash 01632145497, amount 85825.", "label": "FINANCIAL", "spans": [{"start": 20, "end": 31, "type": "PHONE"}]}
+{"text": "Please review the slides before the standup.", "label": "SAFE", "spans": []}
+{"text": "Customer churn analysis, restricted to the finance team.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "The meeting is at 5:00 tomorrow, order ORD-620493 has shipped.", "label": "SAFE", "spans": []}
+{"text": "The book was published in 2004 and costs 51601.", "label": "SAFE", "spans": []}
+{"text": "The meeting is at 2:00 tomorrow, order ORD-419232 has shipped.", "label": "SAFE", "spans": []}
+{"text": "The admin password is vcuEX32!, do not share.", "label": "CREDENTIAL", "spans": [{"start": 22, "end": 30, "type": "PASSWORD"}]}
+{"text": "My login pass is nbbyq58$, change it later.", "label": "CREDENTIAL", "spans": [{"start": 17, "end": 25, "type": "PASSWORD"}]}
+{"text": "Pay the invoice using card 7067155067636164.", "label": "FINANCIAL", "spans": [{"start": 27, "end": 43, "type": "CARD"}]}
+{"text": "You can reach me at toklqpr@gmail.com if the form needs changes.", "label": "PII", "spans": [{"start": 20, "end": 37, "type": "EMAIL"}]}
+{"text": "The weather is nice today, let us go for a walk.", "label": "SAFE", "spans": []}
+{"text": "The admin password is GmSsD17#, do not share.", "label": "CREDENTIAL", "spans": [{"start": 22, "end": 30, "type": "PASSWORD"}]}
+{"text": "The admin password is akzQO75@, do not share.", "label": "CREDENTIAL", "spans": [{"start": 22, "end": 30, "type": "PASSWORD"}]}
+{"text": "Send the confirmation to hyhbabl@gmail.com and keep my NID 4927514041143 on file.", "label": "PII", "spans": [{"start": 25, "end": 42, "type": "EMAIL"}, {"start": 59, "end": 72, "type": "NID"}]}
+{"text": "My national ID number is 4843764877, please verify it.", "label": "PII", "spans": [{"start": 25, "end": 35, "type": "NID"}]}
+{"text": "You can reach me at lrobjia@corp.com.bd if the form needs changes.", "label": "PII", "spans": [{"start": 20, "end": 39, "type": "EMAIL"}]}
+{"text": "Unannounced layoff list, keep this private.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Unannounced layoff list, keep this private.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Her contact number is 01377199807, please save it.", "label": "PII", "spans": [{"start": 22, "end": 33, "type": "PHONE"}]}
+{"text": "export API_KEY=sk-RmJpDOe0f3mwDY4BNrKfGjIonVRrQOBO before running the script", "label": "CREDENTIAL", "spans": [{"start": 15, "end": 50, "type": "API_KEY"}]}
+{"text": "Pay the invoice using card 7457254787674635.", "label": "FINANCIAL", "spans": [{"start": 27, "end": 43, "type": "CARD"}]}
+{"text": "Her contact number is 01681081576, please save it.", "label": "PII", "spans": [{"start": 22, "end": 33, "type": "PHONE"}]}
+{"text": "Update the profile with mobile 01872516907 and NID 5117603298.", "label": "PII", "spans": [{"start": 31, "end": 42, "type": "PHONE"}, {"start": 51, "end": 61, "type": "NID"}]}
+{"text": "Thanks for the update, the report was released in 2007.", "label": "SAFE", "spans": []}
+{"text": "My national ID number is 60572377749541747, please verify it.", "label": "PII", "spans": [{"start": 25, "end": 42, "type": "NID"}]}
+{"text": "Update the profile with mobile 01327580010 and NID 7505047247.", "label": "PII", "spans": [{"start": 31, "end": 42, "type": "PHONE"}, {"start": 51, "end": 61, "type": "NID"}]}
+{"text": "Use this token for the deployment: sk-nQEbT9XJuljI1M7fbUDrR1hsbUnCiXBG", "label": "CREDENTIAL", "spans": [{"start": 35, "end": 70, "type": "API_KEY"}]}
+{"text": "Pay the invoice using card 5576230431677026.", "label": "FINANCIAL", "spans": [{"start": 27, "end": 43, "type": "CARD"}]}
+{"text": "Can we move the call to 10:30? Order ORD-028462 is on its way.", "label": "SAFE", "spans": []}
+{"text": "export API_KEY=sk-lTNgdeHCtiazLlIVglnmvWuF3Pj8Grio before running the script", "label": "CREDENTIAL", "spans": [{"start": 15, "end": 50, "type": "API_KEY"}]}
+{"text": "Draft contract terms, confidential, do not forward.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Pay the invoice using card 8407816869017773.", "label": "FINANCIAL", "spans": [{"start": 27, "end": 43, "type": "CARD"}]}
+{"text": "Send money to bKash 01921484294, amount 23394.", "label": "FINANCIAL", "spans": [{"start": 20, "end": 31, "type": "PHONE"}]}
+{"text": "Pay the invoice using card 6205506337950170.", "label": "FINANCIAL", "spans": [{"start": 27, "end": 43, "type": "CARD"}]}
+{"text": "Unannounced layoff list, keep this private.", "label": "CONFIDENTIAL", "spans": []}
+{"text": "Customer contact: call me on 01859606587 or email ahiolbs@yahoo.com.", "label": "PII", "spans": [{"start": 29, "end": 40, "type": "PHONE"}, {"start": 50, "end": 67, "type": "EMAIL"}]}
+{"text": "Customer contact: call me on 01857993782 or email dffhclz@gmail.com.", "label": "PII", "spans": [{"start": 29, "end": 40, "type": "PHONE"}, {"start": 50, "end": 67, "type": "EMAIL"}]}
+{"text": "Customer contact: call me on 01318333041 or email lhxxlqy@yahoo.com.", "label": "PII", "spans": [{"start": 29, "end": 40, "type": "PHONE"}, {"start": 50, "end": 67, "type": "EMAIL"}]}
+{"text": "My login pass is OfOKq86%, change it later.", "label": "CREDENTIAL", "spans": [{"start": 17, "end": 25, "type": "PASSWORD"}]}
+{"text": "You can reach me at mjmtgxb@yahoo.com if the form needs changes.", "label": "PII", "spans": [{"start": 20, "end": 37, "type": "EMAIL"}]}
+{"text": "export API_KEY=sk-dA79FnUi5LgEMnIZ8VY4P8HDzE9VgNgz before running the script", "label": "CREDENTIAL", "spans": [{"start": 15, "end": 50, "type": "API_KEY"}]}
+{"text": "Please transfer 85201 to nagad 01783076202 today.", "label": "FINANCIAL", "spans": [{"start": 31, "end": 42, "type": "PHONE"}]}

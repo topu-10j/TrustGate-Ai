@@ -1,0 +1,5 @@
+{
+  "password_words": ["password", "passwd", "pass"],
+  "password_links": ["is", "=", ":"],
+  "nid_words": ["nid", "national id", "id number", "identity number", "id"]
+}
