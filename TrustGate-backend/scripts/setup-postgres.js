@@ -3,7 +3,7 @@ import { withPasswordPrompt } from "../src/password-prompt.js";
 import { createPostgresPool, postgresErrorMessage, provisionPostgresAccounts, rotateNetworkAccounts } from "../src/postgres-accounts.js";
 
 const network = process.argv.includes("--network");
-const minimum = network ? 16 : 5;
+const minimum = network ? 4 : 5;
 let pool;
 try {
   const accounts = await withPasswordPrompt(async (secret) => {
