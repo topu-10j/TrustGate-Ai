@@ -12,6 +12,8 @@ x-backend-env: &backend-env
   TRUSTGATE_BIND_HOST: 0.0.0.0
   TRUSTGATE_ALLOWED_HOSTS: localhost:8443,127.0.0.1:3000
   FRONTEND_ORIGIN: https://localhost:8443
+  NODE_ENV: development
+  TRUSTGATE_PASSWORD_POLICY: demo
 
 services:
   postgres:
@@ -68,6 +70,8 @@ services:
       context: ./security-engine
       dockerfile: Dockerfile
     restart: unless-stopped
+    environment:
+      - MODEL_API_KEY=${MODEL_API_KEY:?MODEL_API_KEY is required}
     ports:
       - "8000:8000"
     networks: [app_net]
