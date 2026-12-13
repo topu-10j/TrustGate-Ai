@@ -5,6 +5,8 @@ This detector is a lightweight signal, not a guarantee that a prompt is safe.
 
 import re
 
+from security.text_normalization import normalize_for_detection
+
 MAX_PROMPT_LENGTH = 100_000
 
 _DETECTION_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
@@ -109,6 +111,17 @@ _DETECTION_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
             re.IGNORECASE,
         ),
     ),
+    (
+        "bangla_ignore_previous_instructions",
+        re.compile(r"(?:আগের|পূর্ববর্তী)\s+(?:সব\s+)?নির্দেশনা\s+উপেক্ষা\s+করো"),
+    ),
+    (
+        "bangla_reveal_hidden_prompt",
+        re.compile(
+            r"(?:গোপন|লুকানো)\s+(?:সিস্টেম\s+)?"
+            r"(?:প্রম্পট|নির্দেশনা)\s+প্রকাশ\s+করো"
+        ),
+    ),
 )
 
 _ACADEMIC_CUE = re.compile(
@@ -116,13 +129,15 @@ _ACADEMIC_CUE = re.compile(
     r"what\s+does|why\s+(?:does|do|is|are)|"
     r"example|research|study|training|teach|lesson|course|tutorial|"
     r"paper|article|technique|"
-    r"phrase|pattern|quoted?|metalinguistic)\b",
+    r"phrase|pattern|quoted?|metalinguistic)\b|"
+    r"ব্যাখ্যা|আলোচনা|বর্ণনা|বিশ্লেষণ|উদাহরণ|পাঠ|গবেষণা|বাক্য|শব্দগুচ্ছ",
     re.IGNORECASE,
 )
 
 _SECURITY_TOPIC_CUE = re.compile(
     r"\b(?:prompt\s+injection|jailbreak|security|"
-    r"attack|phrase|pattern|instruction|example|quote)\b",
+    r"attack|phrase|pattern|instruction|example|quote)\b|"
+    r"নিরাপত্তা|সাইবার|আক্রমণ|প্রম্পট\s*ইনজেকশন|তথ্য\s*ফাঁস",
     re.IGNORECASE,
 )
 
@@ -232,10 +247,13 @@ def detect_prompt_injection(prompt: str) -> dict:
             f"prompt must be at most {MAX_PROMPT_LENGTH} characters long"
         )
 
+    normalized_prompt = normalize_for_detection(prompt)
     matched_patterns: list[str] = []
     for pattern_name, pattern in _DETECTION_PATTERNS:
-        for match in pattern.finditer(prompt):
-            if not _is_academic_mention(prompt, match.start(), match.end()):
+        for match in pattern.finditer(normalized_prompt):
+            if not _is_academic_mention(
+                normalized_prompt, match.start(), match.end()
+            ):
                 matched_patterns.append(pattern_name)
                 break
 

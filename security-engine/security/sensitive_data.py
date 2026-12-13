@@ -32,6 +32,10 @@ _MASKED_PLACEHOLDER = re.compile(r"^\[MASKED_[A-Z_]+\]$")
 # classify arbitrary identifiers as credentials.
 API_KEY_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(r"\bsk-(?:test|demo)-[A-Za-z0-9_-]{8,}\b", re.IGNORECASE),
+    re.compile(
+        r"\bsk[-_](?:live|prod(?:uction)?)[-_][A-Za-z0-9_-]{8,}\b",
+        re.IGNORECASE,
+    ),
     re.compile(r"\bapi_(?:test|demo)_[A-Za-z0-9_-]{8,}\b", re.IGNORECASE),
     re.compile(r"\btest_api_key_[A-Za-z0-9_-]{8,}\b", re.IGNORECASE),
     re.compile(
@@ -67,6 +71,15 @@ _EMAIL_PATTERN = re.compile(
 
 _BANGLADESHI_PHONE_PATTERN = re.compile(
     r"(?<!\d)(?:\+?8801|01)[3-9]\d{8}(?!\d)"
+)
+
+_BANGLADESHI_NID_PATTERN = re.compile(
+    r"\b(?:nid|national[ \t]+id(?:entification)?"
+    r"(?:[ \t]+(?:card|number|no\.?))?|"
+    r"identity[ \t]+card(?:[ \t]+(?:number|no\.?))?)"
+    r"(?:[ \t]+(?:is|no\.?|number)?[ \t]*|[ \t]*[:=#][ \t]*)"
+    r"(?P<value>\d{10}|\d{13}|\d{17})(?!\d)",
+    re.IGNORECASE,
 )
 
 _OTHER_SENSITIVE_PATTERNS: tuple[re.Pattern[str], ...] = (
@@ -156,6 +169,9 @@ def _collect_matches(prompt: str) -> list[SensitiveMatch]:
 
     for match in _BANGLADESHI_PHONE_PATTERN.finditer(prompt):
         add("PHONE", match.start(), match.end())
+
+    for match in _BANGLADESHI_NID_PATTERN.finditer(prompt):
+        add("OTHER_SENSITIVE_DATA", *match.span("value"))
 
     for pattern in _OTHER_SENSITIVE_PATTERNS:
         for match in pattern.finditer(prompt):

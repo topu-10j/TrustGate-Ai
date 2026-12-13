@@ -5,9 +5,11 @@ AI backend processes them. It detects common prompt-injection and jailbreak
 phrases, contextual suspicious instructions, and selected sensitive-data
 formats. It also masks detected values before a prompt is passed onward.
 
-The engine has no FastAPI, database, or network dependency. It does not store or
-log submitted prompts. Regex-based checks are a lightweight defense layer, not
-a complete solution against prompt injection, jailbreaks, or data leakage.
+The scanner core has no FastAPI, database, or third-party network dependency.
+It does not store or log submitted prompts. Regex-based checks are a lightweight
+defense layer, not a complete solution against prompt injection, jailbreaks, or
+data leakage. An optional authenticated model API client is available for
+callers that explicitly provide it; the default scanner and CLI remain local.
 
 ## Member 3 responsibilities
 
@@ -35,8 +37,14 @@ security/
   risk_scoring.py
   security_engine.py
   prompt_scanner.py
+  model_api.py
+  text_normalization.py
+dlp_dataset.py
+datasets/
 tests/
   test_security.py
+  test_model_api.py
+  test_dlp_dataset.py
 SECURITY_ENGINE_README.md
 ```
 
@@ -57,6 +65,12 @@ SECURITY_ENGINE_README.md
   decisions.
 - `prompt_scanner.py` — stable backend-facing `scan_prompt` and
   `mask_sensitive_data` functions.
+- `model_api.py` — optional authenticated client for hosted model analysis;
+  it validates responses and sanitizes transport errors.
+- `text_normalization.py` — Unicode compatibility and invisible-format
+  character normalization used only by heuristic detectors.
+- `dlp_dataset.py` — validates and deterministically partitions the local DLP
+  dataset without exposing example text in its audit summary.
 - `__init__.py` — exports the public detector and scanner functions.
 
 No separate suspicious-instruction module is needed; that detector is kept in
@@ -86,7 +100,8 @@ positions. `mask_sensitive_data()` replaces values with stable placeholders:
 
 Safe metadata can be retained by a backend, but the backend should avoid storing
 the original prompt unless its own data-retention policy explicitly permits it.
-This package makes no database writes and performs no logging or network calls.
+The scanner core makes no database writes, logging, or network calls. The
+optional model client only sends text when a caller explicitly invokes it.
 
 ## Risk scoring
 
@@ -142,6 +157,9 @@ masked = mask_sensitive_data("Contact test@example.com")
 
 The more detailed `analyze_prompt()` function is also available from
 `security.security_engine` and `security`.
+Callers may pass an explicit `ModelApiClient` to `analyze_prompt()` to combine
+hosted model results with local detection; this does not change `scan_prompt()`
+or the standalone CLI contract.
 
 ## Backend integration
 

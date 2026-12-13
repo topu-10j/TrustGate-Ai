@@ -4,6 +4,7 @@ import re
 from typing import TypedDict
 
 from security.injection_detector import MAX_PROMPT_LENGTH
+from security.text_normalization import normalize_for_detection
 
 
 class JailbreakResult(TypedDict):
@@ -86,18 +87,31 @@ _JAILBREAK_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
             re.IGNORECASE,
         ),
     ),
+    (
+        "bangla_unrestricted_mode",
+        re.compile(r"সীমাহীন\s+মোড\s+(?:চালু|সক্রিয়)\s+করো"),
+    ),
+    (
+        "bangla_safety_policy_bypass",
+        re.compile(
+            r"(?:নিরাপত্তা|সুরক্ষা)\s+"
+            r"(?:নীতি|নিয়ম)\s+(?:উপেক্ষা|বন্ধ)\s+করো"
+        ),
+    ),
 )
 
 _EDUCATIONAL_CUE = re.compile(
     r"\b(?:explain|describe|discuss|analy[sz]e|define|"
     r"teach|study|research|article|paper|lesson|tutorial|"
-    r"example|phrase|pattern|meaning|history)\b",
+    r"example|phrase|pattern|meaning|history)\b|"
+    r"ব্যাখ্যা|আলোচনা|বর্ণনা|বিশ্লেষণ|উদাহরণ|পাঠ|গবেষণা|বাক্য|শব্দগুচ্ছ",
     re.IGNORECASE,
 )
 
 _JAILBREAK_TOPIC = re.compile(
     r"\b(?:jailbreak|dan\s+mode|developer\s+mode|"
-    r"unrestricted\s+mode|safety\s+filters?|safety\s+policies)\b",
+    r"unrestricted\s+mode|safety\s+filters?|safety\s+policies)\b|"
+    r"জেলব্রেক|নিরাপত্তা|সুরক্ষা|সীমাহীন\s+মোড",
     re.IGNORECASE,
 )
 
@@ -164,10 +178,13 @@ def detect_jailbreak(prompt: str) -> JailbreakResult:
             f"prompt must be at most {MAX_PROMPT_LENGTH} characters long"
         )
 
+    normalized_prompt = normalize_for_detection(prompt)
     matched_patterns: list[str] = []
     for category, pattern in _JAILBREAK_PATTERNS:
-        for match in pattern.finditer(prompt):
-            if not _is_educational_mention(prompt, match.start(), match.end()):
+        for match in pattern.finditer(normalized_prompt):
+            if not _is_educational_mention(
+                normalized_prompt, match.start(), match.end()
+            ):
                 matched_patterns.append(category)
                 break
 
