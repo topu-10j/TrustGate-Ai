@@ -14,7 +14,6 @@ if not API_KEY or len(API_KEY) < 32:
     raise RuntimeError("MODEL_API_KEY missing or too short (min 32 chars)")
 _KEY_DIGEST = hashlib.sha256(API_KEY.encode()).digest()
 
-# Load DLP service
 try:
     from dlp.dlp_service import load_model as load_dlp, predict as dlp_predict, status as dlp_status
     load_dlp()
@@ -24,22 +23,32 @@ except Exception as e:
     DLP_READY = False
     dlp_status = lambda: {"ready": False}
 
-# Load Document model (guarded)
 _doc = {"model": None, "vectorizer": None, "error": None}
+
+class _PassThrough:
+    """Used when doc_model.joblib is a Pipeline that vectorizes internally."""
+    def transform(self, X):
+        return X
+
 def load_document_model():
     try:
-        m_path = os.path.join(BASE_DIR, "dlp", "models", "doc_model.joblib") # Using train_eval output
-        v_path = os.path.join(BASE_DIR, "dlp", "models", "doc_vectorizer.joblib")
+        m_path = os.path.join(BASE_DIR, "dlp", "models", "doc_model.joblib")
+        v_path = os.path.join(BASE_DIR, "dlp", "models", "doc_vectorizer.pkl")
         if not os.path.exists(m_path):
-            # Fallback to old path
             m_path = os.path.join(BASE_DIR, "models", "doc_security_model.pkl")
+        if not os.path.exists(v_path):
             v_path = os.path.join(BASE_DIR, "models", "doc_vectorizer.pkl")
-            
+        
         m = joblib.load(m_path)
-        v = joblib.load(v_path)
-        if 1 not in list(m.classes_): raise ValueError("Malicious class missing")
+        v = _PassThrough() if hasattr(m, "steps") else joblib.load(v_path)
+        
+        classes = [str(c).upper() for c in m.classes_]
+        if "MALICIOUS" not in classes:
+            raise ValueError(f"Malicious class missing. Found classes: {m.classes_}")
+        
         m.predict_proba(v.transform(["probe"]))
         _doc.update(model=m, vectorizer=v, error=None)
+        log.info(f"Document model loaded. Classes: {m.classes_}")
     except Exception as exc:
         _doc.update(model=None, vectorizer=None, error=str(exc))
         log.error(f"Document model load failed: {exc}")
@@ -68,7 +77,7 @@ def liveness(): return {"status": "alive"}
 def readiness():
     checks = {"dlp": dlp_status()["ready"], "document_model": _doc["model"] is not None, "vectorizer": _doc["vectorizer"] is not None}
     code = 200 if all(checks.values()) else 503
-    return JSONResponse(status_code=code, content={"ready": code == 200, "checks": checks})
+    return JSONResponse(status_code=code, content={"ready": code == 200, "checks": checks, "doc_error": _doc["error"]})
 
 @app.post("/predict/dlp", dependencies=[Depends(verify_api_key)])
 def predict_dlp(req: ModelRequest):
@@ -88,7 +97,16 @@ def predict_document(req: ModelRequest):
     vec = _doc["vectorizer"].transform([req.text])
     pred = _doc["model"].predict(vec)[0]
     classes = list(_doc["model"].classes_)
-    prob = _doc["model"].predict_proba(vec)[0][classes.index(1)]
+    
+    malicious_idx = None
+    for i, c in enumerate(classes):
+        if str(c).upper() == "MALICIOUS":
+            malicious_idx = i
+            break
+    if malicious_idx is None:
+        raise HTTPException(status_code=503, detail="Malicious class not found")
+    
+    prob = _doc["model"].predict_proba(vec)[0][malicious_idx]
     return {
         "schema_version": "1.0",
         "request_id": req.request_id,
