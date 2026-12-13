@@ -33,15 +33,17 @@ export async function verifyPostgresSchema(pool) {
   await pool.query("SELECT email, role, salt, hash FROM trustgate_accounts LIMIT 0");
 }
 
-export function createPostgresAuthenticator(pool, { network = false } = {}) {
-  const verifyPassword = createPasswordVerifier();
+export function createPostgresAuthenticator(pool, { network = false, managed = false } = {}) {
+  const verifyPassword = createPasswordVerifier(managed ? role => /^[a-z][a-z0-9_-]{0,31}$/.test(role) : undefined);
   return async (email, password) => {
     const result = await pool.query(
-      "SELECT email, role, salt, hash FROM trustgate_accounts WHERE email = $1" +
+      (managed ? "SELECT email, role, salt, hash, version FROM trustgate_accounts WHERE email = $1 AND active" :
+        "SELECT email, role, salt, hash FROM trustgate_accounts WHERE email = $1") +
         (network ? " AND password_policy = 'network'" : ""),
       [email]
     );
-    return verifyPassword(result.rows[0], password);
+    const account = await verifyPassword(result.rows[0], password);
+    return managed && account ? { ...account, version: result.rows[0].version } : account;
   };
 }
 

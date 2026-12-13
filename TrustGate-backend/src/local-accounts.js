@@ -23,9 +23,13 @@ export async function makeLocalAccount(email, role, password) {
   if (!isDemoRole(role) || !validCredentials(email, password) || password.length < 5) {
     throw new Error("Invalid account configuration.");
   }
+  return { email, role, ...await hashPassword(password) };
+}
+
+export async function hashPassword(password) {
   const salt = randomBytes(16);
   const hash = await derive(password, salt, 32, cost);
-  return { email, role, salt: salt.toString("base64url"), hash: hash.toString("base64url") };
+  return { salt: salt.toString("base64url"), hash: hash.toString("base64url") };
 }
 
 function decode(value, bytes) {
@@ -37,18 +41,18 @@ function decode(value, bytes) {
   return decoded;
 }
 
-function parseAccount(record) {
+function parseAccount(record, validRole = isDemoRole) {
   const email = normalizeEmail(record?.email);
-  if (!email || email.length > 254 || !emailPattern.test(email) || !isDemoRole(record.role)) {
+  if (!email || email.length > 254 || !emailPattern.test(email) || !validRole(record.role)) {
     throw new Error("Invalid account store.");
   }
   return { email, role: record.role, salt: decode(record.salt, 16), hash: decode(record.hash, 32) };
 }
 
-export function createPasswordVerifier() {
+export function createPasswordVerifier(validRole = isDemoRole) {
   const missing = { salt: randomBytes(16), hash: randomBytes(32) };
   return async function verifyPassword(record, password) {
-    const account = record ? parseAccount(record) : null;
+    const account = record ? parseAccount(record, validRole) : null;
     const { salt, hash } = account ?? missing;
     const derived = await derive(password, salt, hash.length, cost);
     const matches = timingSafeEqual(derived, hash);

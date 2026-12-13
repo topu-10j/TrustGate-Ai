@@ -165,9 +165,9 @@ export async function createPostgresKnowledge(pool, { embed } = {}) {
       }, connection);
     },
 
-    async search(question, role, email = null) {
+    async search(question, role, email = null, permissions) {
       const terms = retrievalTerms(question);
-      const allowed = accessLevels.filter((level) => canRead(role, level));
+      const allowed = accessLevels.filter((level) => canRead(role, level, permissions));
       if (!terms.length || !allowed.length) return [];
       const vector = embed ? toVector((await embed("query", [question]))[0]) : null;
       // Access and scan conditions are applied in the same DB query that selects excerpts.

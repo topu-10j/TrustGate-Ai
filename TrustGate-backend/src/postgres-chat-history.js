@@ -16,7 +16,7 @@ export function historyContent(original, scan) {
 }
 
 function validateOwner(email, role, mode) {
-  if (typeof email !== "string" || !email || !canRead(role, "public") || !modes.has(mode)) {
+  if (typeof email !== "string" || !email || !/^[a-z][a-z0-9_-]{0,31}$/.test(role) || !modes.has(mode)) {
     throw new Error("Invalid history owner or mode.");
   }
 }
@@ -67,7 +67,7 @@ export async function createPostgresChatHistory(pool) {
   return {
     // The caller must supply text passed through historyContent and the exact
     // sources used for this answer. Never accept these fields from the browser.
-    async save({ email, role, mode, question, answer, vaultIds = [], catalogIds = [], allowedCatalogIds = [] }) {
+    async save({ email, role, mode, question, answer, vaultIds = [], catalogIds = [], allowedCatalogIds = [], permissions }) {
       validateOwner(email, role, mode);
       for (const value of [question, answer]) {
         if (typeof value !== "string" || !value.trim() || value.length > 1000 || value.includes("\0")) {
@@ -78,7 +78,7 @@ export async function createPostgresChatHistory(pool) {
       const catalog = sourceIds(catalogIds, catalogId);
       const allowedCatalog = sourceIds(allowedCatalogIds, catalogId);
       if (mode === "general" && (docs.length || catalog.length)) throw new Error("General history cannot cite company sources.");
-      const allowedTiers = tiers.filter(tier => canRead(role, tier));
+      const allowedTiers = tiers.filter(tier => canRead(role, tier, permissions));
       const { rows } = await pool.query(`
         INSERT INTO trustgate_chat_history (id, role_at_write, email, mode, question, answer, vault_ids, catalog_ids)
         SELECT $1::uuid, $2, a.email, $4, $5, $6, $7::uuid[], $8::text[]
@@ -92,10 +92,10 @@ export async function createPostgresChatHistory(pool) {
 
     // Re-check current account role, catalog authorization and every Vault
     // source. Hide the entire turn if any contributing source is no longer readable.
-    async list({ email, role, mode, allowedCatalogIds = [] }) {
+    async list({ email, role, mode, allowedCatalogIds = [], permissions }) {
       validateOwner(email, role, mode);
       const allowedCatalog = sourceIds(allowedCatalogIds, catalogId);
-      const allowedTiers = tiers.filter(tier => canRead(role, tier));
+      const allowedTiers = tiers.filter(tier => canRead(role, tier, permissions));
       const { rows } = await pool.query(`
         SELECT h.id, h.mode, h.question, h.answer, h.vault_ids, h.catalog_ids, h.created_at
         FROM trustgate_chat_history h

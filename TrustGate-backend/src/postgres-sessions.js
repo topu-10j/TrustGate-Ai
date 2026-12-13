@@ -23,13 +23,14 @@ function sessionFromRow(row) {
   return {
     role: row.role,
     email: row.email,
+    ...(row.permissions === undefined ? {} : { permissions: row.permissions, version: row.version }),
     expiresAt: new Date(row.expires_at).getTime(),
     chatRevision: row.chat_revision,
     ...(row.last_question === null ? {} : { lastQuestion: row.last_question })
   };
 }
 
-export async function createPostgresSessionStore(pool, { network = false } = {}) {
+export async function createPostgresSessionStore(pool, { network = false, managed = false } = {}) {
   await pool.query(schema);
   await pool.query("DELETE FROM trustgate_sessions WHERE expires_at <= clock_timestamp()");
 
@@ -39,6 +40,14 @@ export async function createPostgresSessionStore(pool, { network = false } = {})
       let discard = false;
       try {
         await client.query("BEGIN");
+        if (managed) {
+          await client.query("SELECT pg_advisory_xact_lock(18473, 3)");
+          const { rowCount } = await client.query(
+            "SELECT 1 FROM trustgate_accounts WHERE email = $1 AND active AND role = $2 AND version = $3",
+            [session.email, session.role, session.version]
+          );
+          if (!rowCount) throw Object.assign(new Error("Account changed during sign-in."), { code: "ACCOUNT_CHANGED" });
+        }
         await client.query("SELECT pg_advisory_xact_lock($1)", [SESSION_LIMIT_LOCK_KEY]);
         await client.query("DELETE FROM trustgate_sessions WHERE expires_at <= clock_timestamp()");
         if (previous) await client.query("DELETE FROM trustgate_sessions WHERE token_hash = $1", [hashToken(previous)]);
@@ -75,8 +84,11 @@ export async function createPostgresSessionStore(pool, { network = false } = {})
       const { rows } = await pool.query(`
         SELECT s.email, a.role, s.expires_at, s.chat_revision,
           CASE WHEN s.role = a.role THEN s.last_question END AS last_question
+          ${managed ? ", r.permissions, a.version" : ""}
         FROM trustgate_sessions s JOIN trustgate_accounts a ON a.email = s.email
+        ${managed ? "JOIN trustgate_roles r ON r.name = a.role" : ""}
         WHERE s.token_hash = $1 AND s.expires_at > clock_timestamp()
+          ${managed ? "AND a.active" : ""}
           ${network ? "AND a.password_policy = 'network'" : ""}
       `, [hashToken(token)]);
       return rows[0] ? sessionFromRow(rows[0]) : undefined;

@@ -48,6 +48,7 @@ if (postgresMode) {
   const { createPostgresAuditLog } = await import("./postgres-audit.js");
   const { createPostgresVault } = await import("./postgres-vault.js");
   const { createPostgresSessionStore } = await import("./postgres-sessions.js");
+  const { createPostgresAccessAdmin } = await import("./postgres-access-admin.js");
   try {
     const password = process.env.PGPASSWORD || await withPasswordPrompt(
       (secret) => secret("Database password for trustgate_app: ")
@@ -56,7 +57,7 @@ if (postgresMode) {
     pool.on("error", () => console.error("PostgreSQL connection interrupted."));
     await postgres.verifyPostgresSchema(pool);
     if (options.secureCookies) await postgres.requireNetworkAccounts(pool);
-    options.sessionStore = await createPostgresSessionStore(pool, { network: options.secureCookies });
+    options.sessionStore = await createPostgresSessionStore(pool, { network: options.secureCookies, managed: true });
     options.audit = await createPostgresAuditLog(pool);
     options.vault = await createPostgresVault(pool);
     if (integrated) {
@@ -67,7 +68,8 @@ if (postgresMode) {
       const { createPostgresChatHistory } = await import("./postgres-chat-history.js");
       options.history = await createPostgresChatHistory(pool);
     }
-    options.authenticate = postgres.createPostgresAuthenticator(pool, { network: options.secureCookies });
+    options.accessAdmin = await createPostgresAccessAdmin(pool);
+    options.authenticate = postgres.createPostgresAuthenticator(pool, { network: options.secureCookies, managed: true });
     options.accountSource = "postgres";
   } catch (error) {
     console.error((error.message === "Run this command in an interactive terminal." || ["VECTOR_NOT_AVAILABLE", "NETWORK_PASSWORDS_REQUIRED"].includes(error.code))

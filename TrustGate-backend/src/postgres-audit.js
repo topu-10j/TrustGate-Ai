@@ -21,17 +21,20 @@ export async function createPostgresAuditLog(pool, now = Date.now) {
 
     async list() {
       const result = await pool.query(`
-        SELECT occurred_at, role, decision, reason_code
+        SELECT occurred_at, role, decision, reason_code,
+          to_jsonb(trustgate_audit_events)->>'actor_email' AS actor_email,
+          to_jsonb(trustgate_audit_events)->>'target' AS target
         FROM trustgate_audit_events
         ORDER BY id DESC
         LIMIT $1
       `, [MAX_EVENTS]);
 
-      return result.rows.map(({ occurred_at, role, decision, reason_code }) => ({
+      return result.rows.map(({ occurred_at, role, decision, reason_code, actor_email, target }) => ({
         timestamp: new Date(occurred_at).toISOString(),
         role,
         decision,
-        reasonCode: reason_code
+        reasonCode: reason_code,
+        ...(actor_email ? { actorEmail: actor_email, target } : {})
       }));
     }
   };

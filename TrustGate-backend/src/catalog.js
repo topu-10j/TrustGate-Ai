@@ -22,8 +22,8 @@ const records = JSON.parse(readFileSync(new URL("../data/company.json", import.m
   }));
 
 // Use the same catalog and RBAC policy as live retrieval; never trust client IDs.
-export function readableCatalogIds(role) {
-  return records.filter(({ record }) => canRead(role, record.access)).map(({ record }) => record.id);
+export function readableCatalogIds(role, permissions) {
+  return records.filter(({ record }) => canRead(role, record.access, permissions)).map(({ record }) => record.id);
 }
 
 export function findRequestedRecords(question) {

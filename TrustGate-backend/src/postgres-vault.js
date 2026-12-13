@@ -23,7 +23,8 @@ function documentMetadata(row) {
     createdAt: new Date(row.created_at).toISOString(),
     updatedAt: new Date(row.updated_at).toISOString(),
     archivedAt: row.archived_at ? new Date(row.archived_at).toISOString() : null,
-    ...(Array.isArray(row.scopes) ? { scopes: row.scopes } : {})
+    ...(Array.isArray(row.scopes) ? { scopes: row.scopes } : {}),
+    ...(Number.isInteger(row.scope_version) ? { scopeVersion: row.scope_version } : {})
   };
 }
 
@@ -93,15 +94,15 @@ export async function createPostgresVault(pool) {
   return {
     setDocumentScopes: (id, scopes) => setScopes("document", id, scopes),
     setAccountScopes: (email, scopes) => setScopes("account", email, scopes),
-    async getAccountScopes(email) {
+    async getAccountScopes(email, managed = false) {
       const { rows } = await pool.query(`
-        SELECT COALESCE((
+        SELECT ${managed ? "a.version," : ""} COALESCE((
           SELECT json_agg(json_build_object('kind', s.kind, 'value', s.value) ORDER BY s.kind, s.value)
           FROM trustgate_account_scopes s WHERE s.email = a.email
         ), '[]'::json) AS scopes
         FROM trustgate_accounts a WHERE a.email = $1
       `, [email]);
-      return rows[0]?.scopes ?? null;
+      return managed ? rows[0] ?? null : rows[0]?.scopes ?? null;
     },
 
     async insert(input, email) {
@@ -115,9 +116,9 @@ export async function createPostgresVault(pool) {
       return documentMetadata(result.rows[0]);
     },
 
-    async listAdmin() {
+    async listAdmin(managed = false) {
       const result = await pool.query(`
-        SELECT ${fields}, COALESCE((
+        SELECT ${fields}, ${managed ? "scope_version," : ""} COALESCE((
           SELECT json_agg(json_build_object('kind', s.kind, 'value', s.value) ORDER BY s.kind, s.value)
           FROM trustgate_document_scopes s WHERE s.document_id = d.id
         ), '[]'::json) AS scopes
@@ -127,8 +128,8 @@ export async function createPostgresVault(pool) {
       return result.rows.map(documentMetadata);
     },
 
-    async listReadable(role, email = null) {
-      const allowed = accessTiers.filter((level) => canRead(role, level));
+    async listReadable(role, email = null, permissions) {
+      const allowed = accessTiers.filter((level) => canRead(role, level, permissions));
       const result = await pool.query(`
         SELECT ${fields}
         FROM trustgate_vault_documents d
