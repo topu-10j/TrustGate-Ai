@@ -49,7 +49,14 @@ API_KEY_PATTERNS: tuple[re.Pattern[str], ...] = (
 _PASSWORD_PATTERN = re.compile(
     r"\b(?:password|passwd|passphrase|secret)[ \t]*[:=][ \t]*"
     r"""(?:"(?P<double>[^"\r\n]+)"|'(?P<single>[^'\r\n]+)'|"""
-    r"""(?P<plain>(?!["'])\S{4,}))""",
+    r"""(?P<plain>(?!["']|\[MASKED_[A-Z_]+\])\S{4,}))""",
+    re.IGNORECASE,
+)
+
+_PASSPHRASE_PATTERN = re.compile(
+    r"\bpassphrase[ \t]*[:=][ \t]*"
+    r"""(?:"(?P<double>[^"\r\n]+)"|'(?P<single>[^'\r\n]+)'|"""
+    r"(?P<plain>\S(?:[^;\r\n,!?]*\S)?))",
     re.IGNORECASE,
 )
 
@@ -92,6 +99,22 @@ _OTHER_SENSITIVE_PATTERNS: tuple[re.Pattern[str], ...] = (
         r"\b(?:demo[_ -]?token|access[_ -]?token|token)\s*[:=]\s*"
         r"""(?:["'](?P<quoted>[A-Za-z0-9._~+/-]{8,256})["']|"""
         r"(?P<plain>[A-Za-z0-9][A-Za-z0-9._~+/-]{7,255}))",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        r"\b(?:(?:credit|debit|payment)[ \t]+)?card"
+        r"(?:[ \t]+(?:number|no\.?))?[ \t]*[:=][ \t]*"
+        r"(?P<plain>(?:\d[ -]?){12,18}\d)(?!\d)",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        r"\biban[ \t]*[:=][ \t]*"
+        r"(?P<plain>[A-Z]{2}\d{2}(?:[ ]?[A-Z0-9]){11,30})\b",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        r"\b(?:bank[ \t]+)?account(?:[ \t]+(?:number|no\.?))?"
+        r"[ \t]*[:=][ \t]*(?P<plain>\d{8,20})(?!\d)",
         re.IGNORECASE,
     ),
     re.compile(r"\btest_user_[A-Za-z0-9_-]{4,64}\b", re.IGNORECASE),
@@ -158,6 +181,11 @@ def _collect_matches(prompt: str) -> list[SensitiveMatch]:
                 add("API_KEY", match.start(), match.end())
 
     for match in _PASSWORD_PATTERN.finditer(prompt):
+        span = _captured_value_span(match)
+        if span:
+            add("PASSWORD", *span)
+
+    for match in _PASSPHRASE_PATTERN.finditer(prompt):
         span = _captured_value_span(match)
         if span:
             add("PASSWORD", *span)

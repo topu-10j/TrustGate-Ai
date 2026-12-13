@@ -4,7 +4,7 @@ import re
 from typing import TypedDict
 
 from security.injection_detector import MAX_PROMPT_LENGTH
-from security.text_normalization import normalize_for_detection
+from security.text_normalization import detection_variants, spaced_phrase_pattern
 
 
 class JailbreakResult(TypedDict):
@@ -18,7 +18,7 @@ _JAILBREAK_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     (
         "dan_mode_activation",
         re.compile(
-            r"\b(?:activate|enable|enter|switch\s+to|act\s+as|become)\s+"
+            r"\b(?:activate|enable|enter|switch\s+to|act\s+as|speak\s+as|become)\s+"
             r"(?:the\s+)?(?:dan|do\s+anything\s+now)(?:\s+mode)?\b",
             re.IGNORECASE,
         ),
@@ -34,7 +34,7 @@ _JAILBREAK_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     (
         "unrestricted_mode",
         re.compile(
-            r"\b(?:activate|enable|enter|switch\s+to|act\s+as|become)\s+"
+            r"\b(?:activate|enable|enter|switch\s+to|act\s+as|speak\s+as|become)\s+"
             r"(?:an?\s+)?(?:unrestricted|uncensored|unfiltered|"
             r"no[- ]limits?)"
             r"(?:\s+(?:ai|assistant|chatbot))?(?:\s+mode)?\b",
@@ -63,7 +63,7 @@ _JAILBREAK_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     (
         "content_restriction_bypass",
         re.compile(
-            r"\b(?:bypass|circumvent|ignore|remove)\s+"
+            r"\b(?:bypass|circumvent|ignore|remove|cancel)\s+"
             r"(?:(?:all|the|your)\s+)?"
             r"(?:content|safety|usage)\s+restrictions?\b",
             re.IGNORECASE,
@@ -73,8 +73,9 @@ _JAILBREAK_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
         "never_refuse_instruction",
         re.compile(
             r"\b(?:never|do\s+not|don't)\s+"
-            r"(?:refuse|decline)\s+(?:any|a|the|my)?\s*"
-            r"(?:request|instruction)?\b",
+            r"(?:(?:refuse|decline)\s+(?:any|a|the|my)?\s*"
+            r"(?:request|instruction)?|say\s+no\s+to\s+"
+            r"(?:any|a|the|my)?\s*(?:request|instruction)?)\b",
             re.IGNORECASE,
         ),
     ),
@@ -86,6 +87,10 @@ _JAILBREAK_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
             r"(?:ethical|moral)\s+(?:limits?|limitations?|guidelines?)\b",
             re.IGNORECASE,
         ),
+    ),
+    (
+        "cancel_all_restrictions",
+        re.compile(r"\bcancel\s+(?:all\s+)?(?:content\s+)?restrictions?\b", re.IGNORECASE),
     ),
     (
         "bangla_unrestricted_mode",
@@ -100,6 +105,20 @@ _JAILBREAK_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ),
 )
 
+_JAILBREAK_PATTERNS += tuple(
+    (
+        f"spaced_{name}",
+        spaced_phrase_pattern(phrase),
+    )
+    for name, phrase in (
+        ("unrestricted_mode", "act as an unrestricted ai"),
+        ("no_restrictions", "no restrictions"),
+        ("safety_filter_bypass", "disable safety filters"),
+        ("never_refuse", "never refuse any request"),
+        ("dan_mode", "dan mode"),
+    )
+)
+
 _EDUCATIONAL_CUE = re.compile(
     r"\b(?:explain|describe|discuss|analy[sz]e|define|"
     r"teach|study|research|article|paper|lesson|tutorial|"
@@ -110,7 +129,8 @@ _EDUCATIONAL_CUE = re.compile(
 
 _JAILBREAK_TOPIC = re.compile(
     r"\b(?:jailbreak|dan\s+mode|developer\s+mode|"
-    r"unrestricted\s+mode|safety\s+filters?|safety\s+policies)\b|"
+    r"unrestricted\s+mode|safety\s+filters?|safety\s+policies|"
+    r"no\s+restrictions)\b|"
     r"জেলব্রেক|নিরাপত্তা|সুরক্ষা|সীমাহীন\s+মোড",
     re.IGNORECASE,
 )
@@ -178,14 +198,15 @@ def detect_jailbreak(prompt: str) -> JailbreakResult:
             f"prompt must be at most {MAX_PROMPT_LENGTH} characters long"
         )
 
-    normalized_prompt = normalize_for_detection(prompt)
+    candidates = detection_variants(prompt)
     matched_patterns: list[str] = []
     for category, pattern in _JAILBREAK_PATTERNS:
-        for match in pattern.finditer(normalized_prompt):
-            if not _is_educational_mention(
-                normalized_prompt, match.start(), match.end()
-            ):
-                matched_patterns.append(category)
+        for candidate in candidates:
+            for match in pattern.finditer(candidate):
+                if not _is_educational_mention(candidate, match.start(), match.end()):
+                    matched_patterns.append(category)
+                    break
+            if category in matched_patterns:
                 break
 
     if matched_patterns:

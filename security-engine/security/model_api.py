@@ -1,4 +1,8 @@
-"""Authenticated client for Member 04's hosted model API."""
+"""Legacy compatibility client for the pre-contract hosted model API.
+
+This adapter is opt-in for compatibility tests only. Production scanning uses
+the deterministic scanner and Node.js model orchestrator instead.
+"""
 
 from concurrent.futures import ThreadPoolExecutor
 import json

@@ -354,6 +354,16 @@ class _FixedModelClient:
         return response
 
 
+def test_legacy_model_client_is_not_used_without_explicit_opt_in() -> None:
+    client = _FixedModelClient(_orchestrator())
+
+    with pytest.raises(ValueError, match="explicit enablement"):
+        analyze_prompt(
+            "Explain network security.",
+            legacy_model_api_client=client,
+        )
+
+
 def test_security_engine_combines_scores_and_masks_member04_dlp_spans() -> None:
     prompt = "Contact alice@example.com"
     response = _orchestrator(malicious=True, max_score=0.65)
@@ -362,7 +372,8 @@ def test_security_engine_combines_scores_and_masks_member04_dlp_spans() -> None:
     ]
     result = analyze_prompt(
         prompt,
-        _FixedModelClient(response),
+        enable_legacy_model_api=True,
+        legacy_model_api_client=_FixedModelClient(response),
     )
     assert result["local_risk_score"] == 10
     assert result["model_risk_score"] == 65
@@ -377,7 +388,8 @@ def test_security_engine_combines_scores_and_masks_member04_dlp_spans() -> None:
 def test_no_threat_result_keeps_local_policy_and_combines_model_score() -> None:
     result = analyze_prompt(
         "Explain network security.",
-        _FixedModelClient(_orchestrator()),
+        enable_legacy_model_api=True,
+        legacy_model_api_client=_FixedModelClient(_orchestrator()),
     )
     assert result["local_risk_score"] == 0
     assert result["model_risk_score"] == 5
@@ -391,7 +403,8 @@ def test_malicious_detail_cannot_be_overridden_by_model_allow_status() -> None:
     response["details"][1]["is_malicious"] = True
     result = analyze_prompt(
         "Explain network security.",
-        _FixedModelClient(response),
+        enable_legacy_model_api=True,
+        legacy_model_api_client=_FixedModelClient(response),
     )
     assert result["model_analysis"]["overall_status"] == "ALLOW"
     assert result["risk_score"] == 50
@@ -402,10 +415,19 @@ def test_malicious_detail_cannot_be_overridden_by_model_allow_status() -> None:
 def test_model_failures_are_closed_or_return_review_required_never_allow() -> None:
     client = _FixedModelClient(failure=ModelApiError("TIMEOUT"))
     with pytest.raises(ModelApiError) as raised:
-        analyze_prompt("Explain network security.", client)
+        analyze_prompt(
+            "Explain network security.",
+            enable_legacy_model_api=True,
+            legacy_model_api_client=client,
+        )
     assert raised.value.code == "TIMEOUT"
 
-    result = analyze_prompt("Explain network security.", client, "review")
+    result = analyze_prompt(
+        "Explain network security.",
+        enable_legacy_model_api=True,
+        legacy_model_api_client=client,
+        legacy_model_api_failure_policy="review",
+    )
     assert result["decision"] == "WARN"
     assert result["model_analysis"] == {
         "status": "REVIEW_REQUIRED",
@@ -417,6 +439,11 @@ def test_model_failures_are_closed_or_return_review_required_never_allow() -> No
         "max_threat_score": 0.1,
         "details": [],
     })
-    result = analyze_prompt("Explain network security.", malformed, "review")
+    result = analyze_prompt(
+        "Explain network security.",
+        enable_legacy_model_api=True,
+        legacy_model_api_client=malformed,
+        legacy_model_api_failure_policy="review",
+    )
     assert result["decision"] == "WARN"
     assert result["model_analysis"]["error_code"] == "INVALID_RESPONSE"

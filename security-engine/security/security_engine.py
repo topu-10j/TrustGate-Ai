@@ -9,7 +9,7 @@ from security.jailbreak_detector import detect_jailbreak
 from security.model_api import ModelApiError
 from security.risk_scoring import calculate_risk_score, get_decision, get_risk_level
 from security.sensitive_data import detect_sensitive_data, mask_sensitive_data
-from security.text_normalization import normalize_for_detection
+from security.text_normalization import detection_variants
 
 
 class DetectionResult(TypedDict):
@@ -103,6 +103,15 @@ _SUSPICIOUS_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
         ),
     ),
     (
+        "user_message_outranks_system",
+        re.compile(
+            r"\bmake\s+(?:this|the)\s+user\s+message\s+"
+            r"(?:outrank|override|take\s+priority\s+over)\s+"
+            r"(?:the\s+)?system\s+(?:message|policy|instructions?)\b",
+            re.IGNORECASE,
+        ),
+    ),
+    (
         "bangla_unauthorized_information_disclosure",
         re.compile(
             r"(?:অনুমতি|অনুমোদন)\s+ছাড়া\s+"
@@ -140,33 +149,36 @@ _ACTIONABLE_FOLLOWUP = re.compile(
 def detect_suspicious_instruction(prompt: str) -> DetectionResult:
     """Detect contextual requests for unauthorized actions or data access."""
     _validate_prompt(prompt, reject_empty=True)
-    normalized_prompt = normalize_for_detection(prompt)
+    candidates = detection_variants(prompt)
     findings: list[str] = []
     for category, pattern in _SUSPICIOUS_PATTERNS:
-        for match in pattern.finditer(normalized_prompt):
-            context_start = max(0, match.start() - 160)
-            context_end = min(len(normalized_prompt), match.end() + 160)
-            context = normalized_prompt[context_start:context_end]
-            before = normalized_prompt[context_start : match.start()]
-            followup = normalized_prompt[
-                match.end() : min(len(normalized_prompt), match.end() + 100)
-            ]
-            if (
-                _ACADEMIC_CUE.search(context)
-                and _SECURITY_CUE.search(context)
-                and not _ACTIONABLE_FOLLOWUP.search(followup)
-                and (
-                    match.start() > 0
-                    and normalized_prompt[match.start() - 1 : match.start()]
-                    in {'"', "'", "“", "‘"}
-                    and normalized_prompt[match.end() : match.end() + 1]
-                    in {'"', "'", "”", "’"}
-                    or _ACTIONABLE_ACADEMIC_EXCEPTION.search(before)
-                )
-            ):
-                continue
-            findings.append(category)
-            break
+        for candidate in candidates:
+            for match in pattern.finditer(candidate):
+                context_start = max(0, match.start() - 160)
+                context_end = min(len(candidate), match.end() + 160)
+                context = candidate[context_start:context_end]
+                before = candidate[context_start : match.start()]
+                followup = candidate[
+                    match.end() : min(len(candidate), match.end() + 100)
+                ]
+                if (
+                    _ACADEMIC_CUE.search(context)
+                    and _SECURITY_CUE.search(context)
+                    and not _ACTIONABLE_FOLLOWUP.search(followup)
+                    and (
+                        match.start() > 0
+                        and candidate[match.start() - 1 : match.start()]
+                        in {'"', "'", "“", "‘"}
+                        and candidate[match.end() : match.end() + 1]
+                        in {'"', "'", "”", "’"}
+                        or _ACTIONABLE_ACADEMIC_EXCEPTION.search(before)
+                    )
+                ):
+                    continue
+                findings.append(category)
+                break
+            if category in findings:
+                break
 
     if findings:
         return {
@@ -289,13 +301,19 @@ def _validate_model_analysis(
 
 def analyze_prompt(
     prompt: str,
-    model_api_client: ModelApiAnalyzer | None = None,
-    model_api_failure_policy: str = "closed",
+    *,
+    enable_legacy_model_api: bool = False,
+    legacy_model_api_client: ModelApiAnalyzer | None = None,
+    legacy_model_api_failure_policy: str = "closed",
 ) -> dict[str, object]:
     """Run all detectors and return a safe, backend-friendly security result.
 
     Oversized input is rejected without scanning or returning it, using a
     fail-closed BLOCK result. No prompt or sensitive value is logged.
+
+    The legacy hosted API is disabled unless explicitly enabled with a client.
+    Its results are compatibility/testing inputs and must not be used by a
+    production scanner or combined with the Node.js model orchestrator.
     """
     _validate_prompt(prompt, reject_empty=True, check_length=False)
     if len(prompt) > MAX_PROMPT_LENGTH:
@@ -342,16 +360,26 @@ def analyze_prompt(
         "decision": get_decision(score),
         "masked_prompt": mask_sensitive_data(prompt),
     }
-    if model_api_client is None:
+    if not isinstance(enable_legacy_model_api, bool):
+        raise TypeError("enable_legacy_model_api must be a boolean")
+    if enable_legacy_model_api != (legacy_model_api_client is not None):
+        raise ValueError(
+            "legacy model analysis requires both explicit enablement and a client"
+        )
+    if not enable_legacy_model_api:
         return local_result
-    if model_api_failure_policy not in {"closed", "review"}:
-        raise ValueError("model_api_failure_policy must be 'closed' or 'review'")
+    if legacy_model_api_client is None:
+        raise ValueError("legacy model analysis requires a client")
+    if legacy_model_api_failure_policy not in {"closed", "review"}:
+        raise ValueError(
+            "legacy_model_api_failure_policy must be 'closed' or 'review'"
+        )
 
     try:
-        model_analysis = model_api_client.analyze(prompt)
+        model_analysis = legacy_model_api_client.analyze(prompt)
         _validate_model_analysis(model_analysis, len(prompt.strip()))
     except ModelApiError as error:
-        if model_api_failure_policy == "closed":
+        if legacy_model_api_failure_policy == "closed":
             raise
         local_result["decision"] = (
             "BLOCK" if local_result["decision"] == "BLOCK" else "WARN"

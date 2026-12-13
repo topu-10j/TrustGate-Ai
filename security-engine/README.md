@@ -8,8 +8,9 @@ formats. It also masks detected values before a prompt is passed onward.
 The scanner core has no FastAPI, database, or third-party network dependency.
 It does not store or log submitted prompts. Regex-based checks are a lightweight
 defense layer, not a complete solution against prompt injection, jailbreaks, or
-data leakage. An optional authenticated model API client is available for
-callers that explicitly provide it; the default scanner and CLI remain local.
+data leakage. The legacy authenticated model API client is isolated behind an
+explicit compatibility/testing opt-in; the production scanner and CLI remain
+local.
 
 ## Member 3 responsibilities
 
@@ -52,21 +53,25 @@ SECURITY_ENGINE_README.md
 
 - `injection_detector.py` — compiled, case-insensitive patterns for common
   instruction overrides, safety bypasses, and attempts to reveal hidden
-  instructions. It discounts some clearly quoted or educational mentions.
+  instructions. It normalizes selected Unicode, spaced, leetspeak, and
+  bounded Base64 obfuscation and discounts some educational mentions.
 - `jailbreak_detector.py` — separately detects DAN/developer/unrestricted modes,
   safety-filter evasion, refusal suppression, and removal of ethical limits.
 - `security_engine.py` — detects contextual suspicious instructions and
   orchestrates all detectors, masking, and scoring.
 - `sensitive_data.py` — detects demo API-key formats, context-labelled
   passwords/secrets, email addresses, Bangladesh mobile numbers, demo tokens,
-  test-account identifiers, and private-key blocks. Returned metadata contains
-  category placeholders and character positions, never the matched values.
+  test-account identifiers, contextual NID values, selected financial
+  identifiers, and private-key blocks. Returned metadata contains category
+  placeholders and character positions, never the matched values. These
+  patterns are limited and do not provide complete PII coverage.
 - `risk_scoring.py` — centralizes threat weights, aggregation, risk bands, and
   decisions.
 - `prompt_scanner.py` — stable backend-facing `scan_prompt` and
   `mask_sensitive_data` functions.
-- `model_api.py` — optional authenticated client for hosted model analysis;
-  it validates responses and sanitizes transport errors.
+- `model_api.py` — legacy authenticated client for hosted model compatibility
+  tests; it validates responses and sanitizes transport errors. It is not the
+  production model orchestrator.
 - `text_normalization.py` — Unicode compatibility and invisible-format
   character normalization used only by heuristic detectors.
 - `dlp_dataset.py` — validates and deterministically partitions the local DLP
@@ -101,7 +106,11 @@ positions. `mask_sensitive_data()` replaces values with stable placeholders:
 Safe metadata can be retained by a backend, but the backend should avoid storing
 the original prompt unless its own data-retention policy explicitly permits it.
 The scanner core makes no database writes, logging, or network calls. The
-optional model client only sends text when a caller explicitly invokes it.
+legacy model client only sends text when a caller supplies a client and sets
+`enable_legacy_model_api=True` to `analyze_prompt()`. Do not enable it in
+production: its pre-contract result must not influence production security
+decisions or run alongside the Node.js model orchestrator. `scan_prompt()` and
+the CLI never enable it or read model credentials from environment variables.
 
 ## Risk scoring
 
@@ -156,10 +165,10 @@ masked = mask_sensitive_data("Contact test@example.com")
 ```
 
 The more detailed `analyze_prompt()` function is also available from
-`security.security_engine` and `security`.
-Callers may pass an explicit `ModelApiClient` to `analyze_prompt()` to combine
-hosted model results with local detection; this does not change `scan_prompt()`
-or the standalone CLI contract.
+`security.security_engine` and `security`. Legacy hosted analysis requires
+both `legacy_model_api_client=...` and `enable_legacy_model_api=True`; it is
+for compatibility tests only and must not be used by production callers. This
+does not change `scan_prompt()` or the standalone CLI contract.
 
 ## Backend integration
 
