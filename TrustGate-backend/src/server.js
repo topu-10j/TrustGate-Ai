@@ -8,6 +8,7 @@ import { generateAnswer as defaultAnswer } from "./answer.js";
 import { createAuditLog } from "./audit.js";
 import { scanPrompt as defaultScanner } from "./scanner.js";
 import { hashPassword, normalizeEmail, validCredentials } from "./local-accounts.js";
+import { strongPasswordPolicy, validNewPassword, passwordPolicyMessage } from "./password-policy.js";
 import { AccessAdminError } from "./postgres-access-admin.js";
 import { readVaultUpload, validateDocumentMetadata, VaultInputError } from "./vault-upload.js";
 import { citedDocuments, fallbackGroundedAnswer, followUpQuery, groundedSources, shouldBlockChatScan } from "./grounded-chat.js";
@@ -137,6 +138,7 @@ export function createServer({
   history,
   generateGrounded = ({ sources }) => fallbackGroundedAnswer(sources),
   allowedHosts = [],
+  passwordPolicy = strongPasswordPolicy,
   secureCookies = false
 } = {}) {
   const sessions = new Map();
@@ -173,9 +175,8 @@ export function createServer({
   }
 
   async function adminPassword(email, password) {
-    if (!validCredentials(email, password) || [...password].length < 16) {
-      throw new ApiError(400, "INVALID_CREDENTIALS_FORMAT", "Use a valid email and a password of at least 16 characters.");
-    }
+    if (!validCredentials(email, "x")) throw new ApiError(400, "INVALID_CREDENTIALS_FORMAT", "Use a valid email.");
+    if (!validNewPassword(password, passwordPolicy)) throw new ApiError(400, "INVALID_CREDENTIALS_FORMAT", passwordPolicyMessage(passwordPolicy));
     if (activePasswordChanges >= 2) throw new ApiError(429, "PASSWORD_CHANGE_LIMIT", "Try again shortly.");
     activePasswordChanges++;
     try { return await hashPassword(password); }

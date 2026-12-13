@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { organizationSchema } from "./postgres-organizations.js";
+import { strongPasswordPolicy, networkPasswordComparison } from "./password-policy.js";
 
 const SESSION_LIMIT_LOCK_KEY = 54_665_084;
 
@@ -31,9 +32,11 @@ function sessionFromRow(row) {
   };
 }
 
-export async function createPostgresSessionStore(pool, { network = false, managed = false, organization, migrate = true } = {}) {
+export async function createPostgresSessionStore(pool, { network = false, managed = false, organization, migrate = true,
+  passwordPolicy = strongPasswordPolicy } = {}) {
   if (migrate) await pool.query(schema);
   await pool.query("DELETE FROM trustgate_sessions WHERE expires_at <= clock_timestamp()");
+  const networkFilter = network ? `AND a.password_policy ${networkPasswordComparison(passwordPolicy)}` : "";
 
   return {
     async create(token, session, limit, previous, source) {
@@ -114,7 +117,7 @@ export async function createPostgresSessionStore(pool, { network = false, manage
         ${managed ? "JOIN trustgate_roles r ON r.name = a.role" : ""}
         WHERE s.token_hash = $1 AND s.expires_at > clock_timestamp()
           ${managed ? "AND a.active" : ""}
-          ${network ? "AND a.password_policy = 'network'" : ""}
+          ${networkFilter}
       `, [hashToken(token)]);
       return rows[0] ? sessionFromRow(rows[0]) : undefined;
     },
@@ -130,7 +133,7 @@ export async function createPostgresSessionStore(pool, { network = false, manage
         WHERE token_hash = $1 AND chat_revision = $4
           AND expires_at > clock_timestamp()
           AND EXISTS (SELECT 1 FROM trustgate_accounts a WHERE a.email = trustgate_sessions.email
-            AND a.role = $2 ${network ? "AND a.password_policy = 'network'" : ""})
+            AND a.role = $2 ${networkFilter})
       `, [hashToken(token), session.role, session.lastQuestion ?? null, expectedRevision]);
       return rowCount === 1;
     },

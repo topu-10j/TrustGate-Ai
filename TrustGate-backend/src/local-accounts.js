@@ -2,6 +2,7 @@ import { randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { promisify } from "node:util";
 import { isDemoRole } from "./policy.js";
+import { MAX_PASSWORD_BYTES, strongPasswordPolicy, validNewPassword, passwordPolicyMessage } from "./password-policy.js";
 
 export const localAccountsPath = new URL("../.local-accounts.json", import.meta.url);
 const derive = promisify(scrypt);
@@ -15,14 +16,15 @@ export function normalizeEmail(email) {
 
 export function validCredentials(email, password) {
   return email.length <= 254 && emailPattern.test(email) &&
-    typeof password === "string" && password.length > 0 && Buffer.byteLength(password) <= 256;
+    typeof password === "string" && password.length > 0 && Buffer.byteLength(password) <= MAX_PASSWORD_BYTES;
 }
 
-export async function makeLocalAccount(email, role, password) {
+export async function makeLocalAccount(email, role, password, policy = strongPasswordPolicy) {
   email = normalizeEmail(email);
-  if (!isDemoRole(role) || !validCredentials(email, password) || password.length < 5) {
+  if (!isDemoRole(role) || !validCredentials(email, "x")) {
     throw new Error("Invalid account configuration.");
   }
+  if (!validNewPassword(password, policy)) throw new Error(passwordPolicyMessage(policy));
   return { email, role, ...await hashPassword(password) };
 }
 

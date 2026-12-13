@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { builtinPermissions } from "./policy.js";
+import { strongPasswordPolicy } from "./password-policy.js";
 
 const lock = "SELECT pg_advisory_xact_lock(18473, 3)";
 
@@ -14,7 +15,7 @@ export class AccessAdminError extends Error {
 const conflict = () => new AccessAdminError(409, "STALE_VERSION", "Reload the record before applying changes.");
 const missing = () => new AccessAdminError(404, "RECORD_NOT_FOUND", "The requested record was not found.");
 
-export async function createPostgresAccessAdmin(pool, { migrate = true } = {}) {
+export async function createPostgresAccessAdmin(pool, { migrate = true, passwordPolicy = strongPasswordPolicy } = {}) {
   async function transaction(work) {
     const client = await pool.connect();
     let discard = false;
@@ -168,8 +169,8 @@ export async function createPostgresAccessAdmin(pool, { migrate = true } = {}) {
         await checkRole(client, role);
         const { rows } = await client.query(`
           INSERT INTO trustgate_accounts (email, role, salt, hash, password_policy)
-          VALUES ($1, $2, $3, $4, 'network') RETURNING email, role, active, version
-        `, [email, role, password.salt, password.hash]);
+          VALUES ($1, $2, $3, $4, $5) RETURNING email, role, active, version
+        `, [email, role, password.salt, password.hash, passwordPolicy.storage]);
         return rows[0];
       });
     },
@@ -192,9 +193,9 @@ export async function createPostgresAccessAdmin(pool, { migrate = true } = {}) {
         const { rows } = await client.query(`
           UPDATE trustgate_accounts SET role = $2, active = $3, version = version + 1,
             salt = COALESCE($4, salt), hash = COALESCE($5, hash),
-            password_policy = CASE WHEN $5::text IS NULL THEN password_policy ELSE 'network' END
+            password_policy = CASE WHEN $5::text IS NULL THEN password_policy ELSE $6::text END
           WHERE email = $1 RETURNING email, role, active, version
-        `, [email, role, active, patch.password?.salt ?? null, patch.password?.hash ?? null]);
+        `, [email, role, active, patch.password?.salt ?? null, patch.password?.hash ?? null, passwordPolicy.storage]);
         if (patch.scopes) {
           await client.query("DELETE FROM trustgate_account_scopes WHERE email = $1", [email]);
           await client.query(`

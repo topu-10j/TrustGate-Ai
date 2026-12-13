@@ -107,6 +107,14 @@ revocation. They do not grant access to another organization's account.
   email substring), `role`, `status=active|suspended`, and `limit=1..100`.
   Preserve the same filters while paging with `nextAfter`. URL-encode email
   path parameters. PATCH and password resets use the record's `version`.
+- Admin user and workspace member creation and password reset share the active
+  backend policy. The default and production minimum is 16 characters. The
+  minimum is 4 only for the isolated hackathon demo with `NODE_ENV=development`
+  and `TRUSTGATE_PASSWORD_POLICY=demo`. Both cap passwords at 256 UTF-8 bytes
+  and accept letters, digits and other characters. Invalid new passwords
+  return `400 INVALID_CREDENTIALS_FORMAT` with the active limits. Existing
+  passwords supplied for sign-in or reauthentication remain subject to the
+  existing nonempty and byte-length validation.
 - MFA status returns `enabled`, `enrollmentPending`, and
   `recoveryCodesRemaining`. Confirm and regenerate return codes once and
   revoke all tenant-account sessions. Prompt for re-login after success.

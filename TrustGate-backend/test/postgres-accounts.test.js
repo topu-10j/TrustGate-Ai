@@ -40,9 +40,10 @@ test("PostgreSQL account provisioning is atomic and does not overwrite an existi
   await provisionPostgresAccounts(pool, [account]);
   assert.equal(calls[0].sql, "BEGIN");
   assert.match(calls[1].sql, /^CREATE TABLE IF NOT EXISTS trustgate_accounts/);
-  assert.match(calls[2].sql, /VALUES \(\$1, \$2, \$3, \$4\)$/);
-  assert.deepEqual(calls[2].values, [account.email, account.role, account.salt, account.hash]);
-  assert.equal(calls[3].sql, "COMMIT");
+  assert.match(calls[2].sql, /ADD COLUMN IF NOT EXISTS password_policy/);
+  assert.match(calls[3].sql, /VALUES \(\$1, \$2, \$3, \$4, \$5\)$/);
+  assert.deepEqual(calls[3].values, [account.email, account.role, account.salt, account.hash, "network"]);
+  assert.equal(calls[4].sql, "COMMIT");
   assert.equal(released, true);
 
   calls.length = 0;

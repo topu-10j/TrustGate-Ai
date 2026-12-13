@@ -11,12 +11,14 @@ import { recordMigration, verifyMigration } from "./database-hardening.js";
 import { clientAddress, requestGroup, securityHeaders } from "./api-security.js";
 import { createModelActivity } from "./postgres-model-activity.js";
 import { retentionPolicy } from "./retention.js";
+import { strongPasswordPolicy } from "./password-policy.js";
 
-export async function organizationBackend(pool, { organization, network, integrated, embed, migrate = false, orchestrator }) {
+export async function organizationBackend(pool, { organization, network, integrated, embed, migrate = false, orchestrator,
+  passwordPolicy = strongPasswordPolicy }) {
   await verifyPostgresSchema(pool);
   if (!migrate) await verifyMigration(pool);
-  if (network && !migrate) await requireNetworkAccounts(pool, { migrate: false });
-  const flags = { network, managed: true, organization, migrate };
+  if (network && !migrate) await requireNetworkAccounts(pool, { migrate: false, passwordPolicy });
+  const flags = { network, managed: true, organization, migrate, passwordPolicy };
   const retention = retentionPolicy();
   const sessionStore = await createPostgresSessionStore(pool, flags);
   const audit = await createPostgresAuditLog(pool, Date.now, { ...flags, retentionDays: retention.auditDays });

@@ -89,6 +89,13 @@ fixed version `member01-tfidf-v4`. [Complete variable template](../TrustGate-bac
 
 ## Start and verify
 
+For backend production deployment use `NODE_ENV=production` with
+`TRUSTGATE_PASSWORD_POLICY=strong` or leave the policy unset. Provision strong
+credentials before network startup. The four-character policy is restricted to
+an isolated hackathon demo with `NODE_ENV=development` and
+`TRUSTGATE_PASSWORD_POLICY=demo`. Keep demo credentials in a separate database.
+The account policy does not control model `X-API-Key` configuration.
+
 Load the same model settings, secrets and CA bundles into the integrated API
 and each tenant’s Vault worker. From `TrustGate-backend`, start the processes
 in separate shells after schema 30 and runtime grants are in place.

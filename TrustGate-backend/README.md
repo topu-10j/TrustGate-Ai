@@ -110,9 +110,10 @@ picker until the frontend login work is added. The normal `npm start` command ke
 the existing no-sign-in demo working.
 
 1. From `TrustGate-backend`, run `npm run login:setup` once. It creates three local
-   test accounts (Intern, Employee, and Admin), prints the generated passwords once,
-   and stores only salted hashes in the ignored `.local-accounts.json`. Setup does
-   not overwrite existing accounts.
+   test accounts (Intern, Employee, and Admin) and stores salted hashes in the
+   ignored `.local-accounts.json`. Default setup generates passwords and displays
+   them once. With the hackathon demo policy, setup prompts for passwords without
+   displaying them. Setup leaves existing accounts intact.
 2. Stop the old server, then run `npm run start:login`. Check `GET /health` for
    `mode: "local-login"`. On PowerShell use `npm.cmd` if needed.
 3. Run `npm test` to verify both modes and all three account permissions.
@@ -129,6 +130,35 @@ The login CLI is loopback-only. Accounts are local, and sessions are in memory.
 The local cookie uses HTTP. Public deployment, a database-backed account store
 and HTTPS cookie configuration are separate work.
 
+### Hackathon demo password policy
+
+New passwords require at least **16 characters** by default. For an isolated
+hackathon demo, explicitly set both variables in every process that creates or
+resets accounts, including the API and interactive setup scripts.
+
+```powershell
+$env:NODE_ENV = 'development'
+$env:TRUSTGATE_PASSWORD_POLICY = 'demo'
+```
+
+The demo minimum is **4 Unicode characters**. Letters, digits and other
+characters are accepted, with a **256 UTF-8 byte** limit under both policies.
+This short minimum is a security limitation for synthetic demo accounts.
+It applies to local and PostgreSQL setup, `postgres:network-passwords`,
+organization provisioning, Admin user management and workspace member
+creation and reset. On an HTTPS demo, the existing TLS, secure cookie and
+inspection requirements still apply. Production must use `NODE_ENV=production`
+and leave `TRUSTGATE_PASSWORD_POLICY` unset or set it to `strong`.
+The backend and setup scripts reject demo mode outside development.
+
+PostgreSQL marks credentials written under the demo policy as demo credentials.
+Strong network startup, sign-in and session authorization exclude those
+credentials and legacy local credentials. Use a separate demo database. A
+promotion requires deliberate strong password rotation for affected accounts
+before strong network startup. `postgres:network-passwords` covers only the
+three seeded default accounts. Other accounts require an authorized reset in
+their own tenant. Enabling this option does not rewrite existing credentials.
+
 ## PostgreSQL account login
 
 The default demo (`npm start`) and JSON-backed local login (`npm run start:login`)
@@ -141,9 +171,9 @@ so sign in again after a backend restart.
    The default connection is `127.0.0.1:5432`. If needed, override `PGHOST`,
    `PGPORT`, `PGUSER` and `PGDATABASE`.
 2. In `TrustGate-backend`, run `npm ci` and then `npm run postgres:setup`.
-   Enter the database connection password, then choose a separate password
-   of at least 5 characters for each TrustGate account. Prompts do not echo
-   the input. The transaction creates `trustgate_accounts` and inserts
+   Enter the database connection password, then choose a distinct password
+   for each TrustGate account under the active password policy. Prompts do not
+   echo the input. The transaction creates `trustgate_accounts` and inserts
    `intern@trustgate.example`, `employee@trustgate.example` and
    `admin@trustgate.example` with scrypt hashes and salts. Setup does not
    overwrite existing accounts.
@@ -511,11 +541,10 @@ deployment configure the intended reverse proxy/service and TLS first, set
 `TRUSTGATE_BIND_HOST=0.0.0.0`, provide exact comma-separated
 `TRUSTGATE_ALLOWED_HOSTS`, and set `FRONTEND_ORIGIN` to one or more
 same-site HTTPS frontend origins. HTTPS mode uses Secure HttpOnly cookies.
-Network mode is PostgreSQL-only and refuses to start with local test
-credentials. To replace those credentials intentionally, use
-`npm run postgres:network-passwords` and then restart the backend. It changes
-the three existing test passwords and requires longer ones. This does not
-change the five-character rule in the localhost-only demo.
+Network mode is PostgreSQL-only. To replace the three seeded default account
+credentials intentionally, use `npm run postgres:network-passwords` under the
+appropriate [password policy](#hackathon-demo-password-policy), then restart
+the backend. The command revokes affected sessions.
 
 
 ## General Chat (Task 03)

@@ -87,7 +87,7 @@ if (postgresMode) {
           database.on("error", () => console.error("PostgreSQL connection interrupted."));
         }
         tenants.set(organization, await organizationBackend(database, {
-          organization, network: options.secureCookies, integrated, embed, migrate, orchestrator
+          organization, network: options.secureCookies, integrated, embed, migrate, orchestrator, passwordPolicy: options.passwordPolicy
         }));
       }
     }
