@@ -22,7 +22,7 @@ try {
   if (!["scan", "watch", "slack"].includes(operation)) throw new Error("Unknown Vault tool.");
   const production = process.env.NODE_ENV === "production" || process.env.TRUSTGATE_BIND_HOST === "0.0.0.0" ||
     process.env.TRUSTGATE_SECURE_COOKIES === "1";
-  const orchestrator = configuredModelOrchestrator(process.env, { required: production && operation !== "slack" });
+  const orchestrator = operation === "slack" ? undefined : configuredModelOrchestrator(process.env, { required: production });
   const inspectQueue = (store, scan, options) => processVaultQueue(store, scan, { ...options, orchestrator });
   const intervalMs = operation === "watch" ? vaultPollInterval(process.env.TRUSTGATE_VAULT_POLL_MS) : undefined;
   const keys = {
@@ -123,7 +123,7 @@ try {
     console.error(postgresErrorMessage(error));
   } else if (code === "28P01" || code === "3D000" || code === "ECONNREFUSED") {
     console.error("Could not connect to the TrustGate PostgreSQL database. Check the service and database password.");
-  } else if (code === "MODEL_INSPECTION_REQUIRED") {
+  } else if (code === "MODEL_INSPECTION_REQUIRED" || code === "MODEL_ENDPOINT_CONFIG") {
     console.error(error.message);
   } else if (code === "VECTOR_NOT_AVAILABLE") {
     console.error("Enable pgvector in the TrustGate database for vector indexing.");

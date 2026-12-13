@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { modelEndpoint, postModel } from "./model-transport.js";
 
 // Contract 1.0 stage/type constraints also mirror contracts/check_contracts.py.
 const MODELS = {
@@ -98,21 +99,17 @@ export function summarizeInspection(stages) {
   };
 }
 
-export function createModelOrchestrator({ endpoints = {}, deadlineMs = 1500, maxActive = 20, fetchImpl = globalThis.fetch } = {}) {
+export function createModelOrchestrator({ endpoints = {}, deadlineMs = 1500, maxActive = 20, requireAuthentication = false, fetchImpl } = {}) {
   if (!Number.isInteger(deadlineMs) || deadlineMs < 1 || deadlineMs > 10_000 ||
       !Number.isInteger(maxActive) || maxActive < 1 || maxActive > 100) throw new Error("Invalid model inspection limits.");
   const adapters = new Map();
   for (const [id, config] of Object.entries(endpoints)) {
     if (!Object.hasOwn(MODELS, id)) throw new Error("Unknown security model.");
-    const endpoint = new URL(config.url);
-    // Plain HTTP is limited to literal loopback. Never follow redirects or DNS.
-    if (endpoint.protocol !== "http:" || !["127.0.0.1", "[::1]"].includes(endpoint.hostname) ||
-        endpoint.username || endpoint.password || endpoint.search || endpoint.hash ||
-        typeof config.version !== "string" || !versionPattern.test(config.version) ||
+    if (typeof config.version !== "string" || !versionPattern.test(config.version) ||
         (id === "injection_jailbreak" && config.version !== "member01-tfidf-v4")) {
-      throw new Error("Invalid security model endpoint or version.");
+      throw Object.assign(new Error("Invalid security model endpoint or version."), { code: "MODEL_ENDPOINT_CONFIG" });
     }
-    adapters.set(id, { url: endpoint.href, version: config.version });
+    adapters.set(id, { ...modelEndpoint(config, requireAuthentication), version: config.version });
   }
   let active = 0;
   async function run(id, definition, stage, input, signal) {
@@ -123,17 +120,15 @@ export function createModelOrchestrator({ endpoints = {}, deadlineMs = 1500, max
     active++;
     const work = (async () => {
       try {
-      const response = await fetchImpl(adapter.url, {
-        method: "POST", headers: { "Content-Type": "application/json" }, redirect: "error", signal, body: JSON.stringify(request)
-      });
-      const body = await readResponse(response);
-      verify(body, request, definition, adapter.version);
-      const disposition = response.headers.get("x-trustgate-decision")?.toLowerCase() ?? null;
-      if ((disposition !== null && !DISPOSITIONS.includes(disposition)) ||
-          (id === "injection_jailbreak" && !["review", "attack", "benign"].includes(disposition))) throw new Error("Invalid disposition");
-      return [{ modelId: id, mandatory: Boolean(definition.required), status: "ok", modelVersion: body.model_version,
-        riskScore: body.risk_score, latencyMs: body.latency_ms, disposition,
-        findings: body.findings.map(({ threat_type, confidence }) => ({ type: threat_type, confidence })) }, body.findings];
+        const response = await postModel(adapter, JSON.stringify(request), signal, { fetchImpl });
+        const body = await readResponse(response);
+        verify(body, request, definition, adapter.version);
+        const disposition = response.headers.get("x-trustgate-decision")?.toLowerCase() ?? null;
+        if ((disposition !== null && !DISPOSITIONS.includes(disposition)) ||
+            (id === "injection_jailbreak" && !["review", "attack", "benign"].includes(disposition))) throw new Error("Invalid disposition");
+        return [{ modelId: id, mandatory: Boolean(definition.required), status: "ok", modelVersion: body.model_version,
+          riskScore: body.risk_score, latencyMs: body.latency_ms, disposition,
+          findings: body.findings.map(({ threat_type, confidence }) => ({ type: threat_type, confidence })) }, body.findings];
       } catch {
         return [unavailable, []];
       } finally {
@@ -206,10 +201,11 @@ export function configuredModelOrchestrator(env = process.env, { required = fals
   }
   const endpoints = {};
   for (const [id, model] of Object.entries(MODELS)) {
-    const url = env[`TRUSTGATE_MODEL_${model.env}_URL`];
-    if (url) endpoints[id] = { url, version: id === "injection_jailbreak" ? "member01-tfidf-v4" :
-      env[`TRUSTGATE_MODEL_${model.env}_VERSION`] };
+    const prefix = `TRUSTGATE_MODEL_${model.env}`;
+    const url = env[`${prefix}_URL`] ?? (!required && id === "injection_jailbreak" ? "http://127.0.0.1:8081/predict" : undefined);
+    if (url !== undefined) endpoints[id] = { url, version: id === "injection_jailbreak" ? "member01-tfidf-v4" :
+      env[`${prefix}_VERSION`], privateIps: env[`${prefix}_PRIVATE_IPS`], caFile: env[`${prefix}_CA_FILE`],
+      apiKey: env[`${prefix}_API_KEY`], apiKeyFile: env[`${prefix}_API_KEY_FILE`] };
   }
-  endpoints.injection_jailbreak ??= { url: "http://127.0.0.1:8081/predict", version: "member01-tfidf-v4" };
-  return createModelOrchestrator({ endpoints });
+  return createModelOrchestrator({ endpoints, requireAuthentication: required });
 }

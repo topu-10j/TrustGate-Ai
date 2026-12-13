@@ -97,7 +97,7 @@ if (postgresMode) {
     console.error((error.message === "Run this command in an interactive terminal." ||
         ["VECTOR_NOT_AVAILABLE", "NETWORK_PASSWORDS_REQUIRED", "INVALID_MFA_KEY", "RUNTIME_DB_PRIVILEGES",
           "MIGRATION_DB_USER", "MIGRATION_BUSY", "RATE_LIMIT_KEY_REQUIRED", "DB_TLS_REQUIRED", "DB_MIGRATION_REQUIRED",
-          "MODEL_MODE_REQUIRED", "MODEL_INSPECTION_REQUIRED"].includes(error.code))
+          "MODEL_MODE_REQUIRED", "MODEL_INSPECTION_REQUIRED", "MODEL_ENDPOINT_CONFIG"].includes(error.code))
       ? error.message : postgres.postgresErrorMessage(error));
     await Promise.allSettled(tenantPools.map(database => database.end()));
     process.exit(1);

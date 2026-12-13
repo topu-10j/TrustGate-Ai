@@ -331,9 +331,10 @@ covers browser integration and endpoint readiness.
 
 Run the Member 01 V4 service from `security-engine/member01_model` with
 `python -B inference.py --port 8081`. Deploy its immutable artifact with
-the independently obtained `TRUSTGATE_MODEL_SHA256` digest pin. The backend
-defaults to `http://127.0.0.1:8081/predict` and pins the response model
-version to `member01-tfidf-v4`.
+the independently obtained `TRUSTGATE_MODEL_SHA256` digest pin. In development
+with Combined AI enabled, the backend defaults to `http://127.0.0.1:8081/predict`.
+Production requires an explicit authenticated endpoint to opt into this advisory
+model. The pinned response version is `member01-tfidf-v4`.
 
 | Model | Endpoint variable | Version variable | Policy |
 | --- | --- | --- | --- |
@@ -343,9 +344,30 @@ version to `member01-tfidf-v4`.
 | DLP | `TRUSTGATE_MODEL_DLP_URL` | `TRUSTGATE_MODEL_DLP_VERSION` | Required for text stages |
 | Document & RAG | `TRUSTGATE_MODEL_DOCUMENT_RAG_URL` | `TRUSTGATE_MODEL_DOCUMENT_RAG_VERSION` | Required for retrieval and document scans |
 
-Configure literal loopback HTTP URLs for trusted services on the same host.
-Model traffic never follows redirects or goes to public model services. The
-services must use contract 1.0 and the matching model stage, and must echo
+Configure literal loopback (`127.0.0.1` or `[::1]`) for local services or
+an approved private HTTPS URL for a Docker service. The API and each Vault
+scan/watch process use the same settings. For each model prefix
+(`TRUSTGATE_MODEL_INJECTION`, `TRUSTGATE_MODEL_PHISHING`,
+`TRUSTGATE_MODEL_BEHAVIORAL`, `TRUSTGATE_MODEL_DLP`,
+`TRUSTGATE_MODEL_DOCUMENT_RAG`), append the following suffixes as needed.
+
+| Suffix | Configuration |
+| --- | --- |
+| `_PRIVATE_IPS` | Comma-separated exact RFC1918 IPv4 addresses for a private HTTPS service. Assign stable addresses or preapprove the replacement addresses. Every DNS result must match. The connection uses one validated literal address, with the configured hostname retained for certificate verification. |
+| `_CA_FILE` | Optional mounted PEM CA bundle for that TLS endpoint. Use a certificate with a SAN matching the configured DNS name or literal IP. TLS 1.2+ and certificate verification are required for private traffic. |
+| `_API_KEY_FILE` | Preferred mounted file. Contains one 32–512-character printable ASCII key without spaces, with an optional final newline. Read on every request. |
+| `_API_KEY` | Alternative protected environment variable. Set either this or `_API_KEY_FILE` for a service. |
+
+The server sends `X-API-Key` only to the configured service. Private and
+production endpoints require a key. Production V4 needs an authenticated
+gateway if deployed with the existing Python service. Missing credentials,
+conflicting sources, and upstream authentication failures leave inspection
+unavailable. The client skips redirects and uses direct connections rather
+than environment proxies. Keep services on a private Docker network without
+published inference ports. For topology, rotation, and deployment examples,
+see the [Member 04 model networking handover](../docs/MEMBER04_MODEL_NETWORKING_HANDOVER.md).
+
+Services must use contract 1.0 and the matching model stage, and must echo
 the request ID. DLP spans are Unicode code-point offsets. V4 must return
 `X-TrustGate-Decision`, with its review disposition visible in the result.
 The legacy team service with `is_malicious` and `score` fields needs a

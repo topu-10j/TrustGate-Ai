@@ -149,7 +149,13 @@ findings, confidence 0–1 and nonnegative latency. Text spans use half-open
 Unicode code-point offsets. DLP spans are required. Behavioral spans are
 forbidden. V4 supplies `X-TrustGate-Decision`. The backend validates all
 responses and caps each parallel stage at 1.5 seconds with 20 concurrent
-model calls. Services must be trusted literal-loopback HTTP endpoints.
+model calls. Model endpoint selection is deployment-only. The client accepts
+literal loopback endpoints and private HTTPS services whose resolved IPv4
+addresses are explicitly pinned. It connects to a validated address and
+verifies the approved hostname or IP in the certificate. Private and
+production endpoints require a per-service `X-API-Key`. Keys, URLs and
+upstream error details stay internal. Redirects and unauthorized destinations
+fail as unavailable inspection. [Configuration and rotation](MEMBER04_MODEL_NETWORKING_HANDOVER.md).
 Authenticated health checks exercise every applicable stage with synthetic
 inputs under one shared 1.5-second deadline. A ready health result reports
 the largest model-reported latency across the stages. Production integrated

@@ -1,6 +1,6 @@
 # Member 01 integration candidate and live release checklist
 
-Candidate branch `feat/final-integration`, based on `d575302`. The fetch on
+The previous integration candidate was on `feat/final-integration`. The fetch on
 14 December 2026 updated `origin/main` to `3a34db3`. The candidate uses
 selective reconciliation because the branches have separate backend and
 gateway histories. The local `main` branch and teammate code are untouched.
@@ -16,12 +16,13 @@ gateway histories. The local `main` branch and teammate code are untouched.
 
 Upstream `docker-compose.staging.yml` is deployment input for Member 04.
 The candidate does not use it for integrated startup. Agree on a shared
-network namespace or an approved loopback bridge for versioned services.
-The backend accepts literal `127.0.0.1` or `[::1]` HTTP endpoints, pins
-response model versions, and rejects redirects. Configure identical model
-endpoints for the API and Vault workers. Keep model services private and
-authorize their operators to process the applicable tenant data. The
-repository does not supply a live staging address.
+private network for the API, Vault workers and approved Contract 1.0 model
+endpoints. The current networking candidate supports literal loopback and
+private HTTPS with exact RFC1918 IPv4 pins, hostname verification, and
+per-service authentication. Configure identical endpoints and credential
+sources for API and worker processes. Keep model inference ports unpublished
+and authorize the services to process the relevant tenant data. Use the
+[Member 04 networking handover](MEMBER04_MODEL_NETWORKING_HANDOVER.md).
 
 ## Deployment order and commands
 
@@ -56,12 +57,15 @@ repository does not supply a live staging address.
    ```
 
 4. Start V4 from a read-only artifact directory with `TRUSTGATE_MODEL_SHA256`
-   injected from a trusted release record. Set the backend V4 URL to
-   `http://127.0.0.1:8081/predict`. Configure the mandatory Contract 1.0 DLP
+   injected from a trusted release record. Development can use
+   `http://127.0.0.1:8081/predict`. For production, configure an authenticated
+   endpoint for V4 if it is enabled. Configure the mandatory Contract 1.0 DLP
    and Document & RAG endpoints and exact versions, plus the advisory
    Phishing and Behavioral endpoints when supplied. Obtain teammate startup
    commands with their compatible deployment artifacts. No approved commands
-   for those Contract 1.0 services are available in the fetched refs.
+   for those Contract 1.0 services are available in the fetched refs. Load
+   model credentials, private addresses, and CA bundles in both process
+   environments before startup. Use `TRUSTGATE_COMBINED_AI=1` in both.
 
    ```powershell
    Set-Location E:\TrustGate\security-engine\member01_model
@@ -143,7 +147,7 @@ to run after the dependencies are provisioned.
   cookie attributes, handles 409/428 scope conflicts and 429 with
   `Retry-After`, and displays 503 inspection failure without an answer.
 
-## Verification recorded for this candidate
+## Baseline verification before the networking sprint
 
 One complete backend run returned **147 passed, zero failed or skipped**.
 OpenAPI 3.1 validation and route/method smoke checks passed for **44**
@@ -153,3 +157,12 @@ model, scanner and authorization behavior with fixtures. No live migration,
 provider call, antivirus scan, combined deployment or model retraining was
 performed for Tasks 31–32. Production release is blocked by the mandatory
 model contract dependencies and the outstanding live acceptance pass.
+
+## Secure model networking verification
+
+The final backend suite on `feat/secure-model-connectivity` passed **151 tests**,
+including four transport regressions. A local HTTPS fixture on a private IPv4
+address accepted the configured CA, hostname, and key with an injected DNS
+answer. The client rejected the wrong CA and hostname before sending an HTTP
+request. Teammate endpoints, Docker DNS, and the deployed network remain to be
+verified with the [Member 04 handover](MEMBER04_MODEL_NETWORKING_HANDOVER.md).
