@@ -1,5 +1,6 @@
 import { withPasswordPrompt } from "../src/password-prompt.js";
-import { createPostgresPool } from "../src/postgres-accounts.js";
+import { createOrganizationPool } from "../src/postgres-organizations.js";
+import { normalizeEmail, validCredentials } from "../src/local-accounts.js";
 import { createPostgresVault } from "../src/postgres-vault.js";
 import { createPostgresKnowledge } from "../src/postgres-knowledge.js";
 import {
@@ -31,13 +32,24 @@ try {
       if (operation === "slack") keys.slack ||= await secret("Slack bot token: ");
     });
   }
-  pool = createPostgresPool(keys.db);
+  const organization = process.env.TRUSTGATE_ORGANIZATION ?? "default";
+  const slackAdmin = normalizeEmail(process.env.TRUSTGATE_SLACK_ADMIN ??
+    (organization === "default" ? "admin@trustgate.example" : ""));
+  if (operation === "slack" && !validCredentials(slackAdmin, "x")) throw new Error("Set TRUSTGATE_SLACK_ADMIN for this organization.");
+  pool = createOrganizationPool(keys.db, organization);
   pool.on("error", () => console.error("Vault PostgreSQL connection interrupted."));
   let knowledge;
   async function initialize() {
     if (knowledge) return knowledge;
+    if (organization !== "default") {
+      const { rowCount } = await pool.query("SELECT 1 FROM public.trustgate_organizations WHERE slug = $1", [organization]);
+      if (!rowCount) throw new Error("Unknown organization.");
+    }
     await createPostgresVault(pool);
-    knowledge = await createPostgresKnowledge(pool, { embed: process.env.TRUSTGATE_VECTOR_RAG === "1" ? embedLocally : undefined });
+    knowledge = await createPostgresKnowledge(pool, {
+      embed: process.env.TRUSTGATE_VECTOR_RAG === "1" ? embedLocally : undefined,
+      isolatedSchema: organization !== "default"
+    });
     return knowledge;
   }
 
@@ -91,7 +103,7 @@ try {
     const messages = await readSlackMessages({ token: keys.slack, channel: process.argv[3] });
     let imported = 0;
     for (const message of messages) {
-      if (await knowledge.importSlackMessage(message, "admin@trustgate.example")) imported++;
+      if (await knowledge.importSlackMessage(message, slackAdmin)) imported++;
     }
     console.log(`Slack import: ${imported} new messages, ${messages.length - imported} duplicates. New records are confidential and pending scan.`);
   }
@@ -106,6 +118,9 @@ try {
   } else {
     const messages = new Set([
       "Unknown Vault tool.",
+      "Unknown organization.",
+      "Invalid organization.",
+      "Set TRUSTGATE_SLACK_ADMIN for this organization.",
       "Invalid PostgreSQL port.",
       "Invalid Vault polling interval. Set TRUSTGATE_VAULT_POLL_MS to an integer from 1000 to 300000.",
       "Set PGPASSWORD and SLACK_BOT_TOKEN for unattended Slack imports.",

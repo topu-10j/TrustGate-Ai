@@ -13,7 +13,7 @@ const schema = `
   )
 `;
 
-export function createPostgresPool(password, env = process.env) {
+export function createPostgresPool(password, env = process.env, schema) {
   if (typeof password !== "string" || !password) throw new Error("Enter the database password.");
   const port = Number(env.PGPORT || 5432);
   if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error("Invalid PostgreSQL port.");
@@ -23,6 +23,7 @@ export function createPostgresPool(password, env = process.env) {
     user: env.PGUSER || "trustgate_app",
     database: env.PGDATABASE || "trustgate",
     password,
+    ...(schema ? { options: `-c search_path=${schema}` } : {}),
     connectionTimeoutMillis: 5000,
     statement_timeout: 5000,
     max: 5
@@ -47,17 +48,22 @@ export function createPostgresAuthenticator(pool, { network = false, managed = f
   };
 }
 
+export async function initializePostgresAccounts(client, accounts, { network = false } = {}) {
+  await client.query(schema);
+  if (network) await client.query("ALTER TABLE trustgate_accounts ADD COLUMN IF NOT EXISTS password_policy TEXT NOT NULL DEFAULT 'network'");
+  for (const account of accounts) {
+    await client.query(
+      "INSERT INTO trustgate_accounts (email, role, salt, hash) VALUES ($1, $2, $3, $4)",
+      [account.email, account.role, account.salt, account.hash]
+    );
+  }
+}
+
 export async function provisionPostgresAccounts(pool, accounts) {
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
-    await client.query(schema);
-    for (const account of accounts) {
-      await client.query(
-        "INSERT INTO trustgate_accounts (email, role, salt, hash) VALUES ($1, $2, $3, $4)",
-        [account.email, account.role, account.salt, account.hash]
-      );
-    }
+    await initializePostgresAccounts(client, accounts);
     await client.query("COMMIT");
   } catch (error) {
     await client.query("ROLLBACK").catch(() => {});

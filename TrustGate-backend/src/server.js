@@ -78,7 +78,7 @@ async function readJson(req, ...keys) {
   return keys.length === 1 ? input[keys[0]] : input;
 }
 
-function accountSessionToken(req) {
+export function accountSessionToken(req) {
   const values = (req.headers.cookie ?? "").split(";").map((part) => part.trim())
     .filter((part) => part.startsWith(SESSION_COOKIE + "="));
   if (values.length !== 1) return undefined;
@@ -110,6 +110,9 @@ export function createServer({
   authenticate,
   sessionStore,
   accessAdmin,
+  organization,
+  organizationService,
+  mfa,
   accountSource = "local",
   now = Date.now,
   audit = createAuditLog(now),
@@ -133,6 +136,7 @@ export function createServer({
   let activeLogins = 0;
   let activeUploads = 0;
   let activePasswordChanges = 0;
+  const includeCatalog = !organization || organization === "default";
 
   function requirePermission(session, permission) {
     if (!hasPermission(session, permission)) throw new ApiError(403, "ACCESS_DENIED", "Your role cannot perform this action.");
@@ -232,13 +236,13 @@ export function createServer({
     const { email, role, permissions } = session;
     const id = await useHistory(() => history.save({ email, role, mode, question, answer, vaultIds, catalogIds,
       ...(permissions ? { permissions } : {}),
-      allowedCatalogIds: mode === "enterprise" ? readableCatalogIds(role, permissions) : [] }));
+      allowedCatalogIds: mode === "enterprise" && includeCatalog ? readableCatalogIds(role, permissions) : [] }));
     if (!id) throw new ApiError(403, "ACCESS_DENIED", "Your account or source permissions changed.");
     return id;
   }
 
   // One process-local limit is sufficient for the loopback-only login milestone.
-  async function checkLogin(email, password) {
+  async function checkLogin(email, password, verifier = authenticate) {
     const time = now();
     if (time - loginWindowStart >= LOGIN_WINDOW_MS) {
       loginWindowStart = time;
@@ -250,7 +254,7 @@ export function createServer({
     loginAttempts += 1;
     activeLogins += 1;
     try {
-      return await authenticate(email, password);
+      return await verifier(email, password);
     } finally {
       activeLogins -= 1;
     }
@@ -312,6 +316,23 @@ export function createServer({
         : "Select a demo role to start a new session.");
     }
     return session;
+  }
+
+  async function verifyMfa(service, account, input, action) {
+    if (!service) return {};
+    if (input.otp !== undefined && input.recoveryCode !== undefined) {
+      throw new ApiError(400, "INVALID_MFA_INPUT", "Provide one verification code.");
+    }
+    let result;
+    try { result = await (action === "start" ? service.start(account) : service.verify(account, input, action)); }
+    catch { throw new ApiError(503, "MFA_UNAVAILABLE", "Multi-factor verification is temporarily unavailable."); }
+    const { status, ...payload } = result;
+    if (status === "ok") return payload;
+    if (status === "required") throw new ApiError(401, "MFA_REQUIRED", "Enter an authenticator or recovery code.");
+    if (status === "limited") throw new ApiError(429, "MFA_RATE_LIMIT", "Try verification again shortly.");
+    if (status === "conflict") throw new ApiError(409, "MFA_ALREADY_ENABLED", "Multi-factor authentication is already enabled.");
+    if (status === "unavailable") throw new ApiError(503, "MFA_UNAVAILABLE", "Multi-factor verification is temporarily unavailable.");
+    throw new ApiError(401, "INVALID_MFA", "Multi-factor verification failed.");
   }
 
   async function scanOrThrow(text) {
@@ -441,7 +462,7 @@ export function createServer({
       addWarning("input", contextScan);
       contextClean = Boolean(historyContent(lookup, contextScan));
       lookup = usableMasked(contextScan);
-      if (findRequestedRecords(lookup).some(({ access }) => !canRead(role, access, session.permissions))) {
+      if (includeCatalog && findRequestedRecords(lookup).some(({ access }) => !canRead(role, access, session.permissions))) {
         await useAudit(() => audit.record({ role, decision: "denied", reasonCode: "ACCESS_DENIED" }));
         throw new ApiError(403, "ACCESS_DENIED", "Your demo role cannot access the requested information.");
       }
@@ -508,6 +529,9 @@ export function createServer({
       }
       configureCors(req, res, origins, loginMode, vaultEnabled, historyEnabled);
       const path = req.url.split("?")[0];
+      const mfaAction = mfa && /^\/api\/auth\/mfa\/(start|confirm|disable)$/.exec(path)?.[1];
+      const switchPath = organizationService && path === "/api/auth/organization";
+      if (mfaAction || switchPath || (mfa && path === "/api/auth/login")) res.setHeader("Cache-Control", "no-store");
       const adminMatch = accessAdmin && /^\/api\/admin\/(users|roles)(?:\/([^/]+)(\/password-reset)?)?$/.exec(path);
       const vaultMatch = vaultEnabled ? vaultItem.exec(path) : null;
       const isVaultPath = vaultEnabled && (path === vaultCollection || path === "/api/documents" || path === "/api/admin/account-scopes" || Boolean(vaultMatch));
@@ -521,7 +545,7 @@ export function createServer({
       const chatResetPath = hasKnowledge && path === "/api/chat/reset";
       const historyMatch = historyEnabled ? /^\/api\/chat\/history\/([a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})$/i.exec(path) : null;
       const historyPath = historyEnabled && (path === "/api/chat/history" || Boolean(historyMatch));
-      if (req.method === "OPTIONS" && (supportedPaths.includes(path) || isVaultPath || incidentPath || chatResetPath || historyPath || adminMatch)) {
+      if (req.method === "OPTIONS" && (supportedPaths.includes(path) || isVaultPath || incidentPath || chatResetPath || historyPath || adminMatch || mfaAction || switchPath)) {
         res.writeHead(204);
         return res.end();
       }
@@ -531,8 +555,37 @@ export function createServer({
       }
       if (adminMatch) return await adminRoute(req, res, ...adminMatch.slice(1));
 
+      if (mfaAction && req.method === "POST") {
+        const session = await requireSession(req);
+        const input = mfaAction === "start" ? { password: await readJson(req, "password") }
+          : await readJson(req, "password", "otp?", "recoveryCode?");
+        const account = validCredentials(session.email, input.password) && await checkLogin(session.email, input.password);
+        if (!account || account.version !== session.version) throw new ApiError(401, "INVALID_CREDENTIALS", "Reauthentication failed.");
+        if (mfaAction === "confirm" && input.recoveryCode !== undefined) throw new ApiError(400, "INVALID_MFA_INPUT", "Use an authenticator code.");
+        const payload = await verifyMfa(mfa, account, input, mfaAction);
+        if (mfaAction !== "start") res.setHeader("Set-Cookie", sessionCookie("", 0, secureCookies));
+        return sendJson(res, 200, payload);
+      }
+
+      if (switchPath && req.method === "POST") {
+        const current = await requireSession(req);
+        const input = await readJson(req, "organization", "password", "otp?", "recoveryCode?");
+        const target = organizationService(input.organization);
+        const account = target && validCredentials(current.email, input.password) &&
+          await checkLogin(current.email, input.password, target.authenticate);
+        if (!account) throw new ApiError(403, "ACCESS_DENIED", "Organization membership could not be verified.");
+        await verifyMfa(target.mfa, account, input, "login");
+        await revalidateSession(current);
+        const token = randomBytes(32).toString("base64url");
+        await useSessions(() => target.sessionStore.create(token,
+          { ...account, expiresAt: now() + SESSION_TTL_MS, chatRevision: 0 }, SESSION_LIMIT, undefined,
+          { organization, token: current.token, email: current.email, version: current.version }));
+        res.setHeader("Set-Cookie", sessionCookie(token, SESSION_TTL_MS / 1000, secureCookies));
+        return sendJson(res, 200, { user: { email: account.email, role: account.role }, organization: input.organization });
+      }
+
       if (loginMode && req.method === "POST" && path === "/api/auth/login") {
-        const input = await readJson(req, "email", "password");
+        const input = await readJson(req, "email", "password", ...(mfa ? ["otp?", "recoveryCode?"] : []));
         const email = normalizeEmail(input.email);
         if (!validCredentials(email, input.password)) {
           throw new ApiError(400, "INVALID_CREDENTIALS_FORMAT", "Enter a valid email and password.");
@@ -541,15 +594,16 @@ export function createServer({
         if (!account) {
           throw new ApiError(401, "INVALID_CREDENTIALS", "Email or password is incorrect.");
         }
+        await verifyMfa(mfa, account, input, "login");
         const previous = accountSessionToken(req);
         const token = await issueSession(account.role, account.email, previous, account.version);
         res.setHeader("Set-Cookie", sessionCookie(token, SESSION_TTL_MS / 1000, secureCookies));
-        return sendJson(res, 200, { user: { email: account.email, role: account.role } });
+        return sendJson(res, 200, { user: { email: account.email, role: account.role }, ...(organization ? { organization } : {}) });
       }
 
       if (loginMode && req.method === "GET" && path === "/api/auth/me") {
         const { email, role } = await requireSession(req);
-        return sendJson(res, 200, { user: { email, role } });
+        return sendJson(res, 200, { user: { email, role }, ...(organization ? { organization } : {}) });
       }
 
       if (loginMode && req.method === "POST" && path === "/api/auth/logout") {
@@ -575,7 +629,7 @@ export function createServer({
           const chatMode = modes[0];
           const entries = await useHistory(() => history.list({ email, role, mode: chatMode,
             ...(permissions ? { permissions } : {}),
-            allowedCatalogIds: chatMode === "enterprise" ? readableCatalogIds(role, permissions) : [] }));
+            allowedCatalogIds: chatMode === "enterprise" && includeCatalog ? readableCatalogIds(role, permissions) : [] }));
           if (accessAdmin) await revalidateSession(session);
           return sendJson(res, 200, { history: entries });
         }
@@ -763,7 +817,7 @@ export function createServer({
           if (!hasKnowledge) throw new ApiError(503, "GENERAL_CHAT_UNAVAILABLE", "General chat requires integrated login mode.");
           return await generalChat(res, session, question);
         }
-        const matches = findRequestedRecords(question);
+        const matches = includeCatalog ? findRequestedRecords(question) : [];
         if (matches.some(({ access }) => !canRead(role, access, session.permissions))) {
           await useAudit(() => audit.record({ role, decision: "denied", reasonCode: "ACCESS_DENIED" }));
           throw new ApiError(403, "ACCESS_DENIED", "Your demo role cannot access the requested information.");

@@ -1,3 +1,4 @@
+import { createServer as createHttpServer } from "node:http";
 import { createServer } from "./server.js";
 import { loadLocalAuthenticator } from "./local-accounts.js";
 import { deploymentConfig } from "./deployment.js";
@@ -29,6 +30,9 @@ if ((loginMode && postgresMode) || (geminiMode && openaiMode)) {
   process.exit(1);
 }
 let pool;
+const tenantPools = [];
+const tenants = new Map();
+let directory;
 if (loginMode) {
   try {
     options.authenticate = await loadLocalAuthenticator();
@@ -45,36 +49,32 @@ if (postgresMode) {
     process.exit(1);
   });
   const { withPasswordPrompt } = await import("./password-prompt.js");
-  const { createPostgresAuditLog } = await import("./postgres-audit.js");
-  const { createPostgresVault } = await import("./postgres-vault.js");
-  const { createPostgresSessionStore } = await import("./postgres-sessions.js");
-  const { createPostgresAccessAdmin } = await import("./postgres-access-admin.js");
+  const { createOrganizationDirectory, createOrganizationPool } = await import("./postgres-organizations.js");
+  const { organizationBackend } = await import("./organization-backend.js");
   try {
     const password = process.env.PGPASSWORD || await withPasswordPrompt(
       (secret) => secret("Database password for trustgate_app: ")
     );
-    pool = postgres.createPostgresPool(password);
+    pool = createOrganizationPool(password, "default");
+    tenantPools.push(pool);
     pool.on("error", () => console.error("PostgreSQL connection interrupted."));
-    await postgres.verifyPostgresSchema(pool);
-    if (options.secureCookies) await postgres.requireNetworkAccounts(pool);
-    options.sessionStore = await createPostgresSessionStore(pool, { network: options.secureCookies, managed: true });
-    options.audit = await createPostgresAuditLog(pool);
-    options.vault = await createPostgresVault(pool);
-    if (integrated) {
-      const { createPostgresKnowledge } = await import("./postgres-knowledge.js");
-      const embed = process.env.TRUSTGATE_VECTOR_RAG === "1"
-        ? (await import("./local-embeddings.js")).embedLocally : undefined;
-      options.knowledge = await createPostgresKnowledge(pool, { embed });
-      const { createPostgresChatHistory } = await import("./postgres-chat-history.js");
-      options.history = await createPostgresChatHistory(pool);
+    directory = await createOrganizationDirectory(pool);
+    const embed = process.env.TRUSTGATE_VECTOR_RAG === "1"
+      ? (await import("./local-embeddings.js")).embedLocally : undefined;
+    for (const organization of await directory.list()) {
+      const database = organization === "default" ? pool : createOrganizationPool(password, organization);
+      if (database !== pool) {
+        tenantPools.push(database);
+        database.on("error", () => console.error("PostgreSQL connection interrupted."));
+      }
+      tenants.set(organization, await organizationBackend(database, {
+        organization, network: options.secureCookies, integrated, embed
+      }));
     }
-    options.accessAdmin = await createPostgresAccessAdmin(pool);
-    options.authenticate = postgres.createPostgresAuthenticator(pool, { network: options.secureCookies, managed: true });
-    options.accountSource = "postgres";
   } catch (error) {
-    console.error((error.message === "Run this command in an interactive terminal." || ["VECTOR_NOT_AVAILABLE", "NETWORK_PASSWORDS_REQUIRED"].includes(error.code))
+    console.error((error.message === "Run this command in an interactive terminal." || ["VECTOR_NOT_AVAILABLE", "NETWORK_PASSWORDS_REQUIRED", "INVALID_MFA_KEY"].includes(error.code))
       ? error.message : postgres.postgresErrorMessage(error));
-    await pool?.end();
+    await Promise.allSettled(tenantPools.map(database => database.end()));
     process.exit(1);
   }
 }
@@ -91,7 +91,7 @@ if (geminiMode) {
     }
   } catch (error) {
     console.error(error.code === "ABORT_ERR" ? "Cancelled." : error.message);
-    await pool?.end();
+    await Promise.allSettled(tenantPools.map(database => database.end()));
     process.exit(1);
   }
 }
@@ -103,19 +103,29 @@ if (openaiMode) {
     Object.assign(options, createOpenAIProviders({ apiKey: key, model: process.env.TRUSTGATE_OPENAI_MODEL }));
   } catch (error) {
     console.error(error.code === "ABORT_ERR" ? "Cancelled." : error.message);
-    await pool?.end();
+    await Promise.allSettled(tenantPools.map(database => database.end()));
     process.exit(1);
   }
 }
-const server = createServer(options);
-if (pool) server.once("close", () => { void pool.end(); });
+let server;
+if (directory) {
+  const { organizationRequestHandler } = await import("./organization-backend.js");
+  const organizationService = tenant => tenants.get(tenant);
+  const handlers = new Map([...tenants].map(([tenant, backend]) => [
+    tenant, createServer({ ...options, ...backend, organizationService }).listeners("request")[0]
+  ]));
+  server = createHttpServer(organizationRequestHandler(directory, handlers));
+  server.once("close", () => { void Promise.allSettled(tenantPools.map(database => database.end())); });
+} else {
+  server = createServer(options);
+}
 
 server.on("error", (error) => {
   console.error(error.code === "EADDRINUSE"
     ? `Port ${port} is already in use. Set PORT to a different port.`
     : `Could not start TrustGate: ${error.message}`);
   process.exitCode = 1;
-  if (pool) void pool.end();
+  void Promise.allSettled(tenantPools.map(database => database.end()));
 });
 
 server.listen(port, bindHost, () => {

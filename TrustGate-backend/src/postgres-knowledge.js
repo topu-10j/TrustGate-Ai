@@ -38,7 +38,7 @@ function toVector(values) {
   return JSON.stringify(values);
 }
 
-export async function createPostgresKnowledge(pool, { embed } = {}) {
+export async function createPostgresKnowledge(pool, { embed, isolatedSchema = false } = {}) {
   await pool.query(`
     ALTER TABLE trustgate_vault_documents
       ADD COLUMN IF NOT EXISTS scan_retry_at TIMESTAMPTZ;
@@ -69,14 +69,23 @@ export async function createPostgresKnowledge(pool, { embed } = {}) {
     )
   `);
 
+  let vectorType = "vector";
+  let vectorDistance = "<=>";
   if (embed) {
-    const extension = await pool.query("SELECT 1 FROM pg_extension WHERE extname = 'vector'");
+    const extension = await pool.query(isolatedSchema
+      ? "SELECT n.nspname FROM pg_extension e JOIN pg_namespace n ON n.oid = e.extnamespace WHERE e.extname = 'vector'"
+      : "SELECT 1 FROM pg_extension WHERE extname = 'vector'");
     if (!extension.rowCount) {
       const error = new Error("Enable pgvector in the TrustGate database first.");
       error.code = "VECTOR_NOT_AVAILABLE";
       throw error;
     }
-    await pool.query("ALTER TABLE trustgate_vault_chunks ADD COLUMN IF NOT EXISTS embedding vector(384)");
+    if (isolatedSchema) {
+      const schema = '"' + extension.rows[0].nspname.replaceAll('"', '""') + '"';
+      vectorType = `${schema}.vector`;
+      vectorDistance = `OPERATOR(${schema}.<=>)`;
+    }
+    await pool.query(`ALTER TABLE trustgate_vault_chunks ADD COLUMN IF NOT EXISTS embedding ${vectorType}(384)`);
   }
 
   const incidentFields = `id::text, occurred_at AS timestamp, type, severity, actor_role AS role, status, document_id AS "documentId"`;
@@ -152,7 +161,7 @@ export async function createPostgresKnowledge(pool, { embed } = {}) {
         } else if (vectors) {
           await client.query(`
             INSERT INTO trustgate_vault_chunks (document_id, ordinal, body, embedding)
-            SELECT $1, ordinal - 1, body, vector_text::vector
+            SELECT $1, ordinal - 1, body, vector_text::${vectorType}
             FROM unnest($2::text[], $3::text[]) WITH ORDINALITY AS parts(body, vector_text, ordinal)
           `, [document.id, chunks, vectors]);
         } else {
@@ -171,7 +180,7 @@ export async function createPostgresKnowledge(pool, { embed } = {}) {
       if (!terms.length || !allowed.length) return [];
       const vector = embed ? toVector((await embed("query", [question]))[0]) : null;
       // Access and scan conditions are applied in the same DB query that selects excerpts.
-      const vectorRank = vector ? `COALESCE(1 - (c.embedding <=> $4::vector), 0)` : "0";
+      const vectorRank = vector ? `COALESCE(1 - (c.embedding ${vectorDistance} $4::${vectorType}), 0)` : "0";
       const result = await pool.query(`
         SELECT ${projection}, rank.score
         FROM trustgate_vault_chunks c
@@ -255,7 +264,8 @@ export async function createPostgresKnowledge(pool, { embed } = {}) {
           INSERT INTO trustgate_vault_documents
             (id, title, filename, mime_type, size_bytes, sha256, content, access_level, uploaded_by)
           SELECT $1, $2, 'slack-message.txt', 'text/plain', $3, $4, $5, 'confidential', email
-          FROM trustgate_accounts WHERE email = $6 AND role = 'admin'
+          FROM trustgate_accounts a WHERE email = $6 AND role = 'admin'
+            AND COALESCE((to_jsonb(a)->>'active')::boolean, true)
         `, [id, title, content.length, createHash("sha256").update(content).digest("hex"), content, adminEmail]);
         await client.query("INSERT INTO trustgate_slack_imports (source_key, document_id) VALUES ($1, $2)", [sourceKey, id]);
         return true;

@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { organizationSchema } from "./postgres-organizations.js";
 
 const SESSION_LIMIT_LOCK_KEY = 54_665_084;
 
@@ -30,12 +31,12 @@ function sessionFromRow(row) {
   };
 }
 
-export async function createPostgresSessionStore(pool, { network = false, managed = false } = {}) {
+export async function createPostgresSessionStore(pool, { network = false, managed = false, organization } = {}) {
   await pool.query(schema);
   await pool.query("DELETE FROM trustgate_sessions WHERE expires_at <= clock_timestamp()");
 
   return {
-    async create(token, session, limit, previous) {
+    async create(token, session, limit, previous, source) {
       const client = await pool.connect();
       let discard = false;
       try {
@@ -43,7 +44,7 @@ export async function createPostgresSessionStore(pool, { network = false, manage
         if (managed) {
           await client.query("SELECT pg_advisory_xact_lock(18473, 3)");
           const { rowCount } = await client.query(
-            "SELECT 1 FROM trustgate_accounts WHERE email = $1 AND active AND role = $2 AND version = $3",
+            "SELECT 1 FROM trustgate_accounts WHERE email = $1 AND active AND role = $2 AND version = $3 FOR UPDATE",
             [session.email, session.role, session.version]
           );
           if (!rowCount) throw Object.assign(new Error("Account changed during sign-in."), { code: "ACCOUNT_CHANGED" });
@@ -59,6 +60,19 @@ export async function createPostgresSessionStore(pool, { network = false, manage
           error.code = "SESSION_LIMIT";
           throw error;
         }
+        if (source) {
+          const schema = organizationSchema(source.organization);
+          const member = await client.query(`
+            SELECT 1 FROM ${schema}.trustgate_accounts WHERE email = $1 AND active AND version = $2 FOR UPDATE
+          `, [source.email, source.version]);
+          const revoked = member.rowCount && await client.query(`
+            DELETE FROM ${schema}.trustgate_sessions
+            WHERE token_hash = $1 AND email = $2 AND expires_at > clock_timestamp()
+          `, [hashToken(source.token), source.email]);
+          if (!revoked?.rowCount) throw Object.assign(new Error("Source session changed."), { code: "ACCOUNT_CHANGED" });
+          await client.query("DELETE FROM public.trustgate_session_routes WHERE token_hash = $1 AND organization = $2",
+            [hashToken(source.token), source.organization]);
+        }
         await client.query(`
           INSERT INTO trustgate_sessions
             (token_hash, email, role, expires_at, chat_revision, last_question)
@@ -71,6 +85,17 @@ export async function createPostgresSessionStore(pool, { network = false, manage
           session.chatRevision,
           session.lastQuestion ?? null
         ]);
+        if (organization) {
+          await client.query("DELETE FROM public.trustgate_session_routes WHERE expires_at <= clock_timestamp()");
+          if (previous) {
+            await client.query("DELETE FROM public.trustgate_session_routes WHERE token_hash = $1 AND organization = $2",
+              [hashToken(previous), organization]);
+          }
+          await client.query(`
+            INSERT INTO public.trustgate_session_routes (token_hash, organization, expires_at)
+            VALUES ($1, $2, to_timestamp($3::double precision / 1000))
+          `, [hashToken(token), organization, session.expiresAt]);
+        }
         await client.query("COMMIT");
       } catch (error) {
         await client.query("ROLLBACK").catch(() => { discard = true; });
