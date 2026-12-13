@@ -30,7 +30,7 @@ test("organization routing ignores client tenant overrides on protected requests
     assert.deepEqual(await response.json(), { documents: [{ id: "same-id", title: expected }] });
   }
   const scopedPool = createOrganizationPool("synthetic", "north");
-  assert.equal(scopedPool.options.options, "-c search_path=trustgate_org_north");
+  assert.equal(scopedPool.options.options, "-c search_path=trustgate_org_north,pg_temp");
   await scopedPool.end();
   assert.throws(() => createOrganizationPool("synthetic", "north,public"));
 });

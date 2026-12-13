@@ -14,7 +14,7 @@ export class AccessAdminError extends Error {
 const conflict = () => new AccessAdminError(409, "STALE_VERSION", "Reload the record before applying changes.");
 const missing = () => new AccessAdminError(404, "RECORD_NOT_FOUND", "The requested record was not found.");
 
-export async function createPostgresAccessAdmin(pool) {
+export async function createPostgresAccessAdmin(pool, { migrate = true } = {}) {
   async function transaction(work) {
     const client = await pool.connect();
     let discard = false;
@@ -33,7 +33,7 @@ export async function createPostgresAccessAdmin(pool) {
     }
   }
 
-  await transaction(async client => {
+  if (migrate) await transaction(async client => {
     await client.query(`
       CREATE TABLE IF NOT EXISTS trustgate_roles (
         name TEXT PRIMARY KEY CHECK (name ~ '^[a-z][a-z0-9_-]{0,31}$'),

@@ -4,7 +4,7 @@ const hostname = /^[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?(?::\d{1,5})?$/i;
 export function deploymentConfig(env, postgresMode) {
   const bindHost = env.TRUSTGATE_BIND_HOST || "127.0.0.1";
   if (bindHost !== "0.0.0.0" && !loopback.includes(bindHost)) throw new Error("Invalid TRUSTGATE_BIND_HOST.");
-  const secureCookies = bindHost === "0.0.0.0" || env.TRUSTGATE_SECURE_COOKIES === "1";
+  const secureCookies = bindHost === "0.0.0.0" || env.TRUSTGATE_SECURE_COOKIES === "1" || env.NODE_ENV === "production";
   const allowedHosts = (env.TRUSTGATE_ALLOWED_HOSTS || "").split(",").map((host) => host.trim().toLowerCase()).filter(Boolean);
   const front = (env.FRONTEND_ORIGIN || "").split(",").map((origin) => origin.trim()).filter(Boolean);
   if (allowedHosts.some((host) => !hostname.test(host))) throw new Error("Invalid TRUSTGATE_ALLOWED_HOSTS.");

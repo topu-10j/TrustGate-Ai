@@ -31,8 +31,8 @@ function sessionFromRow(row) {
   };
 }
 
-export async function createPostgresSessionStore(pool, { network = false, managed = false, organization } = {}) {
-  await pool.query(schema);
+export async function createPostgresSessionStore(pool, { network = false, managed = false, organization, migrate = true } = {}) {
+  if (migrate) await pool.query(schema);
   await pool.query("DELETE FROM trustgate_sessions WHERE expires_at <= clock_timestamp()");
 
   return {

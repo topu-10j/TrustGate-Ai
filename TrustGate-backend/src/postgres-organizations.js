@@ -4,8 +4,8 @@ import { createPostgresPool } from "./postgres-accounts.js";
 export const validOrganization = value => typeof value === "string" && /^[a-z][a-z0-9_]{0,29}$/.test(value);
 export const tokenHash = token => createHash("sha256").update(token).digest("hex");
 
-export async function createOrganizationDirectory(pool) {
-  await pool.query(`
+export async function createOrganizationDirectory(pool, { migrate = true } = {}) {
+  if (migrate) await pool.query(`
     CREATE TABLE IF NOT EXISTS public.trustgate_organizations (
       slug TEXT PRIMARY KEY CHECK (slug ~ '^[a-z][a-z0-9_]{0,29}$'),
       name TEXT NOT NULL
@@ -42,6 +42,6 @@ export function organizationSchema(organization) {
   return organization === "default" ? "public" : `trustgate_org_${organization}`;
 }
 
-export function createOrganizationPool(password, organization) {
-  return createPostgresPool(password, process.env, organizationSchema(organization));
+export function createOrganizationPool(password, organization, { env = process.env, tlsRequired = false } = {}) {
+  return createPostgresPool(password, env, organizationSchema(organization), tlsRequired);
 }

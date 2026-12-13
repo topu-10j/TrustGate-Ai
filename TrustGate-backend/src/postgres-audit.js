@@ -1,7 +1,7 @@
 import { MAX_EVENTS } from "./audit.js";
 
-export async function createPostgresAuditLog(pool, now = Date.now) {
-  await pool.query(`
+export async function createPostgresAuditLog(pool, now = Date.now, { migrate = true } = {}) {
+  if (migrate) await pool.query(`
     CREATE TABLE IF NOT EXISTS trustgate_audit_events (
       id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
       occurred_at TIMESTAMPTZ NOT NULL,

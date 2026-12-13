@@ -1,4 +1,5 @@
 import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import { readFileSync } from "node:fs";
 
 const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
 const period = 30_000;
@@ -35,12 +36,22 @@ function matchingStep(secret, otp, previous, time) {
   return null;
 }
 
-export async function createPostgresMfa(pool, { organization = "default", key = process.env.TRUSTGATE_MFA_KEY, now = Date.now } = {}) {
+export async function createPostgresMfa(pool, {
+  organization = "default", key = process.env.TRUSTGATE_MFA_KEY, keyFile = process.env.TRUSTGATE_MFA_KEY_FILE, now = Date.now, migrate = true
+} = {}) {
+  if (keyFile) {
+    try {
+      if (key !== undefined) throw new Error();
+      key = readFileSync(keyFile, "utf8").trim();
+    } catch {
+      throw Object.assign(new Error("Provide one readable MFA key file or TRUSTGATE_MFA_KEY."), { code: "INVALID_MFA_KEY" });
+    }
+  }
   const encryptionKey = key === undefined ? null : Buffer.from(key, "base64");
   if (encryptionKey && (encryptionKey.length !== 32 || encryptionKey.toString("base64") !== key)) {
     throw Object.assign(new Error("TRUSTGATE_MFA_KEY must contain a base64-encoded 32-byte key."), { code: "INVALID_MFA_KEY" });
   }
-  await pool.query(`
+  if (migrate) await pool.query(`
     CREATE TABLE IF NOT EXISTS trustgate_mfa (
       email TEXT PRIMARY KEY REFERENCES trustgate_accounts(email) ON DELETE CASCADE,
       enabled_secret TEXT, pending_secret TEXT, pending_until BIGINT,

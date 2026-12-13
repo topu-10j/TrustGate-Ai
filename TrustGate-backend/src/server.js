@@ -13,6 +13,7 @@ import { readVaultUpload, validateDocumentMetadata, VaultInputError } from "./va
 import { citedDocuments, fallbackGroundedAnswer, followUpQuery, groundedSources, shouldBlockChatScan } from "./grounded-chat.js";
 import { streamAlerts } from "./alert-stream.js";
 import { normalizedScopes } from "./document-scopes.js";
+import { clientAddress, httpOptions, requestGroup, securityHeaders } from "./api-security.js";
 
 const BODY_LIMIT = 8 * 1024;
 const SESSION_TTL_MS = 30 * 60 * 1000;
@@ -92,6 +93,13 @@ function sessionCookie(token, maxAge, secureCookies) {
 
 function configureCors(req, res, allowedOrigins, loginMode, vaultEnabled, historyEnabled) {
   const origin = req.headers.origin;
+  if (!origin && loginMode && !["GET", "HEAD", "OPTIONS"].includes(req.method)) {
+    let refererOrigin;
+    try { if (req.headers.referer) refererOrigin = new URL(req.headers.referer).origin; } catch {}
+    if (req.headers.referer ? !allowedOrigins.has(refererOrigin) : req.headers["sec-fetch-site"] === "cross-site") {
+      throw new ApiError(403, "ORIGIN_NOT_ALLOWED", "This browser origin is not allowed.");
+    }
+  }
   if (!origin) return;
   if (!allowedOrigins.has(origin)) {
     throw new ApiError(403, "ORIGIN_NOT_ALLOWED", "This browser origin is not allowed.");
@@ -99,6 +107,7 @@ function configureCors(req, res, allowedOrigins, loginMode, vaultEnabled, histor
   res.setHeader("Access-Control-Allow-Origin", origin);
   res.setHeader("Access-Control-Allow-Methods", "GET, POST" + (vaultEnabled ? ", PATCH" : "") + (historyEnabled ? ", DELETE" : "") + ", OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization, Last-Event-ID");
+  res.setHeader("Access-Control-Expose-Headers", "Retry-After");
   if (loginMode) res.setHeader("Access-Control-Allow-Credentials", "true");
 }
 
@@ -113,6 +122,9 @@ export function createServer({
   organization,
   organizationService,
   mfa,
+  rateLimiter,
+  trustedProxies = new Set(),
+  hardenedScopes = false,
   accountSource = "local",
   now = Date.now,
   audit = createAuditLog(now),
@@ -136,6 +148,7 @@ export function createServer({
   let activeLogins = 0;
   let activeUploads = 0;
   let activePasswordChanges = 0;
+  let activeChats = 0;
   const includeCatalog = !organization || organization === "default";
 
   function requirePermission(session, permission) {
@@ -242,16 +255,26 @@ export function createServer({
   }
 
   // One process-local limit is sufficient for the loopback-only login milestone.
+  async function limitRequest(res, group, fields) {
+    let allowed;
+    try { allowed = await rateLimiter({ group, organization, ...fields }); }
+    catch { throw new ApiError(503, "RATE_LIMIT_UNAVAILABLE", "Request verification is temporarily unavailable."); }
+    if (!allowed) {
+      res.setHeader("Retry-After", "60");
+      throw new ApiError(429, "RATE_LIMITED", "Too many requests. Try again shortly.");
+    }
+  }
+
   async function checkLogin(email, password, verifier = authenticate) {
     const time = now();
     if (time - loginWindowStart >= LOGIN_WINDOW_MS) {
       loginWindowStart = time;
       loginAttempts = 0;
     }
-    if (loginAttempts >= LOGIN_ATTEMPT_LIMIT || activeLogins >= MAX_CONCURRENT_LOGINS) {
+    if ((!rateLimiter && loginAttempts >= LOGIN_ATTEMPT_LIMIT) || activeLogins >= MAX_CONCURRENT_LOGINS) {
       throw new ApiError(429, "LOGIN_RATE_LIMIT", "Too many login attempts. Try again shortly.");
     }
-    loginAttempts += 1;
+    if (!rateLimiter) loginAttempts += 1;
     activeLogins += 1;
     try {
       return await verifier(email, password);
@@ -516,10 +539,9 @@ export function createServer({
       ...(historyEnabled ? { historyId } : {}) });
   }
 
-  return createHttpServer({ requestTimeout: 15_000 }, async (req, res) => {
-    res.setHeader("Cache-Control", "no-store");
-    res.setHeader("X-Content-Type-Options", "nosniff");
-    res.setHeader("Vary", "Origin");
+  return createHttpServer(httpOptions, async (req, res) => {
+    securityHeaders(res, secureCookies);
+    let processingChat = false;
 
     try {
       // The supplied CLI listens on loopback. Reject unexpected Host headers as well.
@@ -529,6 +551,14 @@ export function createServer({
       }
       configureCors(req, res, origins, loginMode, vaultEnabled, historyEnabled);
       const path = req.url.split("?")[0];
+      const group = requestGroup(req.method, path);
+      if (rateLimiter && group) {
+        await limitRequest(res, group, { client: clientAddress(req, trustedProxies) });
+        if (group !== "login" && path !== "/api/auth/logout") {
+          const session = await getSession(accountSessionToken(req));
+          if (session?.email) await limitRequest(res, group, { account: session.email });
+        }
+      }
       const mfaAction = mfa && /^\/api\/auth\/mfa\/(start|confirm|disable)$/.exec(path)?.[1];
       const switchPath = organizationService && path === "/api/auth/organization";
       if (mfaAction || switchPath || (mfa && path === "/api/auth/login")) res.setHeader("Cache-Control", "no-store");
@@ -571,6 +601,9 @@ export function createServer({
         const current = await requireSession(req);
         const input = await readJson(req, "organization", "password", "otp?", "recoveryCode?");
         const target = organizationService(input.organization);
+        if (rateLimiter && target && input.organization !== organization) {
+          await limitRequest(res, "mfa", { account: current.email, organization: input.organization });
+        }
         const account = target && validCredentials(current.email, input.password) &&
           await checkLogin(current.email, input.password, target.authenticate);
         if (!account) throw new ApiError(403, "ACCESS_DENIED", "Organization membership could not be verified.");
@@ -590,6 +623,7 @@ export function createServer({
         if (!validCredentials(email, input.password)) {
           throw new ApiError(400, "INVALID_CREDENTIALS_FORMAT", "Enter a valid email and password.");
         }
+        if (rateLimiter) await limitRequest(res, "login", { account: email });
         const account = await checkLogin(email, input.password);
         if (!account) {
           throw new ApiError(401, "INVALID_CREDENTIALS", "Email or password is incorrect.");
@@ -712,6 +746,7 @@ export function createServer({
           const scopes = normalizedScopes(input.scopes);
           if (!scopes) throw new ApiError(400, "INVALID_SCOPES", "Use valid department and project codes.");
           if (accessAdmin) {
+            if (hardenedScopes && input.version === undefined) throw new ApiError(428, "VERSION_REQUIRED", "Provide the current scope version.");
             if (input.version !== undefined && !validVersion(input.version)) throw new ApiError(400, "INVALID_VERSION", "Provide a valid scope version.");
             const version = input.version ?? await accessAdmin.getDocumentScopeVersion(vaultMatch[1]);
             if (version === undefined) throw new ApiError(404, "DOCUMENT_NOT_FOUND", "Document not found.");
@@ -738,6 +773,7 @@ export function createServer({
           const scopes = normalizedScopes(input.scopes);
           if (!scopes || !validCredentials(account, "x")) throw new ApiError(400, "INVALID_SCOPES", "Use an account email and valid department and project codes.");
           if (accessAdmin) {
+            if (hardenedScopes && input.version === undefined) throw new ApiError(428, "VERSION_REQUIRED", "Provide the current account version.");
             if (input.version !== undefined && !validVersion(input.version)) throw new ApiError(400, "INVALID_VERSION", "Provide a valid account version.");
             const version = input.version ?? await accessAdmin.getUserVersion(account);
             if (version === undefined) throw new ApiError(404, "ACCOUNT_NOT_FOUND", "Account not found.");
@@ -802,6 +838,9 @@ export function createServer({
 
       if (req.method === "POST" && path === "/api/chat") {
         const session = await requireSession(req);
+        if (activeChats >= 8) throw new ApiError(429, "CHAT_BUSY", "Too many concurrent chats. Try again shortly.");
+        activeChats++;
+        processingChat = true;
         const { role, chatRevision, lastQuestion } = session;
         const { message: value, mode: chatMode = "enterprise" } = await readJson(req, "message", "mode?");
         if (!["general", "enterprise"].includes(chatMode)) {
@@ -850,6 +889,8 @@ export function createServer({
         return sendJson(res, error.status, { code: error.code, message: error.message });
       }
       return sendJson(res, 500, { code: "INTERNAL_ERROR", message: "Something went wrong." });
+    } finally {
+      if (processingChat) activeChats--;
     }
   });
 }

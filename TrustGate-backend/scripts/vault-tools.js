@@ -10,6 +10,8 @@ import {
 } from "../src/vault-scheduler.js";
 import { readSlackMessages } from "../src/slack-reader.js";
 import { embedLocally } from "../src/local-embeddings.js";
+import { verifyMigration, verifyRuntimePrivileges } from "../src/database-hardening.js";
+import { postgresErrorMessage } from "../src/postgres-accounts.js";
 
 let pool;
 let stop;
@@ -36,19 +38,23 @@ try {
   const slackAdmin = normalizeEmail(process.env.TRUSTGATE_SLACK_ADMIN ??
     (organization === "default" ? "admin@trustgate.example" : ""));
   if (operation === "slack" && !validCredentials(slackAdmin, "x")) throw new Error("Set TRUSTGATE_SLACK_ADMIN for this organization.");
-  pool = createOrganizationPool(keys.db, organization);
+  const production = process.env.NODE_ENV === "production" || process.env.TRUSTGATE_BIND_HOST === "0.0.0.0" ||
+    process.env.TRUSTGATE_SECURE_COOKIES === "1";
+  pool = createOrganizationPool(keys.db, organization, { tlsRequired: production });
   pool.on("error", () => console.error("Vault PostgreSQL connection interrupted."));
   let knowledge;
   async function initialize() {
     if (knowledge) return knowledge;
+    if (production || process.env.TRUSTGATE_DEV_ALLOW_DB_OWNER !== "1") await verifyRuntimePrivileges(pool);
+    await verifyMigration(pool);
     if (organization !== "default") {
       const { rowCount } = await pool.query("SELECT 1 FROM public.trustgate_organizations WHERE slug = $1", [organization]);
       if (!rowCount) throw new Error("Unknown organization.");
     }
-    await createPostgresVault(pool);
+    await createPostgresVault(pool, { migrate: false });
     knowledge = await createPostgresKnowledge(pool, {
       embed: process.env.TRUSTGATE_VECTOR_RAG === "1" ? embedLocally : undefined,
-      isolatedSchema: organization !== "default"
+      isolatedSchema: organization !== "default", migrate: false
     });
     return knowledge;
   }
@@ -109,7 +115,9 @@ try {
   }
 } catch (error) {
   const code = error.code;
-  if (code === "28P01" || code === "3D000" || code === "ECONNREFUSED") {
+  if (["DB_TLS_REQUIRED", "DB_MIGRATION_REQUIRED", "RUNTIME_DB_PRIVILEGES"].includes(code)) {
+    console.error(postgresErrorMessage(error));
+  } else if (code === "28P01" || code === "3D000" || code === "ECONNREFUSED") {
     console.error("Could not connect to the TrustGate PostgreSQL database. Check the service and database password.");
   } else if (code === "VECTOR_NOT_AVAILABLE") {
     console.error("Enable pgvector in the TrustGate database for vector indexing.");

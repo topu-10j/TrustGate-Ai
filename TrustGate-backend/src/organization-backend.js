@@ -7,42 +7,72 @@ import { createPostgresMfa } from "./postgres-mfa.js";
 import { createPostgresChatHistory } from "./postgres-chat-history.js";
 import { createPostgresKnowledge } from "./postgres-knowledge.js";
 import { accountSessionToken } from "./server.js";
+import { recordMigration, verifyMigration } from "./database-hardening.js";
+import { clientAddress, requestGroup, securityHeaders } from "./api-security.js";
 
-export async function organizationBackend(pool, { organization, network, integrated, embed }) {
+export async function organizationBackend(pool, { organization, network, integrated, embed, migrate = false }) {
   await verifyPostgresSchema(pool);
-  if (network) await requireNetworkAccounts(pool);
-  const flags = { network, managed: true, organization };
+  if (!migrate) await verifyMigration(pool);
+  if (network && !migrate) await requireNetworkAccounts(pool, { migrate: false });
+  const flags = { network, managed: true, organization, migrate };
   const sessionStore = await createPostgresSessionStore(pool, flags);
-  const audit = await createPostgresAuditLog(pool);
-  const vault = await createPostgresVault(pool);
-  const knowledge = integrated ? await createPostgresKnowledge(pool, { embed, isolatedSchema: organization !== "default" }) : undefined;
-  const history = integrated ? await createPostgresChatHistory(pool) : undefined;
-  const accessAdmin = await createPostgresAccessAdmin(pool);
-  const mfa = await createPostgresMfa(pool, { organization });
+  const audit = await createPostgresAuditLog(pool, Date.now, flags);
+  const vault = await createPostgresVault(pool, flags);
+  const knowledge = integrated ? await createPostgresKnowledge(pool, { embed, isolatedSchema: organization !== "default", migrate }) : undefined;
+  const history = integrated ? await createPostgresChatHistory(pool, flags) : undefined;
+  const accessAdmin = await createPostgresAccessAdmin(pool, flags);
+  const mfa = await createPostgresMfa(pool, flags);
+  if (migrate) await recordMigration(pool);
   return {
     organization, sessionStore, audit, vault, knowledge, history, accessAdmin, mfa,
     authenticate: createPostgresAuthenticator(pool, flags), accountSource: "postgres"
   };
 }
 
-export function organizationRequestHandler(directory, handlers) {
+export function organizationRequestHandler(directory, handlers, {
+  rateLimiter, trustedProxies = new Set(), secureCookies = false, allowedOrigins
+} = {}) {
+  let active = 0;
+  function reject(req, res, status, code, message) {
+    req.resume();
+    if (allowedOrigins?.includes(req.headers.origin)) {
+      res.setHeader("Access-Control-Allow-Origin", req.headers.origin);
+      res.setHeader("Access-Control-Allow-Credentials", "true");
+      res.setHeader("Access-Control-Expose-Headers", "Retry-After");
+    }
+    res.writeHead(status, { "Content-Type": "application/json" });
+    return res.end(JSON.stringify({ code, message }));
+  }
   return async (req, res) => {
+    securityHeaders(res, secureCookies);
+    if (active >= 128) return reject(req, res, 503, "SERVER_BUSY", "Try again shortly.");
+    active++;
     try {
-      const token = accountSessionToken(req);
       const [path, query] = req.url.split("?", 2);
+      const group = requestGroup(req.method, path);
+      if (group && rateLimiter) {
+        let allowed;
+        try { allowed = await rateLimiter({ group: "edge", client: clientAddress(req, trustedProxies) }); }
+        catch { return reject(req, res, 503, "RATE_LIMIT_UNAVAILABLE", "Request verification is temporarily unavailable."); }
+        if (!allowed) {
+          res.setHeader("Retry-After", "60");
+          return reject(req, res, 429, "RATE_LIMITED", "Too many requests. Try again shortly.");
+        }
+      }
+      const token = group ? accountSessionToken(req) : undefined;
       const requested = !token && req.method === "POST" && path === "/api/auth/login"
         ? new URLSearchParams(query).get("organization") : null;
       const tenant = requested ?? await directory.resolve(token);
       const handler = handlers.get(tenant);
       if (!handler) {
-        res.writeHead(401, { "Content-Type": "application/json", "Cache-Control": "no-store" });
-        return res.end(JSON.stringify({ code: "INVALID_CREDENTIALS", message: "Sign-in failed." }));
+        return reject(req, res, 401, "INVALID_CREDENTIALS", "Sign-in failed.");
       }
       return await handler(req, res);
     } catch {
       if (res.headersSent) return res.end();
-      res.writeHead(503, { "Content-Type": "application/json", "Cache-Control": "no-store" });
-      return res.end(JSON.stringify({ code: "SESSION_STORE_UNAVAILABLE", message: "Sessions are temporarily unavailable." }));
+      return reject(req, res, 503, "SESSION_STORE_UNAVAILABLE", "Sessions are temporarily unavailable.");
+    } finally {
+      active--;
     }
   };
 }

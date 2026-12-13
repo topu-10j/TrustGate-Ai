@@ -1,4 +1,5 @@
 import pg from "pg";
+import { readFileSync } from "node:fs";
 import { createPasswordVerifier } from "./local-accounts.js";
 
 const { Pool } = pg;
@@ -13,7 +14,20 @@ const schema = `
   )
 `;
 
-export function createPostgresPool(password, env = process.env, schema) {
+export function postgresTls(env, required = false) {
+  const mode = env.PGSSLMODE ?? "disable";
+  if (mode === "disable" && !required) return false;
+  if (mode !== "verify-full") {
+    throw Object.assign(new Error("Set PGSSLMODE=verify-full for verified PostgreSQL TLS."), { code: "DB_TLS_REQUIRED" });
+  }
+  return {
+    rejectUnauthorized: true,
+    minVersion: "TLSv1.2",
+    ...(env.PGSSLROOTCERT ? { ca: readFileSync(env.PGSSLROOTCERT, "utf8") } : {})
+  };
+}
+
+export function createPostgresPool(password, env = process.env, schema, tlsRequired = false) {
   if (typeof password !== "string" || !password) throw new Error("Enter the database password.");
   const port = Number(env.PGPORT || 5432);
   if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error("Invalid PostgreSQL port.");
@@ -23,7 +37,8 @@ export function createPostgresPool(password, env = process.env, schema) {
     user: env.PGUSER || "trustgate_app",
     database: env.PGDATABASE || "trustgate",
     password,
-    ...(schema ? { options: `-c search_path=${schema}` } : {}),
+    ssl: postgresTls(env, tlsRequired || env.TRUSTGATE_REQUIRE_DB_TLS === "1" || env.NODE_ENV === "production"),
+    ...(schema ? { options: `-c search_path=${schema},pg_temp` } : {}),
     connectionTimeoutMillis: 5000,
     statement_timeout: 5000,
     max: 5
@@ -81,13 +96,24 @@ export function postgresErrorMessage(error) {
     case "42P01": return "TrustGate account tables are missing. Run npm run postgres:setup first.";
     case "23505": return "Test accounts already exist. No existing passwords were overwritten.";
     case "ABORT_ERR": return "Password entry cancelled.";
+    case "DB_TLS_REQUIRED":
+    case "DB_MIGRATION_REQUIRED":
+    case "RUNTIME_DB_PRIVILEGES":
+    case "MIGRATION_DB_USER": return error.message;
     default: return "Could not complete the PostgreSQL operation.";
   }
 }
 
+export function migrationEnvironment(env = process.env) {
+  if (!env.PGMIGRATEUSER || env.PGMIGRATEUSER === (env.PGUSER || "trustgate_app")) {
+    throw Object.assign(new Error("Set PGMIGRATEUSER to a role distinct from PGUSER."), { code: "MIGRATION_DB_USER" });
+  }
+  return { ...env, PGUSER: env.PGMIGRATEUSER };
+}
+
 // No deployment can reuse the five-character local test credential policy.
-export async function requireNetworkAccounts(pool) {
-  await pool.query("ALTER TABLE trustgate_accounts ADD COLUMN IF NOT EXISTS password_policy TEXT NOT NULL DEFAULT 'local'");
+export async function requireNetworkAccounts(pool, { migrate = true } = {}) {
+  if (migrate) await pool.query("ALTER TABLE trustgate_accounts ADD COLUMN IF NOT EXISTS password_policy TEXT NOT NULL DEFAULT 'local'");
   const { rows } = await pool.query("SELECT count(*)::int AS weak FROM trustgate_accounts WHERE password_policy <> 'network'");
   if (rows[0].weak !== 0) {
     const error = new Error("Rotate local account passwords before network startup using npm run postgres:network-passwords.");
@@ -98,21 +124,26 @@ export async function requireNetworkAccounts(pool) {
 
 export async function rotateNetworkAccounts(pool, records) {
   const client = await pool.connect();
+  let discard = false;
   try {
     await client.query("BEGIN");
+    await client.query("SELECT pg_advisory_xact_lock(18473, 3)");
     await client.query("ALTER TABLE trustgate_accounts ADD COLUMN IF NOT EXISTS password_policy TEXT NOT NULL DEFAULT 'local'");
+    await client.query("ALTER TABLE trustgate_accounts ADD COLUMN IF NOT EXISTS version INTEGER NOT NULL DEFAULT 0");
+    const { rows: [storage] } = await client.query("SELECT to_regclass('trustgate_sessions') IS NOT NULL AS has_sessions");
     for (const record of records) {
       const result = await client.query(`
-        UPDATE trustgate_accounts SET salt = $3, hash = $4, password_policy = 'network'
+        UPDATE trustgate_accounts SET salt = $3, hash = $4, password_policy = 'network', version = version + 1
         WHERE email = $1 AND role = $2
       `, [record.email, record.role, record.salt, record.hash]);
       if (result.rowCount !== 1) throw new Error("Local test accounts were not found; no passwords were changed.");
+      if (storage.has_sessions) await client.query("DELETE FROM trustgate_sessions WHERE email = $1", [record.email]);
     }
     await client.query("COMMIT");
   } catch (error) {
-    await client.query("ROLLBACK").catch(() => {});
+    await client.query("ROLLBACK").catch(() => { discard = true; });
     throw error;
   } finally {
-    client.release();
+    client.release(discard);
   }
 }

@@ -1,14 +1,15 @@
 import { makeLocalAccount } from "../src/local-accounts.js";
 import { withPasswordPrompt } from "../src/password-prompt.js";
-import { createPostgresPool, postgresErrorMessage, provisionPostgresAccounts, rotateNetworkAccounts } from "../src/postgres-accounts.js";
+import { createPostgresPool, migrationEnvironment, postgresErrorMessage, provisionPostgresAccounts, rotateNetworkAccounts } from "../src/postgres-accounts.js";
 
 const network = process.argv.includes("--network");
 const minimum = network ? 16 : 5;
 let pool;
 try {
+  const env = migrationEnvironment();
   const accounts = await withPasswordPrompt(async (secret) => {
-    const dbPassword = process.env.PGPASSWORD || await secret("Database password for trustgate_app: ");
-    pool = createPostgresPool(dbPassword);
+    const dbPassword = env.PGMIGRATEPASSWORD || await secret("Migration database password: ");
+    pool = createPostgresPool(dbPassword, env, "public");
     await pool.query("SELECT 1");
     if (network) console.log("This operation replaces the three existing account passwords for HTTPS network use.");
     console.log(`Database connected. Choose a different password of at least ${minimum} characters for each account.`);
@@ -40,7 +41,7 @@ try {
 
   if (network) {
     await rotateNetworkAccounts(pool, records);
-    console.log("Network account passwords replaced. Restart the backend to clear old sessions.");
+    console.log("Network account passwords replaced.");
   } else {
     await provisionPostgresAccounts(pool, records);
     console.log("PostgreSQL accounts ready: Intern, Employee, Admin. Passwords were not printed.");

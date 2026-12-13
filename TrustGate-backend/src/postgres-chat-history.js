@@ -45,8 +45,8 @@ function sourcesAllowed(vaultIds, catalogIds, catalogAllowed, tierAllowed) {
     )`;
 }
 
-export async function createPostgresChatHistory(pool) {
-  await pool.query(`
+export async function createPostgresChatHistory(pool, { migrate = true } = {}) {
+  if (migrate) await pool.query(`
     CREATE TABLE IF NOT EXISTS trustgate_chat_history (
       id UUID PRIMARY KEY,
       email TEXT NOT NULL REFERENCES trustgate_accounts(email) ON DELETE CASCADE,

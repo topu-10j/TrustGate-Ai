@@ -11,6 +11,8 @@ function runPythonScanner(prompt) {
   const python = process.env.TRUSTGATE_PYTHON || (process.platform === "win32" ? "python" : "python3");
   const child = spawn(python, ["-B", script], {
     shell: false,
+    env: Object.fromEntries(Object.entries(process.env).filter(([name]) =>
+      /^(PATH|SYSTEMROOT|WINDIR|TEMP|TMP|TMPDIR|HOME|USERPROFILE|PATHEXT|LANG|LC_ALL)$/i.test(name))),
     windowsHide: true,
     stdio: ["pipe", "pipe", "ignore"]
   });

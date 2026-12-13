@@ -1,4 +1,4 @@
-import { initializePostgresAccounts } from "../src/postgres-accounts.js";
+import { initializePostgresAccounts, migrationEnvironment } from "../src/postgres-accounts.js";
 import { makeLocalAccount, normalizeEmail, validCredentials } from "../src/local-accounts.js";
 import { createOrganizationDirectory, createOrganizationPool, organizationSchema } from "../src/postgres-organizations.js";
 import { withPasswordPrompt } from "../src/password-prompt.js";
@@ -7,16 +7,17 @@ const [slug, name, admin] = process.argv.slice(2);
 let pool;
 try {
   const schema = organizationSchema(slug);
+  const env = migrationEnvironment();
   const email = normalizeEmail(admin);
   if (slug === "default" || !name?.trim() || name.length > 100 || !validCredentials(email, "x")) throw new Error();
   const { db, account } = await withPasswordPrompt(async secret => {
-    const db = process.env.PGPASSWORD || await secret("PostgreSQL password: ");
+    const db = env.PGMIGRATEPASSWORD || await secret("Migration database password: ");
     const password = await secret("New organization Admin password: ");
     const confirmation = await secret("Confirm Admin password: ");
     if (password !== confirmation || [...password].length < 16) throw new Error();
     return { db, account: await makeLocalAccount(email, "admin", password) };
   });
-  pool = createOrganizationPool(db, "default");
+  pool = createOrganizationPool(db, "default", { env });
   await createOrganizationDirectory(pool);
   const client = await pool.connect();
   let discard = false;
@@ -33,7 +34,7 @@ try {
   } finally {
     client.release(discard);
   }
-  console.log("Organization created. Restart the backend to load it.");
+  console.log("Organization created. Run postgres:migrate and apply runtime grants before restarting the backend.");
 } catch {
   console.error("Organization creation failed. Check the slug, name, email, password confirmation and PostgreSQL privileges.");
   process.exitCode = 1;

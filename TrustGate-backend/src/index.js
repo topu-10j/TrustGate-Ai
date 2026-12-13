@@ -2,6 +2,8 @@ import { createServer as createHttpServer } from "node:http";
 import { createServer } from "./server.js";
 import { loadLocalAuthenticator } from "./local-accounts.js";
 import { deploymentConfig } from "./deployment.js";
+import { createPostgresRateLimiter, httpOptions, trustedProxyAddresses } from "./api-security.js";
+import { verifyRuntimePrivileges, withMigrationLock } from "./database-hardening.js";
 
 const port = Number(process.env.PORT ?? 3000);
 if (!Number.isInteger(port) || port < 1 || port > 65535) {
@@ -12,7 +14,8 @@ if (!Number.isInteger(port) || port < 1 || port > 65535) {
 const loginMode = process.argv.includes("--login");
 const postgresMode = process.argv.includes("--postgres");
 const geminiMode = process.argv.includes("--gemini");
-const integrated = process.argv.includes("--integrated");
+const migrate = process.argv.includes("--migrate");
+const integrated = migrate || process.argv.includes("--integrated");
 const openaiMode = process.argv.includes("--openai");
 let config;
 try { config = deploymentConfig(process.env, postgresMode); }
@@ -21,6 +24,10 @@ catch (error) {
   process.exit(1);
 }
 const { bindHost, ...options } = config;
+try { options.trustedProxies = trustedProxyAddresses(process.env.TRUSTGATE_TRUSTED_PROXIES); }
+catch (error) { console.error(error.message); process.exit(1); }
+const production = options.secureCookies || process.env.NODE_ENV === "production";
+options.hardenedScopes = production || process.env.TRUSTGATE_HARDENED_API === "1";
 if ((geminiMode || openaiMode || integrated) && !postgresMode) {
   console.error("This mode requires PostgreSQL-backed login.");
   process.exit(1);
@@ -52,31 +59,47 @@ if (postgresMode) {
   const { createOrganizationDirectory, createOrganizationPool } = await import("./postgres-organizations.js");
   const { organizationBackend } = await import("./organization-backend.js");
   try {
-    const password = process.env.PGPASSWORD || await withPasswordPrompt(
-      (secret) => secret("Database password for trustgate_app: ")
-    );
-    pool = createOrganizationPool(password, "default");
+    const env = migrate ? postgres.migrationEnvironment() : process.env;
+    const password = (migrate ? process.env.PGMIGRATEPASSWORD : process.env.PGPASSWORD) ||
+      await withPasswordPrompt(secret => secret(migrate ? "Migration database password: " : "Runtime database password: "));
+    const databaseOptions = { env, tlsRequired: production };
+    pool = createOrganizationPool(password, "default", databaseOptions);
     tenantPools.push(pool);
     pool.on("error", () => console.error("PostgreSQL connection interrupted."));
-    directory = await createOrganizationDirectory(pool);
-    const embed = process.env.TRUSTGATE_VECTOR_RAG === "1"
-      ? (await import("./local-embeddings.js")).embedLocally : undefined;
-    for (const organization of await directory.list()) {
-      const database = organization === "default" ? pool : createOrganizationPool(password, organization);
-      if (database !== pool) {
-        tenantPools.push(database);
-        database.on("error", () => console.error("PostgreSQL connection interrupted."));
+    if (!migrate && (production || process.env.TRUSTGATE_DEV_ALLOW_DB_OWNER !== "1")) await verifyRuntimePrivileges(pool);
+    async function initialize() {
+      directory = await createOrganizationDirectory(pool, { migrate });
+      options.rateLimiter = await createPostgresRateLimiter(pool, {
+        migrate, key: process.env.TRUSTGATE_RATE_LIMIT_KEY, required: production && !migrate
+      });
+      const embed = process.env.TRUSTGATE_VECTOR_RAG === "1"
+        ? (await import("./local-embeddings.js")).embedLocally : undefined;
+      for (const organization of await directory.list()) {
+        const database = organization === "default" ? pool : createOrganizationPool(password, organization, databaseOptions);
+        if (database !== pool) {
+          tenantPools.push(database);
+          database.on("error", () => console.error("PostgreSQL connection interrupted."));
+        }
+        tenants.set(organization, await organizationBackend(database, {
+          organization, network: options.secureCookies, integrated, embed, migrate
+        }));
       }
-      tenants.set(organization, await organizationBackend(database, {
-        organization, network: options.secureCookies, integrated, embed
-      }));
     }
+    if (migrate) await withMigrationLock(pool, initialize);
+    else await initialize();
   } catch (error) {
-    console.error((error.message === "Run this command in an interactive terminal." || ["VECTOR_NOT_AVAILABLE", "NETWORK_PASSWORDS_REQUIRED", "INVALID_MFA_KEY"].includes(error.code))
+    console.error((error.message === "Run this command in an interactive terminal." ||
+        ["VECTOR_NOT_AVAILABLE", "NETWORK_PASSWORDS_REQUIRED", "INVALID_MFA_KEY", "RUNTIME_DB_PRIVILEGES",
+          "MIGRATION_DB_USER", "MIGRATION_BUSY", "RATE_LIMIT_KEY_REQUIRED", "DB_TLS_REQUIRED", "DB_MIGRATION_REQUIRED"].includes(error.code))
       ? error.message : postgres.postgresErrorMessage(error));
     await Promise.allSettled(tenantPools.map(database => database.end()));
     process.exit(1);
   }
+}
+if (migrate) {
+  await Promise.all(tenantPools.map(database => database.end()));
+  console.log("TrustGate database migration completed.");
+  process.exit(0);
 }
 if (geminiMode) {
   const { withPasswordPrompt } = await import("./password-prompt.js");
@@ -114,7 +137,7 @@ if (directory) {
   const handlers = new Map([...tenants].map(([tenant, backend]) => [
     tenant, createServer({ ...options, ...backend, organizationService }).listeners("request")[0]
   ]));
-  server = createHttpServer(organizationRequestHandler(directory, handlers));
+  server = createHttpServer(httpOptions, organizationRequestHandler(directory, handlers, options));
   server.once("close", () => { void Promise.allSettled(tenantPools.map(database => database.end())); });
 } else {
   server = createServer(options);

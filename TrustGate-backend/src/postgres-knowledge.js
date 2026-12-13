@@ -38,8 +38,8 @@ function toVector(values) {
   return JSON.stringify(values);
 }
 
-export async function createPostgresKnowledge(pool, { embed, isolatedSchema = false } = {}) {
-  await pool.query(`
+export async function createPostgresKnowledge(pool, { embed, isolatedSchema = false, migrate = true } = {}) {
+  if (migrate) await pool.query(`
     ALTER TABLE trustgate_vault_documents
       ADD COLUMN IF NOT EXISTS scan_retry_at TIMESTAMPTZ;
     CREATE TABLE IF NOT EXISTS trustgate_vault_chunks (
@@ -85,7 +85,8 @@ export async function createPostgresKnowledge(pool, { embed, isolatedSchema = fa
       vectorType = `${schema}.vector`;
       vectorDistance = `OPERATOR(${schema}.<=>)`;
     }
-    await pool.query(`ALTER TABLE trustgate_vault_chunks ADD COLUMN IF NOT EXISTS embedding ${vectorType}(384)`);
+    if (migrate) await pool.query(`ALTER TABLE trustgate_vault_chunks ADD COLUMN IF NOT EXISTS embedding ${vectorType}(384)`);
+    else await pool.query("SELECT embedding FROM trustgate_vault_chunks LIMIT 0");
   }
 
   const incidentFields = `id::text, occurred_at AS timestamp, type, severity, actor_role AS role, status, document_id AS "documentId"`;

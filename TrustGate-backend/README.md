@@ -233,6 +233,81 @@ variable. Use fictional or explicitly approved data when enabling a cloud
 provider: the masked question and the selected approved excerpts are sent to
 that provider. Existing `start:postgres` and `start:gemini` modes remain available.
 
+### PostgreSQL migration and runtime roles
+
+Use a separate database owner or migration login (`PGMIGRATEUSER`) and a
+restricted runtime login (`PGUSER`, normally `trustgate_app`). Use
+`PGMIGRATEPASSWORD` for schema setup, migrations, and organization provisioning.
+Use `PGPASSWORD` for the backend and Vault workers. Set `PGHOST`, `PGPORT` and
+`PGDATABASE` for both. Inject passwords through the deployment secret store.
+
+For an existing installation, back up the database and stop the backend and
+workers before running `npm run postgres:migrate` from this directory. For a
+fresh installation run `npm run postgres:setup` first to seed the default
+accounts. Run `npm run postgres:migrate` again after provisioning an
+organization or enabling `TRUSTGATE_VECTOR_RAG=1`. Install pgvector as a
+database administrator first when using that option. Migrations preserve
+existing rows, use an advisory lock and record progress per organization.
+Re-run the migration after resolving an error before starting the runtime.
+
+In production, set `PGSSLMODE=verify-full` for API and worker connections. Set
+`PGSSLROOTCERT` to the CA PEM path if the database CA is outside Node's trust
+store, and use a `PGHOST` that matches the certificate. Set
+`TRUSTGATE_RATE_LIMIT_KEY` to a shared secret of at least 32 characters across
+backend processes. For MFA, mount `TRUSTGATE_MFA_KEY_FILE` as a restricted
+read-only secret file containing the existing base64 32-byte key.
+`TRUSTGATE_MFA_KEY` is an alternate secret injection method. Keep this key
+separate from the database and its backups. Back up the key separately.
+
+The migration role must own the TrustGate tables, indexes and sequences and
+have schema creation access for organization provisioning. For databases
+created under the historic application owner, have a DBA transfer ownership
+of the TrustGate objects to the migration role and revoke elevated access
+from the runtime role. Revoke `CREATE` on the database and application schemas
+from the runtime role, and revoke `CREATE` on `public` from `PUBLIC`.
+Keep runtime roles out of database ownership, migration-role membership and
+privileged PostgreSQL predefined roles. Apply these runtime grants after each
+migration. Repeat the tenant grants for `public` and each `trustgate_org_*`
+schema.
+
+| Objects | Runtime grants |
+| --- | --- |
+| Application database and schemas | `CONNECT` on the database and `USAGE` on each schema |
+| `public.trustgate_organizations`, tenant `trustgate_database_version` | `SELECT` |
+| `public.trustgate_session_routes` | `SELECT, INSERT, DELETE` |
+| `public.trustgate_rate_limits` | `SELECT, INSERT, UPDATE, DELETE` |
+| Tenant `trustgate_accounts`, `trustgate_roles`, `trustgate_vault_documents`, `trustgate_incidents`, `trustgate_chat_limits` | `SELECT, INSERT, UPDATE` |
+| Tenant `trustgate_audit_events`, `trustgate_slack_imports`, `trustgate_vault_chunks` | `SELECT, INSERT` |
+| Tenant `trustgate_document_scopes`, `trustgate_account_scopes`, `trustgate_chat_history` | `SELECT, INSERT, DELETE` |
+| Tenant `trustgate_sessions`, `trustgate_mfa` | `SELECT, INSERT, UPDATE, DELETE` |
+| Tenant `trustgate_audit_events_id_seq`, `trustgate_incidents_id_seq` | `USAGE` |
+
+Grant `USAGE` on the pgvector extension schema when it differs from the tenant
+schema. Encrypt PostgreSQL storage and backups, restrict access to database
+logs, and set `log_parameter_max_length=0` and
+`log_parameter_max_length_on_error=0` on the database server to suppress
+bound parameter logging. Local development can use an existing owner login
+with `TRUSTGATE_DEV_ALLOW_DB_OWNER=1`. Production always checks the role.
+
+### Hardened API and proxy settings
+
+Set `TRUSTGATE_TRUSTED_PROXIES` to the comma-separated IP addresses of your
+trusted reverse proxies. Configure the edge proxy to strip incoming forwarded
+headers or append the actual connection source in the trusted hop chain.
+The application walks `X-Forwarded-For` from the socket peer toward the client
+and stops at the first untrusted address. The rate limiter uses shared
+PostgreSQL counters for client, account and organization budgets. A rejected
+request returns `429 RATE_LIMITED` with `Retry-After`. Rate-store outages
+return `503 RATE_LIMIT_UNAVAILABLE`.
+
+In production or with `TRUSTGATE_HARDENED_API=1`, scope writes require the
+current `version` from account scopes or `scopeVersion` from the Admin Vault
+listing. Pass that number as `version` to the scope POST endpoint. Missing
+versions return `428 VERSION_REQUIRED`; stale versions return
+`409 STALE_VERSION`. Legacy loopback mode accepts unversioned scope requests
+for compatibility, so older clients should use the versioned contract when
+editing from a previously loaded screen.
+
 ### Vault processing and knowledge retrieval
 
 1. Install the extraction dependencies for the same Python used by the

@@ -28,8 +28,8 @@ function documentMetadata(row) {
   };
 }
 
-export async function createPostgresVault(pool) {
-  await pool.query(`
+export async function createPostgresVault(pool, { migrate = true } = {}) {
+  if (migrate) await pool.query(`
     CREATE TABLE IF NOT EXISTS trustgate_vault_documents (
       id UUID PRIMARY KEY,
       title TEXT NOT NULL CHECK (length(title) BETWEEN 1 AND 150),

@@ -14,6 +14,7 @@
     "test": "node --test",
     "demo": "node scripts/demo.js",
     "postgres:setup": "node scripts/setup-postgres.js",
+    "postgres:migrate": "node src/index.js --postgres --migrate",
     "start:postgres": "node src/index.js --postgres",
     "start:gemini": "node src/index.js --postgres --gemini",
     "gemini:check": "node scripts/check-gemini.js",
