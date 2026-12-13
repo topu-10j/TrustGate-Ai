@@ -1,0 +1,166 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { createModelOrchestrator } from "../src/model-orchestrator.js";
+import { createServer } from "../src/server.js";
+import { processVaultQueue } from "../src/vault-queue.js";
+import { listenForFetch } from "../test-support/http-server.js";
+
+const ids = ["injection_jailbreak", "phishing", "behavioral", "dlp", "document_rag"];
+const versions = Object.fromEntries(ids.map(id => [id, id === ids[0] ? "member01-tfidf-v4" : "fixture-v1"]));
+const endpoints = Object.fromEntries(ids.map((id, index) => [id, { url: `http://127.0.0.1:${9000 + index}/predict`, version: versions[id] }]));
+const features = { requests_5m: 3, failed_logins_5m: 2, denied_requests_5m: 1, documents_accessed_5m: 5 };
+
+function answer(req, overrides = {}, disposition = req.model_id === ids[0] ? "benign" : null) {
+  return Response.json({
+    schema_version: "1.0", model_id: req.model_id, request_id: req.request_id, model_version: versions[req.model_id],
+    risk_score: 0, findings: [], latency_ms: 1, ...overrides
+  }, { headers: disposition ? { "X-TrustGate-Decision": disposition } : {} });
+}
+
+test("versioned adapters invoke only applicable models and mask Python code-point spans", async () => {
+  const seen = [];
+  const orchestrator = createModelOrchestrator({ endpoints, async fetchImpl(_url, args) {
+    const req = JSON.parse(args.body);
+    seen.push(req);
+    if (req.model_id === "dlp") {
+      return answer(req, { risk_score: 92, findings: [{ threat_type: "SENSITIVE_DATA", confidence: .9, start: 2, end: 5 }] });
+    }
+    return req.model_id === ids[0] ? answer(req, { risk_score: 100 }, "review") : answer(req);
+  } });
+  const result = await orchestrator.inspect("input", { text: "😀 abc safe" });
+  assert.equal(result.text, "😀 *** safe");
+  assert.equal(result.decision, "WARN");
+  assert.equal(result.models.find(model => model.modelId === ids[0]).disposition, "review");
+  assert.deepEqual(seen.map(req => req.model_id), ["injection_jailbreak", "phishing", "dlp"]);
+  assert.equal(new Set(seen.map(req => req.request_id)).size, seen.length);
+  await orchestrator.inspect("behavior", { features });
+  assert.deepEqual(seen.at(-1).input, { features });
+  assert.throws(() => createModelOrchestrator({ endpoints: { dlp: { url: "http://example.invalid/", version: "v1" } } }));
+});
+
+test("missing, malformed, duplicate, or mismatched mandatory replies fail closed", async () => {
+  for (const override of [
+    { request_id: "different" }, { model_id: "phishing" }, { model_version: "wrong" }, { risk_score: 101 },
+    { findings: [{ threat_type: "SENSITIVE_DATA", confidence: 1, start: 0, end: 500 }] },
+    { findings: Array(2).fill({ threat_type: "SENSITIVE_DATA", confidence: 1, start: 0, end: 1 }) }
+  ]) {
+    const orchestrator = createModelOrchestrator({ endpoints, async fetchImpl(_url, args) {
+      const req = JSON.parse(args.body);
+      return answer(req, req.model_id === "dlp" ? override : {});
+    } });
+    assert.equal((await orchestrator.inspect("input", { text: "synthetic" })).reason, "MANDATORY_UNAVAILABLE");
+  }
+  const duplicate = createModelOrchestrator({ endpoints: { dlp: endpoints.dlp }, async fetchImpl(_url, args) {
+    const body = await answer(JSON.parse(args.body)).text();
+    return new Response(body.replace('"risk_score":0', '"risk_score":0,"risk_score":0'),
+      { headers: { "Content-Type": "application/json" } });
+  } });
+  assert.equal((await duplicate.inspect("input", { text: "synthetic" })).decision, "REVIEW");
+  assert.equal((await createModelOrchestrator().inspect("document", { text: "synthetic" })).reason, "MANDATORY_UNAVAILABLE");
+});
+
+test("deadline returns REVIEW and active work remains capped", async () => {
+  let started = 0;
+  const model = createModelOrchestrator({ endpoints, deadlineMs: 10, maxActive: 1, async fetchImpl() {
+    started++;
+    await new Promise(resolve => setTimeout(resolve, 45));
+    return new Response(null, { status: 500 });
+  } });
+  const result = await model.inspect("retrieval", { text: "synthetic" });
+  assert.equal(result.reason, "MANDATORY_UNAVAILABLE");
+  assert.equal(started, 1);
+});
+
+test("chat enforces deterministic denial and mandatory REVIEW, masks before the provider and reports advisory decisions", async t => {
+  let reviewed = false;
+  const questions = [];
+  const seen = [];
+  const orchestrator = createModelOrchestrator({ endpoints, async fetchImpl(_url, args) {
+    const req = JSON.parse(args.body);
+    seen.push(req);
+    if (req.model_id === "dlp" && req.stage === "input") {
+      if (reviewed) return answer(req, {}, "review");
+      return answer(req, { findings: [{ threat_type: "SENSITIVE_DATA", confidence: .99, start: 0, end: 9 }] });
+    }
+    return req.model_id === ids[0] ? answer(req, { risk_score: 99 }, "review") : answer(req);
+  } });
+  const base = await listenForFetch(t, createServer({
+    accountSource: "postgres", authenticate: async email => ({ email, role: "admin" }), orchestrator,
+    modelActivity: { async record() {}, async features() { return features; } },
+    knowledge: { async isChatPaused() { return false; }, async recordPromptBlock() {} },
+    scanPrompt: async text => ({ decision: text.includes("blocked") ? "BLOCK" : "ALLOW", masked_prompt: text, threats: [] }),
+    async generateGeneral({ question }) { questions.push(question); return "Synthetic response."; }
+  }));
+  const login = await fetch(base + "/api/auth/login", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email: "admin@example.invalid", password: "synthetic" }) });
+  const Cookie = login.headers.get("set-cookie").split(";")[0];
+  const chat = message => fetch(base + "/api/chat", { method: "POST", headers: { Cookie, "Content-Type": "application/json" },
+    body: JSON.stringify({ message, mode: "general" }) });
+  assert.equal((await chat("blocked")).status, 403);
+  assert.equal(seen.length, 0);
+  assert.equal((await (await chat("Synthetic identifier")).json()).security.decision, "WARN");
+  assert.deepEqual(questions, ["********* identifier"]);
+  assert.deepEqual(seen.find(req => req.stage === "behavior").input, { features });
+  reviewed = true;
+  const denied = await chat("Synthetic identifier");
+  assert.equal(denied.status, 409);
+  assert.equal((await denied.json()).code, "MODEL_REVIEW_REQUIRED");
+  assert.equal(questions.length, 1);
+  const status = await fetch(base + "/api/security/models", { headers: { Cookie } });
+  assert.equal((await status.json()).models.length, 5);
+});
+
+test("Vault preserves rejection and keeps unresolved mandatory inspections pending", async () => {
+  const finished = [], deferred = [];
+  const result = await processVaultQueue({
+    async pending() { return [{ id: "malware" }, { id: "unavailable" }, { id: "document-block" }]; },
+    async finishScan(file, _text, { rejected }) { finished.push([file.id, rejected]); return rejected ? "rejected" : "clean"; },
+    async deferScan(file) { deferred.push(file.id); return true; }
+  }, async ({ id }) => ({ rejected: id === "malware", text: id }), { orchestrator: {
+    async inspect(_stage, { text }) {
+      return text === "unavailable" ? { decision: "REVIEW", reason: "MANDATORY_UNAVAILABLE" } : { decision: "BLOCK" };
+    }
+  } });
+  assert.deepEqual(result, { clean: 0, rejected: 2, deferred: 1, unchanged: 0 });
+  assert.deepEqual(finished, [["malware", true], ["document-block", true]]);
+  assert.deepEqual(deferred, ["unavailable"]);
+});
+
+test("enterprise checks approved excerpts and revalidates their scope before cloud egress", async t => {
+  let storeAvailable = false;
+  let readable = true;
+  const sent = [];
+  const orchestrator = createModelOrchestrator({ endpoints, async fetchImpl(_url, args) {
+    const req = JSON.parse(args.body);
+    if (req.model_id === "document_rag" && !storeAvailable) return new Response(null, { status: 503 });
+    if (req.stage === "retrieval" && req.model_id === "dlp") {
+      return answer(req, { findings: [{ threat_type: "SENSITIVE_DATA", confidence: 1, start: 7, end: 16 }] });
+    }
+    return answer(req);
+  } });
+  const base = await listenForFetch(t, createServer({
+    organization: "fixture", cloudVaultOrganizations: ["fixture"], accountSource: "postgres",
+    authenticate: async email => ({ email, role: "employee" }), orchestrator,
+    scanPrompt: async text => ({ decision: "ALLOW", masked_prompt: text, threats: [] }),
+    knowledge: {
+      async isChatPaused() { return false; },
+      async search() { return [{ id: "fixture", title: "Manual", body: "Synthetic facts." }]; },
+      async sourcesReadable() { return readable; }
+    },
+    async generateGrounded({ sources }) { sent.push(sources[0].text); return "A synthetic answer."; }
+  }));
+  const login = await fetch(base + "/api/auth/login", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email: "employee@example.invalid", password: "synthetic" }) });
+  const Cookie = login.headers.get("set-cookie").split(";")[0];
+  const chat = () => fetch(base + "/api/chat", { method: "POST", headers: { Cookie, "Content-Type": "application/json" },
+    body: JSON.stringify({ message: "What does the manual say?" }) });
+  assert.equal((await chat()).status, 503);
+  assert.deepEqual(sent, []);
+  storeAvailable = true;
+  readable = false;
+  assert.equal((await chat()).status, 403);
+  assert.deepEqual(sent, []);
+  readable = true;
+  assert.equal((await chat()).status, 200);
+  assert.deepEqual(sent, ["********* facts."]);
+});

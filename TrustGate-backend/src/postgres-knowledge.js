@@ -175,6 +175,17 @@ export async function createPostgresKnowledge(pool, { embed, isolatedSchema = fa
       }, connection);
     },
 
+    async sourcesReadable(ids, role, email, permissions) {
+      const allowed = accessLevels.filter(level => canRead(role, level, permissions));
+      const { rowCount } = await pool.query(`
+        SELECT d.id FROM trustgate_vault_documents d
+        WHERE d.id = ANY($1::uuid[]) AND d.access_level = ANY($2::text[])
+          AND d.scan_status = 'clean' AND d.archived_at IS NULL
+          AND ${allDocumentScopesMatch("d", "$3")}
+      `, [ids, allowed, email]);
+      return rowCount === ids.length;
+    },
+
     async search(question, role, email = null, permissions) {
       const terms = retrievalTerms(question);
       const allowed = accessLevels.filter((level) => canRead(role, level, permissions));

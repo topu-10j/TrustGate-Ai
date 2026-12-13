@@ -12,11 +12,15 @@ import { readSlackMessages } from "../src/slack-reader.js";
 import { embedLocally } from "../src/local-embeddings.js";
 import { verifyMigration, verifyRuntimePrivileges } from "../src/database-hardening.js";
 import { postgresErrorMessage } from "../src/postgres-accounts.js";
+import { configuredModelOrchestrator } from "../src/model-orchestrator.js";
+import { processVaultQueue } from "../src/vault-queue.js";
 
 let pool;
 let stop;
 try {
   const operation = process.argv[2];
+  const orchestrator = configuredModelOrchestrator();
+  const inspectQueue = (store, scan, options) => processVaultQueue(store, scan, { ...options, orchestrator });
   if (!["scan", "watch", "slack"].includes(operation)) throw new Error("Unknown Vault tool.");
   const intervalMs = operation === "watch" ? vaultPollInterval(process.env.TRUSTGATE_VAULT_POLL_MS) : undefined;
   const keys = {
@@ -89,7 +93,7 @@ try {
     await runVaultScheduler({
       async cycle() {
         const store = await initialize();
-        if (!controller.signal.aborted) return runExclusiveVaultCycle(pool, store, undefined, controller.signal);
+        if (!controller.signal.aborted) return runExclusiveVaultCycle(pool, store, inspectQueue, controller.signal);
       },
       signal: controller.signal,
       intervalMs,
@@ -98,7 +102,7 @@ try {
     });
 
   } else if (operation === "scan") {
-    const result = await runExclusiveVaultCycle(pool, await initialize());
+    const result = await runExclusiveVaultCycle(pool, await initialize(), inspectQueue);
     report(result);
 
     if (!result.skipped && result.deferred) {

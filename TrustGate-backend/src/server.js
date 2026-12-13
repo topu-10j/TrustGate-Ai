@@ -13,6 +13,7 @@ import { readVaultUpload, validateDocumentMetadata, VaultInputError } from "./va
 import { citedDocuments, fallbackGroundedAnswer, followUpQuery, groundedSources, shouldBlockChatScan } from "./grounded-chat.js";
 import { streamAlerts } from "./alert-stream.js";
 import { normalizedScopes } from "./document-scopes.js";
+import { summarizeInspection } from "./model-orchestrator.js";
 import { clientAddress, httpOptions, requestGroup, securityHeaders } from "./api-security.js";
 
 const BODY_LIMIT = 8 * 1024;
@@ -122,6 +123,9 @@ export function createServer({
   organization,
   organizationService,
   mfa,
+  orchestrator,
+  modelActivity,
+  cloudVaultOrganizations = [],
   rateLimiter,
   trustedProxies = new Set(),
   hardenedScopes = false,
@@ -149,6 +153,7 @@ export function createServer({
   let activeUploads = 0;
   let activePasswordChanges = 0;
   let activeChats = 0;
+  const activitySessions = new WeakMap();
   const includeCatalog = !organization || organization === "default";
 
   function requirePermission(session, permission) {
@@ -338,7 +343,46 @@ export function createServer({
         ? "Sign in to start a session."
         : "Select a demo role to start a new session.");
     }
+    if (orchestrator && session.email && !activitySessions.has(req)) {
+      activitySessions.set(req, session);
+      await recordActivity(session.email, "requests_5m");
+    }
     return session;
+  }
+
+  async function recordActivity(email, field, amount = 1) {
+    if (orchestrator && modelActivity) await modelActivity.record(email, field, amount).catch(() => {});
+  }
+
+  async function inspectModels(stage, input, trail, session) {
+    if (!orchestrator) return input.text;
+    const result = await orchestrator.inspect(stage, input);
+    const { text, ...safe } = result;
+    trail.push(safe);
+    const denied = ["BLOCK", "REVIEW"].includes(result.decision);
+    if (result.decision !== "ALLOW") {
+      await useAudit(() => audit.record({ role: session.role, decision: denied ? "denied" : "allowed",
+        reasonCode: `MODEL_${stage.toUpperCase()}_${result.decision}` }));
+    }
+    if (result.decision === "BLOCK" && hasKnowledge) {
+      await useVault(() => knowledge.recordIncident({ role: session.role, type: "PROMPT_BLOCKED", severity: "high" }));
+    }
+    if (denied) {
+      const error = result.reason === "MANDATORY_UNAVAILABLE"
+        ? new ApiError(503, "MODEL_INSPECTION_UNAVAILABLE", "Required security inspection is unavailable.")
+        : result.decision === "REVIEW"
+          ? new ApiError(409, "MODEL_REVIEW_REQUIRED", "Required security inspection could not clear this content.")
+          : new ApiError(stage === "output" ? 502 : 403, "MODEL_BLOCKED", "Security inspection blocked this content.");
+      error.security = summarizeInspection(trail);
+      throw error;
+    }
+    return text;
+  }
+
+  async function inspectBehavior(session, trail) {
+    if (!orchestrator) return;
+    const features = await modelActivity?.features(session.email).catch(() => undefined);
+    await inspectModels("behavior", { features }, trail, session);
   }
 
   async function verifyMfa(service, account, input, action) {
@@ -368,13 +412,14 @@ export function createServer({
   async function generalChat(res, session, question) {
     const { role, email } = session;
     const warnings = [];
+    const trail = [];
     const addWarning = (stage, scan) => {
       if (scan.decision === "WARN") warnings.push({ stage, code: "SCANNER_WARNING", threats: scan.threats ?? [] });
     };
     if (await useVault(() => knowledge.isChatPaused(email, now()))) {
       throw new ApiError(429, "CHAT_COOLDOWN", "Chat is temporarily paused for this session.");
     }
-    const input = await scanOrThrow(question);
+    let input = await scanOrThrow(question);
     if (shouldBlockChatScan(input)) {
       await useAudit(() => audit.record({ role, decision: "denied", reasonCode: "PROMPT_BLOCKED" }));
       if (input.decision === "BLOCK") {
@@ -388,11 +433,16 @@ export function createServer({
     if (typeof input.masked_prompt !== "string" || !input.masked_prompt.trim() || input.masked_prompt.length > 1000) {
       throw new ApiError(503, "SCANNER_UNAVAILABLE", "The scanner did not return a usable result.");
     }
+    if (orchestrator) {
+      await inspectBehavior(session, trail);
+      input = { ...input, masked_prompt: await inspectModels("input", { text: input.masked_prompt }, trail, session) };
+    }
     if (typeof generateGeneral !== "function") {
       throw new ApiError(503, "GENERAL_CHAT_UNAVAILABLE", "General chat requires a configured AI provider.");
     }
     await useAudit(() => audit.record({ role, decision: "allowed", reasonCode: "ACCESS_ALLOWED" }));
     let answer;
+    if (orchestrator && sessionStore) await revalidateSession(session);
     try {
       answer = await generateGeneral({ question: input.masked_prompt.trim() });
       // Reject rather than releasing any unscanned tail of a long answer.
@@ -400,7 +450,7 @@ export function createServer({
     } catch {
       throw new ApiError(502, "ANSWER_UNAVAILABLE", "The answer service is unavailable.");
     }
-    const output = await scanOrThrow(answer);
+    let output = await scanOrThrow(answer);
     if (shouldBlockChatScan(output)) {
       await useAudit(() => audit.record({ role, decision: "denied", reasonCode: "ANSWER_BLOCKED" }));
       throw new ApiError(502, "ANSWER_BLOCKED", "The answer was blocked by the security scanner.");
@@ -409,28 +459,32 @@ export function createServer({
       throw new ApiError(503, "SCANNER_UNAVAILABLE", "The scanner did not return a usable result.");
     }
     addWarning("output", output);
+    if (orchestrator) output = { ...output, masked_prompt: await inspectModels("output", { text: output.masked_prompt }, trail, session) };
     const historyId = await saveHistory(session, "general", question, input, answer, output);
     if (sessionStore) await revalidateSession(session);
-    const body = { answer: output.masked_prompt, source: null, sources: [], ...(historyEnabled ? { historyId } : {}) };
+    const body = { answer: output.masked_prompt, source: null, sources: [], ...(historyEnabled ? { historyId } : {}),
+      ...(orchestrator ? { security: summarizeInspection(trail) } : {}) };
     return sendJson(res, 200, warnings.length ? { ...body, warnings } : body);
   }
 
   async function integratedChat(res, session, question, matches, chatRevision, previousQuestion) {
     const { role } = session;
     const warnings = [];
+    const trail = [];
     const addWarning = (stage, scan) => {
       if (scan.decision === "WARN") {
         warnings.push({ stage, code: "SCANNER_WARNING", threats: scan.threats ?? [] });
       }
     };
     const reply = (body) => {
-      const payload = historyEnabled ? { historyId: null, ...body } : body;
+      const payload = { ...(historyEnabled ? { historyId: null } : {}), ...body,
+        ...(orchestrator ? { security: summarizeInspection(trail) } : {}) };
       return sendJson(res, 200, warnings.length ? { ...payload, warnings } : payload);
     };
     if (await useVault(() => knowledge.isChatPaused(session.email, now()))) {
       throw new ApiError(429, "CHAT_COOLDOWN", "Chat is temporarily paused for this session.");
     }
-    const input = await scanOrThrow(question);
+    let input = await scanOrThrow(question);
     if (shouldBlockChatScan(input)) {
       await useAudit(() => audit.record({ role, decision: "denied", reasonCode: "PROMPT_BLOCKED" }));
       if (input.decision === "BLOCK") {
@@ -462,6 +516,10 @@ export function createServer({
       );
     }
 
+    if (orchestrator) {
+      await inspectBehavior(session, trail);
+      input = { ...input, masked_prompt: await inspectModels("input", { text: usableMasked(input) }, trail, session) };
+    }
     const masked = usableMasked(input);
     const bengali = /[\u0980-\u09FF]/u.test(masked);
     if (/^(?:hi|hello|hey|হ্যালো|সালাম)[!.?]*$/iu.test(masked)) {
@@ -485,6 +543,11 @@ export function createServer({
       addWarning("input", contextScan);
       contextClean = Boolean(historyContent(lookup, contextScan));
       lookup = usableMasked(contextScan);
+      if (orchestrator) {
+        const checked = await inspectModels("input", { text: lookup }, trail, session);
+        contextClean &&= checked === lookup;
+        lookup = checked;
+      }
       if (includeCatalog && findRequestedRecords(lookup).some(({ access }) => !canRead(role, access, session.permissions))) {
         await useAudit(() => audit.record({ role, decision: "denied", reasonCode: "ACCESS_DENIED" }));
         throw new ApiError(403, "ACCESS_DENIED", "Your demo role cannot access the requested information.");
@@ -494,6 +557,28 @@ export function createServer({
     let sources;
     try { sources = await groundedSources(rows, scanPrompt); }
     catch { throw new ApiError(503, "SCANNER_UNAVAILABLE", "The scanner is temporarily unavailable."); }
+    if (orchestrator) {
+      const checked = [];
+      for (const source of sources) {
+        const text = await inspectModels("retrieval", { text: source.title + "\n" + source.text }, trail, session);
+        const separator = text.indexOf("\n");
+        checked.push({ ...source, title: text.slice(0, separator), text: text.slice(separator + 1) });
+      }
+      sources = checked;
+      if (sources.length) await recordActivity(session.email, "documents_accessed_5m", citedDocuments(sources).length);
+      if (!sources.length && matches.length) {
+        const checkedMatches = [];
+        for (const match of matches) {
+          const scanned = await scanOrThrow(match.title + "\n" + match.content);
+          if (shouldBlockChatScan(scanned)) throw new ApiError(403, "PROMPT_BLOCKED", "The source was blocked by the security scanner.");
+          const text = await inspectModels("retrieval", { text: usableMasked(scanned) }, trail, session);
+          const separator = text.indexOf("\n");
+          if (separator < 0) throw new ApiError(503, "SCANNER_UNAVAILABLE", "The source scan did not return a usable result.");
+          checkedMatches.push({ ...match, title: text.slice(0, separator), content: text.slice(separator + 1) });
+        }
+        matches = checkedMatches;
+      }
+    }
     if (!sources.length && !matches.length) {
       const answer = bengali ? "এই প্রশ্নের জন্য কোনো অনুমোদিত কোম্পানি তথ্য পাওয়া যায়নি।" :
         "No approved company source was found for this question.";
@@ -503,10 +588,16 @@ export function createServer({
 
     let answer;
     let citations;
+    if (orchestrator && sessionStore) await revalidateSession(session);
+    if (orchestrator && sources.length && !await useVault(() =>
+      knowledge.sourcesReadable(citedDocuments(sources).map(source => source.id), role, session.email, session.permissions))) {
+      throw new ApiError(403, "ACCESS_DENIED", "Document permissions changed.");
+    }
     try {
       if (sources.length) {
         citations = citedDocuments(sources);
-        answer = await generateGrounded({ question: lookup, sources });
+        answer = orchestrator && !cloudVaultOrganizations.includes(organization)
+          ? fallbackGroundedAnswer(sources) : await generateGrounded({ question: lookup, sources });
       } else {
         citations = matches.map(({ id, title }) => ({ id, title }));
         if (matches.length === 1) {
@@ -520,13 +611,14 @@ export function createServer({
     } catch {
       throw new ApiError(502, "ANSWER_UNAVAILABLE", "The answer service is unavailable.");
     }
-    const output = await scanOrThrow(answer);
+    let output = await scanOrThrow(answer);
     if (shouldBlockChatScan(output)) {
       await useAudit(() => audit.record({ role, decision: "denied", reasonCode: "ANSWER_BLOCKED" }));
       throw new ApiError(502, "ANSWER_BLOCKED", "The answer was blocked by the security scanner.");
     }
     usableMasked(output);
     addWarning("output", output);
+    if (orchestrator) output = { ...output, masked_prompt: await inspectModels("output", { text: output.masked_prompt }, trail, session) };
     const ids = citations.map(({ id }) => id);
     const historyId = await saveHistory(session, "enterprise", question, input, answer, output, {
       vaultIds: sources.length ? ids : [], catalogIds: sources.length ? [] : ids, contextClean
@@ -551,6 +643,7 @@ export function createServer({
       }
       configureCors(req, res, origins, loginMode, vaultEnabled, historyEnabled);
       const path = req.url.split("?")[0];
+      const modelConfigurationPath = orchestrator && path === "/api/security/models";
       const group = requestGroup(req.method, path);
       if (rateLimiter && group) {
         await limitRequest(res, group, { client: clientAddress(req, trustedProxies) });
@@ -575,13 +668,17 @@ export function createServer({
       const chatResetPath = hasKnowledge && path === "/api/chat/reset";
       const historyMatch = historyEnabled ? /^\/api\/chat\/history\/([a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})$/i.exec(path) : null;
       const historyPath = historyEnabled && (path === "/api/chat/history" || Boolean(historyMatch));
-      if (req.method === "OPTIONS" && (supportedPaths.includes(path) || isVaultPath || incidentPath || chatResetPath || historyPath || adminMatch || mfaAction || switchPath)) {
+      if (req.method === "OPTIONS" && (supportedPaths.includes(path) || isVaultPath || incidentPath || chatResetPath || historyPath || adminMatch || mfaAction || switchPath || modelConfigurationPath)) {
         res.writeHead(204);
         return res.end();
       }
 
       if (req.method === "GET" && path === "/health") {
         return sendJson(res, 200, { ok: true, mode });
+      }
+      if (req.method === "GET" && modelConfigurationPath) {
+        requirePermission(await requireSession(req), "incidents.read");
+        return sendJson(res, 200, { models: orchestrator.configuration() });
       }
       if (adminMatch) return await adminRoute(req, res, ...adminMatch.slice(1));
 
@@ -626,9 +723,14 @@ export function createServer({
         if (rateLimiter) await limitRequest(res, "login", { account: email });
         const account = await checkLogin(email, input.password);
         if (!account) {
+          await recordActivity(email, "failed_logins_5m");
           throw new ApiError(401, "INVALID_CREDENTIALS", "Email or password is incorrect.");
         }
-        await verifyMfa(mfa, account, input, "login");
+        try { await verifyMfa(mfa, account, input, "login"); }
+        catch (error) {
+          if (error.code === "INVALID_MFA") await recordActivity(email, "failed_logins_5m");
+          throw error;
+        }
         const previous = accountSessionToken(req);
         const token = await issueSession(account.role, account.email, previous, account.version);
         res.setHeader("Set-Cookie", sessionCookie(token, SESSION_TTL_MS / 1000, secureCookies));
@@ -807,7 +909,8 @@ export function createServer({
       }
 
       if (req.method === "POST" && path === "/api/security/scan") {
-        requirePermission(await requireSession(req), "scanner.use");
+        const session = await requireSession(req);
+        requirePermission(session, "scanner.use");
         const prompt = await readJson(req, "prompt");
         if (typeof prompt !== "string" || !prompt.trim() || prompt.length > 1000) {
           throw new ApiError(400, "INVALID_PROMPT", "Enter a prompt of 1–1,000 characters.");
@@ -817,6 +920,11 @@ export function createServer({
           result = await scanPrompt(prompt);
         } catch {
           throw new ApiError(503, "SCANNER_UNAVAILABLE", "The Python scanner is unavailable. Check the backend setup.");
+        }
+        if (orchestrator && !shouldBlockChatScan(result)) {
+          const trail = [];
+          const masked_prompt = await inspectModels("input", { text: result.masked_prompt }, trail, session);
+          return sendJson(res, 200, { ...result, masked_prompt, security: summarizeInspection(trail) });
         }
         return sendJson(res, 200, result);
       }
@@ -864,6 +972,7 @@ export function createServer({
         if (hasKnowledge) {
           return await integratedChat(res, session, question, matches, chatRevision, lastQuestion);
         }
+        if (orchestrator) throw new ApiError(503, "MODEL_MODE_REQUIRED", "Combined inspection requires integrated chat.");
         if (matches.length !== 1) {
           throw new ApiError(422, "TOPIC_REQUIRED", "Ask about one supported company topic at a time.");
         }
@@ -886,7 +995,12 @@ export function createServer({
     } catch (error) {
       req.resume();
       if (error instanceof ApiError || error instanceof VaultInputError || error instanceof AccessAdminError) {
-        return sendJson(res, error.status, { code: error.code, message: error.message });
+        const session = activitySessions.get(req);
+        if (session && (error.status === 403 || error.code === "MODEL_REVIEW_REQUIRED")) {
+          await recordActivity(session.email, "denied_requests_5m");
+        }
+        return sendJson(res, error.status, { code: error.code, message: error.message,
+          ...(error.security ? { security: error.security } : {}) });
       }
       return sendJson(res, 500, { code: "INTERNAL_ERROR", message: "Something went wrong." });
     } finally {

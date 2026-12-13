@@ -4,6 +4,7 @@ import { loadLocalAuthenticator } from "./local-accounts.js";
 import { deploymentConfig } from "./deployment.js";
 import { createPostgresRateLimiter, httpOptions, trustedProxyAddresses } from "./api-security.js";
 import { verifyRuntimePrivileges, withMigrationLock } from "./database-hardening.js";
+import { configuredModelOrchestrator } from "./model-orchestrator.js";
 
 const port = Number(process.env.PORT ?? 3000);
 if (!Number.isInteger(port) || port < 1 || port > 65535) {
@@ -59,6 +60,11 @@ if (postgresMode) {
   const { createOrganizationDirectory, createOrganizationPool } = await import("./postgres-organizations.js");
   const { organizationBackend } = await import("./organization-backend.js");
   try {
+    const orchestrator = migrate ? undefined : configuredModelOrchestrator();
+    if (orchestrator && !integrated) {
+      throw Object.assign(new Error("Combined inspection requires integrated mode."), { code: "MODEL_MODE_REQUIRED" });
+    }
+    options.cloudVaultOrganizations = (process.env.TRUSTGATE_CLOUD_VAULT_ORGANIZATIONS ?? "").split(",").map(slug => slug.trim()).filter(Boolean);
     const env = migrate ? postgres.migrationEnvironment() : process.env;
     const password = (migrate ? process.env.PGMIGRATEPASSWORD : process.env.PGPASSWORD) ||
       await withPasswordPrompt(secret => secret(migrate ? "Migration database password: " : "Runtime database password: "));
@@ -81,7 +87,7 @@ if (postgresMode) {
           database.on("error", () => console.error("PostgreSQL connection interrupted."));
         }
         tenants.set(organization, await organizationBackend(database, {
-          organization, network: options.secureCookies, integrated, embed, migrate
+          organization, network: options.secureCookies, integrated, embed, migrate, orchestrator
         }));
       }
     }
@@ -90,7 +96,7 @@ if (postgresMode) {
   } catch (error) {
     console.error((error.message === "Run this command in an interactive terminal." ||
         ["VECTOR_NOT_AVAILABLE", "NETWORK_PASSWORDS_REQUIRED", "INVALID_MFA_KEY", "RUNTIME_DB_PRIVILEGES",
-          "MIGRATION_DB_USER", "MIGRATION_BUSY", "RATE_LIMIT_KEY_REQUIRED", "DB_TLS_REQUIRED", "DB_MIGRATION_REQUIRED"].includes(error.code))
+          "MIGRATION_DB_USER", "MIGRATION_BUSY", "RATE_LIMIT_KEY_REQUIRED", "DB_TLS_REQUIRED", "DB_MIGRATION_REQUIRED", "MODEL_MODE_REQUIRED"].includes(error.code))
       ? error.message : postgres.postgresErrorMessage(error));
     await Promise.allSettled(tenantPools.map(database => database.end()));
     process.exit(1);

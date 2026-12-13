@@ -1,6 +1,24 @@
 import { scanAndExtract } from "./vault-worker.js";
 
-export async function processVaultQueue(knowledge, scan = scanAndExtract, { client, signal, stopSignal } = {}) {
+async function inspectDocument(orchestrator, text, parent) {
+  const characters = Array.from(text);
+  const timeout = AbortSignal.timeout(20_000);
+  const signal = parent ? AbortSignal.any([parent, timeout]) : timeout;
+  let review = false;
+  // Cover the complete extraction, including overlap across contract windows.
+  for (let offset = 0; offset < characters.length; offset += 800) {
+    signal.throwIfAborted();
+    const excerpt = characters.slice(offset, offset + 1000).join("");
+    if (!excerpt.trim()) continue;
+    const result = await orchestrator.inspect("document", { text: excerpt }, { signal });
+    if (result.decision === "BLOCK") return "BLOCK";
+    if (result.decision === "REVIEW") review = true;
+    if (result.reason === "MANDATORY_UNAVAILABLE") return "REVIEW";
+  }
+  return review ? "REVIEW" : "ALLOW";
+}
+
+export async function processVaultQueue(knowledge, scan = scanAndExtract, { client, signal, stopSignal, orchestrator } = {}) {
   const counts = { clean: 0, rejected: 0, unchanged: 0, deferred: 0 };
   if (stopSignal?.aborted) return counts;
   for (const file of await knowledge.pending(undefined, client)) {
@@ -10,7 +28,14 @@ export async function processVaultQueue(knowledge, scan = scanAndExtract, { clie
     try {
       const result = await scan(file, { signal });
       signal?.throwIfAborted();
-      status = await knowledge.finishScan(file, result.text, result, client);
+      let rejected = result.rejected;
+      if (orchestrator && !rejected) {
+        const decision = await inspectDocument(orchestrator, result.text, signal);
+        if (decision === "REVIEW") throw new Error("Document inspection requires review");
+        rejected = decision === "BLOCK";
+      }
+      signal?.throwIfAborted();
+      status = await knowledge.finishScan(file, result.text, { ...result, rejected }, client);
     } catch (error) {
       // Never release a file on error. If the DB is unavailable, deferScan throws
       // and the cycle fails instead of reporting a retry that was not recorded.

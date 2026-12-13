@@ -308,6 +308,67 @@ versions return `428 VERSION_REQUIRED`; stale versions return
 for compatibility, so older clients should use the versioned contract when
 editing from a previously loaded screen.
 
+### Combined AI inspection
+
+Set `TRUSTGATE_COMBINED_AI=1` in the integrated backend and in each Vault
+scanner or watcher to enable the combined checks. Run
+`npm run postgres:migrate` with the migration login before restarting
+either process. Migration 26 creates tenant-local, bounded five-minute
+activity counters. Grant the runtime role `SELECT, INSERT, UPDATE` on
+`trustgate_model_activity` in each tenant schema. The client supplies no
+behavioral counters. Authenticated activity and known-account login
+failures come from server events.
+
+Run the Member 01 V4 service from `security-engine/member01_model` with
+`python -B inference.py --port 8081`. Deploy its immutable artifact with
+the independently obtained `TRUSTGATE_MODEL_SHA256` digest pin. The backend
+defaults to `http://127.0.0.1:8081/predict` and pins the response model
+version to `member01-tfidf-v4`.
+
+| Model | Endpoint variable | Version variable | Policy |
+| --- | --- | --- | --- |
+| Injection & Jailbreak | `TRUSTGATE_MODEL_INJECTION_URL` | V4 fixed | Advisory |
+| Phishing | `TRUSTGATE_MODEL_PHISHING_URL` | `TRUSTGATE_MODEL_PHISHING_VERSION` | Advisory |
+| Behavioral Threat | `TRUSTGATE_MODEL_BEHAVIORAL_URL` | `TRUSTGATE_MODEL_BEHAVIORAL_VERSION` | Advisory |
+| DLP | `TRUSTGATE_MODEL_DLP_URL` | `TRUSTGATE_MODEL_DLP_VERSION` | Required for text stages |
+| Document & RAG | `TRUSTGATE_MODEL_DOCUMENT_RAG_URL` | `TRUSTGATE_MODEL_DOCUMENT_RAG_VERSION` | Required for retrieval and document scans |
+
+Configure literal loopback HTTP URLs for trusted services on the same host.
+Model traffic never follows redirects or goes to public model services. The
+services must use contract 1.0 and the matching model stage, and must echo
+the request ID. DLP spans are Unicode code-point offsets. V4 must return
+`X-TrustGate-Decision`, with its review disposition visible in the result.
+The legacy team service with `is_malicious` and `score` fields needs a
+contract-compatible wrapper before it can serve as Document & RAG. Its
+rule-based endpoints do not satisfy the trained model dependencies.
+
+Each inspection stage shares a 1.5-second deadline across its parallel
+calls. The runtime caps active model work at 20 calls. A missing advisory
+service or an advisory signal yields WARN. Mandatory failure yields
+`503 MODEL_INSPECTION_UNAVAILABLE`; unresolved mandatory review yields
+`409 MODEL_REVIEW_REQUIRED`. Document & RAG can BLOCK on an explicit
+block or a score of at least 85 with a finding confidence of at least .90.
+DLP spans are masked on chat input, retrieved content and output. DLP
+findings on a document keep it pending for review. Document malware or
+mandatory model BLOCK uses existing rejection and incident recording.
+Pending documents retry through the existing queue.
+
+General Chat and Enterprise Chat apply deterministic denials first.
+Enterprise retrieval checks previously authorized excerpts and rechecks
+their scopes before generation. With combined inspection enabled, Vault
+excerpts use local generation unless their organization slug is explicitly
+listed in `TRUSTGATE_CLOUD_VAULT_ORGANIZATIONS`. List an organization only
+when the configured cloud provider is approved for that organization's
+data. DLP is still required for text sent to a provider. V4 has no
+automatic denial authority, and advisory output cannot override deterministic
+denials, session checks, RBAC, or tenant isolation.
+
+`GET /api/security/models` requires `incidents.read` and reports configured
+adapters and mandatory flags rather than live health. Chat and standalone
+scan responses include safe combined inspection metadata in `security`
+when applicable. Results contain decisions, model identities, scores and
+threat labels. They omit text, span offsets and endpoint addresses.
+
 ### Vault processing and knowledge retrieval
 
 1. Install the extraction dependencies for the same Python used by the

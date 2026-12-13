@@ -9,8 +9,9 @@ import { createPostgresKnowledge } from "./postgres-knowledge.js";
 import { accountSessionToken } from "./server.js";
 import { recordMigration, verifyMigration } from "./database-hardening.js";
 import { clientAddress, requestGroup, securityHeaders } from "./api-security.js";
+import { createModelActivity } from "./postgres-model-activity.js";
 
-export async function organizationBackend(pool, { organization, network, integrated, embed, migrate = false }) {
+export async function organizationBackend(pool, { organization, network, integrated, embed, migrate = false, orchestrator }) {
   await verifyPostgresSchema(pool);
   if (!migrate) await verifyMigration(pool);
   if (network && !migrate) await requireNetworkAccounts(pool, { migrate: false });
@@ -22,9 +23,10 @@ export async function organizationBackend(pool, { organization, network, integra
   const history = integrated ? await createPostgresChatHistory(pool, flags) : undefined;
   const accessAdmin = await createPostgresAccessAdmin(pool, flags);
   const mfa = await createPostgresMfa(pool, flags);
+  const modelActivity = migrate || orchestrator ? await createModelActivity(pool, { migrate }) : undefined;
   if (migrate) await recordMigration(pool);
   return {
-    organization, sessionStore, audit, vault, knowledge, history, accessAdmin, mfa,
+    organization, sessionStore, audit, vault, knowledge, history, accessAdmin, mfa, modelActivity, orchestrator,
     authenticate: createPostgresAuthenticator(pool, flags), accountSource: "postgres"
   };
 }
