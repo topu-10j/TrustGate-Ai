@@ -4,7 +4,8 @@ Use [OpenAPI](openapi.json) for machine-readable types and the
 [shared API contract](shared-api-contract.md) for endpoint readiness,
 mode requirements, errors and model policy. Backend tests verify local
 behavior with fixtures. They establish no staging URL or live five-model
-connectivity.
+connectivity. See the [release checklist](MEMBER01_RELEASE_CHECKLIST.md) for
+migration order and the exact cross-member verification gates.
 
 ## Start a local instance
 
@@ -19,8 +20,10 @@ connectivity.
 3. Start `npm.cmd run vault:watch` in a separate process configured for
    the intended tenant and a real antivirus. Uploads are visible to Admin
    as pending until the scan and indexing transaction commits.
-4. Enable `TRUSTGATE_COMBINED_AI=1` on API and workers only after
-   configuring the required local DLP and Document & RAG services.
+4. For integrated release verification set `TRUSTGATE_COMBINED_AI=1` on
+   the API and every Vault scan or watch worker. Production integrated
+   processes require this setting. Release requires working local DLP and
+   Document & RAG services.
    The [model deployment instructions](../TrustGate-backend/README.md#combined-ai-inspection)
    specify endpoint versions and V4 startup. Models that are unconfigured,
    fail health checks, or expose an incompatible contract remain unavailable.
@@ -37,7 +40,7 @@ connectivity.
 | Roles and scopes | Read roles and assign only returned permissions. Built-in roles cannot be edited. Use current versions. On 409, reload and ask the user to reconcile. A hardened scope endpoint returns 428 if a version is absent. |
 | Chat history | Start each mode with mode and limit. Follow nextCursor with the same mode and limit; a null cursor ends the list. Restart pagination on auth change. Legacy callers that omit both optional fields receive only history. |
 | Vault | Send multipart file, title and accessLevel. Read status from Admin listing. Archive first. Confirm irreversible deletion separately before DELETE; success is 204. Retained chat views may lose dependent turns after purge. |
-| Model status | GET security/models is configuration. GET security/models/health actively probes configured adapters with synthetic inputs. A ready result covers contract compatibility at probe time. Do not treat it as confirmation of detection quality or staging readiness. |
+| Model status | GET security/models is configuration. GET security/models/health probes every applicable stage using synthetic inputs under a shared deadline. A ready result covers contract compatibility at probe time. Do not treat it as confirmation of detection quality or staging readiness. |
 | Combined risk | Render security.decision and ordered stages when present. Use individual riskScore, disposition and findings safely. REVIEW or a missing mandatory result is not authorization. On 409/503, show the server message without composing an answer locally. A V4 advisory REVIEW can appear inside overall WARN. |
 | Live incidents | Use credentialed EventSource. On sign-out, tenant switch, or permanent access loss, close the stream. Reconnect sparingly and refresh auth before retrying authorization failures. |
 
@@ -51,7 +54,7 @@ cursor is a server value. Do not infer one from dates or UI ordering.
   access is insufficient, and there is no global workspace discovery API.
 - **IN PROGRESS** five-engine live deployment. A configured DLP or Document
   & RAG endpoint with a bad or absent response prevents protected release.
-  Inspect statuses rather than assuming installed models are ready.
+  The current Member 04 standalone gateway uses a different contract.
 - **NOT IMPLEMENTED** invitations, account DELETE, cross-tenant member
   enumeration, and an MFA recovery workflow without an accepted second
   factor. Keep these controls out of the current frontend.
@@ -62,6 +65,6 @@ the new Admin password. Run migrations and apply the tenant runtime grants
 before restarting the backend.
 
 ```powershell
-node scripts/create-organization.js example-org "Example Workspace" admin@example.invalid
+node scripts/create-organization.js example_org "Example Workspace" admin@example.invalid
 npm.cmd run postgres:migrate
 ```

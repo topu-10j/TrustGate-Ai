@@ -19,9 +19,11 @@ let pool;
 let stop;
 try {
   const operation = process.argv[2];
-  const orchestrator = configuredModelOrchestrator();
-  const inspectQueue = (store, scan, options) => processVaultQueue(store, scan, { ...options, orchestrator });
   if (!["scan", "watch", "slack"].includes(operation)) throw new Error("Unknown Vault tool.");
+  const production = process.env.NODE_ENV === "production" || process.env.TRUSTGATE_BIND_HOST === "0.0.0.0" ||
+    process.env.TRUSTGATE_SECURE_COOKIES === "1";
+  const orchestrator = configuredModelOrchestrator(process.env, { required: production && operation !== "slack" });
+  const inspectQueue = (store, scan, options) => processVaultQueue(store, scan, { ...options, orchestrator });
   const intervalMs = operation === "watch" ? vaultPollInterval(process.env.TRUSTGATE_VAULT_POLL_MS) : undefined;
   const keys = {
     db: process.env.PGPASSWORD,
@@ -42,8 +44,6 @@ try {
   const slackAdmin = normalizeEmail(process.env.TRUSTGATE_SLACK_ADMIN ??
     (organization === "default" ? "admin@trustgate.example" : ""));
   if (operation === "slack" && !validCredentials(slackAdmin, "x")) throw new Error("Set TRUSTGATE_SLACK_ADMIN for this organization.");
-  const production = process.env.NODE_ENV === "production" || process.env.TRUSTGATE_BIND_HOST === "0.0.0.0" ||
-    process.env.TRUSTGATE_SECURE_COOKIES === "1";
   pool = createOrganizationPool(keys.db, organization, { tlsRequired: production });
   pool.on("error", () => console.error("Vault PostgreSQL connection interrupted."));
   let knowledge;
@@ -123,6 +123,8 @@ try {
     console.error(postgresErrorMessage(error));
   } else if (code === "28P01" || code === "3D000" || code === "ECONNREFUSED") {
     console.error("Could not connect to the TrustGate PostgreSQL database. Check the service and database password.");
+  } else if (code === "MODEL_INSPECTION_REQUIRED") {
+    console.error(error.message);
   } else if (code === "VECTOR_NOT_AVAILABLE") {
     console.error("Enable pgvector in the TrustGate database for vector indexing.");
   } else if (code === "ABORT_ERR") {

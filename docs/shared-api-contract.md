@@ -150,6 +150,10 @@ Unicode code-point offsets. DLP spans are required. Behavioral spans are
 forbidden. V4 supplies `X-TrustGate-Decision`. The backend validates all
 responses and caps each parallel stage at 1.5 seconds with 20 concurrent
 model calls. Services must be trusted literal-loopback HTTP endpoints.
+Authenticated health checks exercise every applicable stage with synthetic
+inputs under one shared 1.5-second deadline. A ready health result reports
+the largest model-reported latency across the stages. Production integrated
+API and Vault scan/watch require `TRUSTGATE_COMBINED_AI=1`.
 
 Combined Risk `security.schemaVersion="1.0"` contains an aggregate
 `decision` and ordered `stages`. Each stage has `stage,decision,reason,models`.

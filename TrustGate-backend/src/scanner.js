@@ -4,9 +4,18 @@ import { createScannerQueue } from "./scanner-queue.js";
 
 const script = fileURLToPath(new URL("../../security-engine/scan_cli.py", import.meta.url));
 const MAX_OUTPUT = 64 * 1024;
-const TIMEOUT_MS = 3500;
+const DEFAULT_TIMEOUT_MS = 3500;
+
+export function scannerTimeoutMs(value = process.env.TRUSTGATE_SCANNER_TIMEOUT_MS) {
+  if (value === undefined) return DEFAULT_TIMEOUT_MS;
+  if (!/^\d{1,5}$/.test(value) || Number(value) < 1 || Number(value) > 20000) {
+    throw new Error("Invalid TRUSTGATE_SCANNER_TIMEOUT_MS.");
+  }
+  return Number(value);
+}
 
 function runPythonScanner(prompt) {
+  const timeout = scannerTimeoutMs();
   return new Promise((resolve, reject) => {
   const python = process.env.TRUSTGATE_PYTHON || (process.platform === "win32" ? "python" : "python3");
   const child = spawn(python, ["-B", script], {
@@ -23,7 +32,7 @@ function runPythonScanner(prompt) {
   const timer = setTimeout(() => {
     failure = new Error("Scanner timed out");
     child.kill();
-  }, TIMEOUT_MS);
+  }, timeout);
 
   child.on("error", (error) => { failure = error; });
   child.stdin.on("error", (error) => { failure ||= error; });

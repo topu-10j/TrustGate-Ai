@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createModelOrchestrator } from "../src/model-orchestrator.js";
+import { configuredModelOrchestrator, createModelOrchestrator } from "../src/model-orchestrator.js";
+import { scannerTimeoutMs } from "../src/scanner.js";
 import { createServer } from "../src/server.js";
 import { processVaultQueue } from "../src/vault-queue.js";
 import { listenForFetch } from "../test-support/http-server.js";
@@ -69,6 +70,33 @@ test("deadline returns REVIEW and active work remains capped", async () => {
   const result = await model.inspect("retrieval", { text: "synthetic" });
   assert.equal(result.reason, "MANDATORY_UNAVAILABLE");
   assert.equal(started, 1);
+});
+
+test("health requires each advertised stage and rejects a legacy model reply", async () => {
+  const seen = [];
+  const orchestrator = createModelOrchestrator({ endpoints, async fetchImpl(_url, args) {
+    const req = JSON.parse(args.body);
+    seen.push([req.model_id, req.stage]);
+    if (req.model_id === "document_rag" && req.stage === "document") {
+      return Response.json({ model: "Document Security", is_malicious: false, score: 0.01 });
+    }
+    return answer(req, { latency_ms: req.stage === "output" ? 8 : 1 });
+  } });
+  const health = Object.fromEntries((await orchestrator.health()).map(model => [model.modelId, model]));
+  assert.equal(health.document_rag.status, "unavailable");
+  assert.equal(health.dlp.status, "ready");
+  assert.equal(health.dlp.latencyMs, 8);
+  assert.deepEqual(seen.filter(([id]) => id === "dlp").map(([, stage]) => stage), ["input", "retrieval", "output", "document"]);
+  assert.equal((await orchestrator.inspect("document", { text: "Synthetic document." })).reason, "MANDATORY_UNAVAILABLE");
+});
+
+test("production requires inspection, while the scanner timeout is bounded", () => {
+  assert.throws(() => configuredModelOrchestrator({}, { required: true }), { code: "MODEL_INSPECTION_REQUIRED" });
+  assert.equal(configuredModelOrchestrator({}), undefined);
+  assert.equal(configuredModelOrchestrator({ TRUSTGATE_COMBINED_AI: "1" }, { required: true })
+    .configuration().find(model => model.modelId === "dlp").configured, false);
+  assert.equal(scannerTimeoutMs("20000"), 20000);
+  for (const value of ["0", "20001", "1e3"]) assert.throws(() => scannerTimeoutMs(value));
 });
 
 test("chat enforces deterministic denial and mandatory REVIEW, masks before the provider and reports advisory decisions", async t => {

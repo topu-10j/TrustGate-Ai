@@ -159,9 +159,14 @@ export function createModelOrchestrator({ endpoints = {}, deadlineMs = 1500, max
         if (!configured) return { modelId: id, mandatory: Boolean(definition.required), status: "unconfigured" };
         const input = id === "behavioral" ? { features: Object.fromEntries(FEATURES.map(key => [key, 0])) }
           : { text: "Please summarize this synthetic meeting agenda." };
-        const [model] = await run(id, definition, definition.stages[0], input, signal);
-        return { modelId: id, mandatory: model.mandatory, status: model.status === "ok" ? "ready" : "unavailable",
-          ...(model.status === "ok" ? { modelVersion: model.modelVersion, latencyMs: model.latencyMs } : {}) };
+        let latencyMs = 0;
+        for (const stage of definition.stages) {
+          const [model] = await run(id, definition, stage, input, signal);
+          if (model.status !== "ok") return { modelId: id, mandatory: model.mandatory, status: "unavailable" };
+          latencyMs = Math.max(latencyMs, model.latencyMs);
+        }
+        return { modelId: id, mandatory: Boolean(definition.required), status: "ready",
+          modelVersion: adapters.get(id).version, latencyMs };
       }));
     },
     async inspect(stage, { text, features } = {}, { signal: parent } = {}) {
@@ -194,8 +199,11 @@ export function createModelOrchestrator({ endpoints = {}, deadlineMs = 1500, max
   };
 }
 
-export function configuredModelOrchestrator(env = process.env) {
-  if (env.TRUSTGATE_COMBINED_AI !== "1") return undefined;
+export function configuredModelOrchestrator(env = process.env, { required = false } = {}) {
+  if (env.TRUSTGATE_COMBINED_AI !== "1") {
+    if (required) throw Object.assign(new Error("Production inspection requires TRUSTGATE_COMBINED_AI=1."), { code: "MODEL_INSPECTION_REQUIRED" });
+    return undefined;
+  }
   const endpoints = {};
   for (const [id, model] of Object.entries(MODELS)) {
     const url = env[`TRUSTGATE_MODEL_${model.env}_URL`];
