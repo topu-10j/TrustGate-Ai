@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { deploymentConfig } from "../src/deployment.js";
-import { createAccountAuthenticator, makeLocalAccount } from "../src/local-accounts.js";
+import { createAccountAuthenticator, makeLocalAccount, validCredentials } from "../src/local-accounts.js";
 import { configuredPasswordPolicy, validNewPassword } from "../src/password-policy.js";
 import { createPostgresAccessAdmin } from "../src/postgres-access-admin.js";
 import { createPostgresAuthenticator, initializePostgresAccounts, requireNetworkAccounts, rotateNetworkAccounts } from "../src/postgres-accounts.js";
@@ -30,6 +30,22 @@ test("new password validation counts characters and preserves the UTF-8 byte cap
   const record = await makeLocalAccount(email, "employee", four, demo);
   assert(!JSON.stringify(record).includes(`"${four}"`));
   assert.deepEqual(await createAccountAuthenticator([record])(email, four), { email, role: "employee" });
+});
+
+test("password creation and verification reject malformed Unicode without rejecting valid Unicode", async () => {
+  const password = "x".repeat(15) + "\uFFFD";
+  const record = await makeLocalAccount(email, "employee", password);
+  const authenticate = createAccountAuthenticator([record]);
+  assert.deepEqual(await authenticate(email, password), { email, role: "employee" });
+  for (const surrogate of ["\uD800", "\uDC00"]) {
+    const malformed = "x".repeat(15) + surrogate;
+    assert.deepEqual(Buffer.from(malformed), Buffer.from(password));
+    assert.equal(validNewPassword(malformed, strong), false);
+    assert.equal(validNewPassword("abc" + surrogate, demo), false);
+    assert.equal(validCredentials(email, malformed), false);
+    await assert.rejects(makeLocalAccount(email, "employee", malformed));
+    assert.equal(await authenticate(email, malformed), null);
+  }
 });
 
 test("the application and all interactive setup entry points reject demo policy in production", () => {

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { setTimeout as sleep } from "node:timers/promises";
 import { configuredModelOrchestrator, createModelOrchestrator } from "../src/model-orchestrator.js";
 import { scannerTimeoutMs } from "../src/scanner.js";
 import { createServer } from "../src/server.js";
@@ -152,6 +153,31 @@ test("Vault preserves rejection and keeps unresolved mandatory inspections pendi
   assert.deepEqual(result, { clean: 0, rejected: 2, deferred: 1, unchanged: 0 });
   assert.deepEqual(finished, [["malware", true], ["document-block", true]]);
   assert.deepEqual(deferred, ["unavailable"]);
+});
+
+test("Vault completes all windows of a large document when each inspection meets its deadline", { timeout: 40_000 }, async () => {
+  const text = Array.from({ length: 60 }, (_, index) => String(index).padStart(800, "x")).join("");
+  const inspected = [];
+  const counts = await processVaultQueue({
+    async pending() { return [{ id: "large-document" }]; },
+    async finishScan(_file, extracted, { rejected }) {
+      assert.equal(extracted, text);
+      assert.equal(rejected, false);
+      assert.equal(inspected.length, 60);
+      return "clean";
+    },
+    async deferScan() { return true; }
+  }, async () => ({ rejected: false, text }), { orchestrator: {
+    async inspect(stage, { text: excerpt }, { signal }) {
+      assert.equal(stage, "document");
+      await sleep(450, undefined, { signal });
+      inspected.push(excerpt);
+      return { decision: "ALLOW" };
+    }
+  } });
+
+  assert.deepEqual(counts, { clean: 1, rejected: 0, unchanged: 0, deferred: 0 });
+  assert.deepEqual(inspected, Array.from({ length: 60 }, (_, index) => text.slice(index * 800, index * 800 + 1000)));
 });
 
 test("enterprise checks approved excerpts and revalidates their scope before cloud egress", async t => {

@@ -6,6 +6,14 @@ const script = fileURLToPath(new URL("../../security-engine/scan_cli.py", import
 const MAX_OUTPUT = 64 * 1024;
 const DEFAULT_TIMEOUT_MS = 3500;
 
+// Keep these thresholds aligned with security-engine/security/risk_scoring.py.
+function matchesRiskPolicy(score, level, decision) {
+  if (!Number.isInteger(score) || score < 0 || score > 100) return false;
+  if (score <= 24) return level === "LOW" && decision === "ALLOW";
+  if (score <= 49) return level === "MEDIUM" && decision === "WARN";
+  return level === (score <= 74 ? "HIGH" : "CRITICAL") && decision === "BLOCK";
+}
+
 export function scannerTimeoutMs(value = process.env.TRUSTGATE_SCANNER_TIMEOUT_MS) {
   if (value === undefined) return DEFAULT_TIMEOUT_MS;
   if (!/^\d{1,5}$/.test(value) || Number(value) < 1 || Number(value) > 20000) {
@@ -52,9 +60,7 @@ function runPythonScanner(prompt) {
     try {
       const result = JSON.parse(Buffer.concat(chunks).toString("utf8"));
       const { decision, risk_level, risk_score, masked_prompt, threats } = result;
-      if (!["ALLOW", "WARN", "BLOCK"].includes(decision) ||
-          !["LOW", "MEDIUM", "HIGH", "CRITICAL"].includes(risk_level) ||
-          !Number.isInteger(risk_score) || risk_score < 0 || risk_score > 100 ||
+      if (!matchesRiskPolicy(risk_score, risk_level, decision) ||
           typeof masked_prompt !== "string" || !Array.isArray(threats) ||
           !threats.every((value) => typeof value === "string")) {
         throw new Error("Invalid scanner response");

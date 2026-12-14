@@ -1,13 +1,11 @@
 import { scanAndExtract } from "./vault-worker.js";
 
-async function inspectDocument(orchestrator, text, parent) {
+async function inspectDocument(orchestrator, text, signal) {
   const characters = Array.from(text);
-  const timeout = AbortSignal.timeout(20_000);
-  const signal = parent ? AbortSignal.any([parent, timeout]) : timeout;
   let review = false;
-  // Cover the complete extraction, including overlap across contract windows.
+  // The extractor caps the text and the orchestrator bounds each window's runtime.
   for (let offset = 0; offset < characters.length; offset += 800) {
-    signal.throwIfAborted();
+    signal?.throwIfAborted();
     const excerpt = characters.slice(offset, offset + 1000).join("");
     if (!excerpt.trim()) continue;
     const result = await orchestrator.inspect("document", { text: excerpt }, { signal });

@@ -11,9 +11,13 @@ export function configuredPasswordPolicy(env = process.env) {
   throw Object.assign(new Error(message), { code: "INVALID_PASSWORD_POLICY" });
 }
 
+export function validPasswordInput(password) {
+  return typeof password === "string" && password.length > 0 && password.isWellFormed() &&
+    Buffer.byteLength(password) <= MAX_PASSWORD_BYTES;
+}
+
 export function validNewPassword(password, policy) {
-  return typeof password === "string" && Buffer.byteLength(password) <= MAX_PASSWORD_BYTES &&
-    [...password].length >= policy.minimum;
+  return validPasswordInput(password) && [...password].length >= policy.minimum;
 }
 
 export function passwordPolicyMessage(policy) {

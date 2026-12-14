@@ -111,10 +111,10 @@ revocation. They do not grant access to another organization's account.
   backend policy. The default and production minimum is 16 characters. The
   minimum is 4 only for the isolated hackathon demo with `NODE_ENV=development`
   and `TRUSTGATE_PASSWORD_POLICY=demo`. Both cap passwords at 256 UTF-8 bytes
-  and accept letters, digits and other characters. Invalid new passwords
+  and accept well-formed Unicode. Invalid new passwords
   return `400 INVALID_CREDENTIALS_FORMAT` with the active limits. Existing
-  passwords supplied for sign-in or reauthentication remain subject to the
-  existing nonempty and byte-length validation.
+  passwords supplied for sign-in or reauthentication must be nonempty,
+  well-formed Unicode and at most 256 UTF-8 bytes.
 - MFA status returns `enabled`, `enrollmentPending`, and
   `recoveryCodesRemaining`. Confirm and regenerate return codes once and
   revoke all tenant-account sessions. Prompt for re-login after success.

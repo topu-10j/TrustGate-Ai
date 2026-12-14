@@ -2,7 +2,7 @@ import { randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { promisify } from "node:util";
 import { isDemoRole } from "./policy.js";
-import { MAX_PASSWORD_BYTES, strongPasswordPolicy, validNewPassword, passwordPolicyMessage } from "./password-policy.js";
+import { strongPasswordPolicy, validNewPassword, validPasswordInput, passwordPolicyMessage } from "./password-policy.js";
 
 export const localAccountsPath = new URL("../.local-accounts.json", import.meta.url);
 const derive = promisify(scrypt);
@@ -15,8 +15,7 @@ export function normalizeEmail(email) {
 }
 
 export function validCredentials(email, password) {
-  return email.length <= 254 && emailPattern.test(email) &&
-    typeof password === "string" && password.length > 0 && Buffer.byteLength(password) <= MAX_PASSWORD_BYTES;
+  return email.length <= 254 && emailPattern.test(email) && validPasswordInput(password);
 }
 
 export async function makeLocalAccount(email, role, password, policy = strongPasswordPolicy) {
@@ -29,6 +28,7 @@ export async function makeLocalAccount(email, role, password, policy = strongPas
 }
 
 export async function hashPassword(password) {
+  if (!validPasswordInput(password)) throw new Error("Invalid password input.");
   const salt = randomBytes(16);
   const hash = await derive(password, salt, 32, cost);
   return { salt: salt.toString("base64url"), hash: hash.toString("base64url") };
@@ -54,6 +54,7 @@ function parseAccount(record, validRole = isDemoRole) {
 export function createPasswordVerifier(validRole = isDemoRole) {
   const missing = { salt: randomBytes(16), hash: randomBytes(32) };
   return async function verifyPassword(record, password) {
+    if (!validPasswordInput(password)) return null;
     const account = record ? parseAccount(record, validRole) : null;
     const { salt, hash } = account ?? missing;
     const derived = await derive(password, salt, hash.length, cost);
