@@ -8,7 +8,7 @@ Provide `PGADMINPASSWORD`, `PGPASSWORD`, `TRUSTGATE_RATE_LIMIT_KEY`, `TRUSTGATE_
 
 | Mount source | Required material |
 | --- | --- |
-| `deploy/db-certs/` | `ca.pem`, `server.crt`, `server.key`. Certificate SAN `postgres`. The server key must be readable by the container PostgreSQL user and meet PostgreSQL private-key permissions. |
+| `deploy/db-certs/` | `ca.pem`, `server.crt`, `server.key`. Certificate SAN `postgres`. Startup copies the mounted key into memory-backed storage with PostgreSQL ownership and mode `0600`. Restrict host access to the source key. |
 | `deploy/model-trust/ca.pem` | Public CA for the three private model TLS endpoints. |
 | `deploy/model-certs/{dlp,document,injection}/` | Per-service `tls.crt` and `tls.key` with SANs `dlp.model.internal`, `document.model.internal`, and `injection.model.internal`, respectively. |
 | `deploy/model-secrets/<service>/<service>-api-key` | Separate 32–512 printable ASCII characters per model. Each file is mounted read-only into its model, backend and Vault worker. Restart the corresponding model when rotating its credential. |

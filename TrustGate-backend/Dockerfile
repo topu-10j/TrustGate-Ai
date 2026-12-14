@@ -16,8 +16,11 @@ RUN python3 -m venv /opt/venv \
 COPY TrustGate-backend/package.json TrustGate-backend/package-lock.json /app/TrustGate-backend/
 RUN cd /app/TrustGate-backend && npm ci --omit=dev
 
-COPY TrustGate-backend /app/TrustGate-backend
-COPY security-engine /app/security-engine
+COPY TrustGate-backend/src/*.js /app/TrustGate-backend/src/
+COPY TrustGate-backend/scripts/*.js /app/TrustGate-backend/scripts/
+COPY TrustGate-backend/data/company.json /app/TrustGate-backend/data/
+COPY security-engine/scan_cli.py security-engine/extract_vault.py security-engine/embed_vault.py /app/security-engine/
+COPY security-engine/security/*.py /app/security-engine/security/
 RUN chown -R node:node /app
 
 WORKDIR /app/TrustGate-backend
