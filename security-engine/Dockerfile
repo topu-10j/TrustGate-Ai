@@ -3,7 +3,8 @@ FROM python:3.10-slim
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 WORKDIR /app
 
-RUN pip install --no-cache-dir fastapi uvicorn scikit-learn pandas joblib pydantic
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
 
 COPY inference_api.py .
 COPY dlp/__init__.py dlp/dlp_service.py dlp/dlp_spans.py dlp/
