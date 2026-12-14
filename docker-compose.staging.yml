@@ -1,0 +1,246 @@
+name: trustgate-staging
+
+x-backend-env: &backend-env
+  PORT: "3000"
+  PGHOST: postgres
+  PGPORT: "5432"
+  PGUSER: trustgate_app
+  PGDATABASE: trustgate
+  PGPASSWORD: ${PGPASSWORD:?PGPASSWORD is required}
+  TRUSTGATE_PYTHON: /opt/venv/bin/python
+  TRUSTGATE_VECTOR_RAG: ${TRUSTGATE_VECTOR_RAG:-0}
+  HF_HOME: /run/embedding-cache
+  HF_HUB_OFFLINE: "1"
+  TRUSTGATE_BIND_HOST: 0.0.0.0
+  TRUSTGATE_ALLOWED_HOSTS: localhost:8443,127.0.0.1:3000
+  FRONTEND_ORIGIN: https://localhost:8443
+  NODE_ENV: ${NODE_ENV:-production}
+  TRUSTGATE_PASSWORD_POLICY: ${TRUSTGATE_PASSWORD_POLICY:-strong}
+  TRUSTGATE_RATE_LIMIT_KEY: ${TRUSTGATE_RATE_LIMIT_KEY:?TRUSTGATE_RATE_LIMIT_KEY is required}
+  TRUSTGATE_MFA_KEY: ${TRUSTGATE_MFA_KEY:?TRUSTGATE_MFA_KEY is required}
+  PGSSLMODE: verify-full
+  PGSSLROOTCERT: /run/db-trust/ca.pem
+  TRUSTGATE_COMBINED_AI: "1"
+  TRUSTGATE_TRUSTED_PROXIES: 172.29.0.10
+  TRUSTGATE_MODEL_INJECTION_URL: https://injection.model.internal:8443/predict
+  TRUSTGATE_MODEL_INJECTION_PRIVATE_IPS: 172.28.0.12
+  TRUSTGATE_MODEL_INJECTION_CA_FILE: /run/model-trust/ca.pem
+  TRUSTGATE_MODEL_INJECTION_API_KEY_FILE: /run/model-secrets/injection-api-key
+  TRUSTGATE_MODEL_DLP_URL: https://dlp.model.internal:8443/predict/dlp
+  TRUSTGATE_MODEL_DLP_VERSION: dlp-release-v1
+  TRUSTGATE_MODEL_DLP_PRIVATE_IPS: 172.28.0.10
+  TRUSTGATE_MODEL_DLP_CA_FILE: /run/model-trust/ca.pem
+  TRUSTGATE_MODEL_DLP_API_KEY_FILE: /run/model-secrets/dlp-api-key
+  TRUSTGATE_MODEL_DOCUMENT_RAG_URL: https://document.model.internal:8443/predict/document
+  TRUSTGATE_MODEL_DOCUMENT_RAG_VERSION: document-release-v1
+  TRUSTGATE_MODEL_DOCUMENT_RAG_PRIVATE_IPS: 172.28.0.11
+  TRUSTGATE_MODEL_DOCUMENT_RAG_CA_FILE: /run/model-trust/ca.pem
+  TRUSTGATE_MODEL_DOCUMENT_RAG_API_KEY_FILE: /run/model-secrets/document-api-key
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    command: ["postgres", "-c", "ssl=on", "-c", "ssl_cert_file=/run/db-tls/server.crt", "-c", "ssl_key_file=/run/db-tls/server.key", "-c", "hba_file=/run/db-config/pg_hba.conf", "-c", "log_parameter_max_length=0", "-c", "log_parameter_max_length_on_error=0"]
+    environment:
+      POSTGRES_USER: trustgate_admin
+      POSTGRES_DB: trustgate
+      POSTGRES_PASSWORD: ${PGADMINPASSWORD:?PGADMINPASSWORD is required}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./deploy/db-certs/server.crt:/run/db-tls/server.crt:ro
+      - ./deploy/db-certs/server.key:/run/db-tls/server.key:ro
+      - ./deploy/postgres/pg_hba.conf:/run/db-config/pg_hba.conf:ro
+    networks: [db_net]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "trustgate_admin", "-d", "trustgate"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    image: trustgate-backend:staging
+    build:
+      context: .
+      dockerfile: TrustGate-backend/Dockerfile
+      args:
+        WITH_EMBEDDINGS: ${TRUSTGATE_VECTOR_RAG:-0}
+    restart: unless-stopped
+    command: ["node", "src/index.js", "--postgres", "--integrated"]
+    environment: *backend-env
+    depends_on:
+      postgres:
+        condition: service_healthy
+      dlp-model:
+        condition: service_healthy
+      document-model:
+        condition: service_healthy
+    volumes:
+      - ./deploy/db-certs/ca.pem:/run/db-trust/ca.pem:ro
+      - embedding_cache:/run/embedding-cache:ro
+      - ./deploy/model-trust/ca.pem:/run/model-trust/ca.pem:ro
+      - ./deploy/model-secrets/injection/injection-api-key:/run/model-secrets/injection-api-key:ro
+      - ./deploy/model-secrets/dlp/dlp-api-key:/run/model-secrets/dlp-api-key:ro
+      - ./deploy/model-secrets/document/document-api-key:/run/model-secrets/document-api-key:ro
+    networks: [db_net, app_net, model_net]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  vault-worker:
+    image: trustgate-backend:staging
+    restart: unless-stopped
+    environment: *backend-env
+    command: [node, scripts/vault-tools.js, watch]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      dlp-model:
+        condition: service_healthy
+      document-model:
+        condition: service_healthy
+    volumes:
+      - ./deploy/db-certs/ca.pem:/run/db-trust/ca.pem:ro
+      - embedding_cache:/run/embedding-cache:ro
+      - ./deploy/model-trust/ca.pem:/run/model-trust/ca.pem:ro
+      - ./deploy/model-secrets/injection/injection-api-key:/run/model-secrets/injection-api-key:ro
+      - ./deploy/model-secrets/dlp/dlp-api-key:/run/model-secrets/dlp-api-key:ro
+      - ./deploy/model-secrets/document/document-api-key:/run/model-secrets/document-api-key:ro
+      - clamav_signatures:/var/lib/clamav:ro
+    networks: [db_net, model_net]
+
+  clamav-updater:
+    image: trustgate-backend:staging
+    restart: unless-stopped
+    user: root
+    command: [freshclam, --daemon, --foreground]
+    volumes:
+      - clamav_signatures:/var/lib/clamav
+    networks: [updates_net]
+
+  dlp-model:
+    build:
+      context: ./security-engine
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      SERVICE_ROLE: dlp
+      MODEL_VERSION: dlp-release-v1
+      MODEL_ARTIFACT_PATH: /app/dlp/models/dlp_model.joblib
+      MODEL_ARTIFACT_SHA256: ${DLP_MODEL_SHA256:?DLP_MODEL_SHA256 is required}
+      MODEL_API_KEY_FILE: /run/model-secrets/dlp-api-key
+    volumes:
+      - ./deploy/model-trust/ca.pem:/run/model-trust/ca.pem:ro
+      - ./deploy/model-certs/dlp/tls.crt:/run/model-tls/tls.crt:ro
+      - ./deploy/model-certs/dlp/tls.key:/run/model-tls/tls.key:ro
+      - ./deploy/model-secrets/dlp/dlp-api-key:/run/model-secrets/dlp-api-key:ro
+    expose:
+      - "8443"
+    networks:
+      model_net:
+        ipv4_address: 172.28.0.10
+        aliases: [dlp.model.internal]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('https://dlp.model.internal:8443/healthz', timeout=3, context=__import__('ssl').create_default_context(cafile='/run/model-trust/ca.pem'))"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+  document-model:
+    build:
+      context: ./security-engine
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      SERVICE_ROLE: document
+      MODEL_VERSION: document-release-v1
+      MODEL_ARTIFACT_PATH: /app/dlp/models/doc_model.joblib
+      MODEL_ARTIFACT_SHA256: ${DOC_MODEL_SHA256:?DOC_MODEL_SHA256 is required}
+      MODEL_API_KEY_FILE: /run/model-secrets/document-api-key
+    volumes:
+      - ./deploy/model-trust/ca.pem:/run/model-trust/ca.pem:ro
+      - ./deploy/model-certs/document/tls.crt:/run/model-tls/tls.crt:ro
+      - ./deploy/model-certs/document/tls.key:/run/model-tls/tls.key:ro
+      - ./deploy/model-secrets/document/document-api-key:/run/model-secrets/document-api-key:ro
+    expose:
+      - "8443"
+    networks:
+      model_net:
+        ipv4_address: 172.28.0.11
+        aliases: [document.model.internal]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('https://document.model.internal:8443/healthz', timeout=3, context=__import__('ssl').create_default_context(cafile='/run/model-trust/ca.pem'))"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+  injection-model:
+    build:
+      context: ./security-engine
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      SERVICE_ROLE: injection
+      MODEL_VERSION: member01-tfidf-v4
+      MODEL_ARTIFACT_PATH: /app/member01_model/artifacts_v4/model.json
+      MODEL_ARTIFACT_SHA256: a16bbb8850010bb2c9343d818cb9456d6cedcf97f9275262653552ec6e898f88
+      MODEL_API_KEY_FILE: /run/model-secrets/injection-api-key
+    volumes:
+      - ./deploy/model-trust/ca.pem:/run/model-trust/ca.pem:ro
+      - ./deploy/model-certs/injection/tls.crt:/run/model-tls/tls.crt:ro
+      - ./deploy/model-certs/injection/tls.key:/run/model-tls/tls.key:ro
+      - ./deploy/model-secrets/injection/injection-api-key:/run/model-secrets/injection-api-key:ro
+    networks:
+      model_net:
+        ipv4_address: 172.28.0.12
+        aliases: [injection.model.internal]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,ssl; urllib.request.urlopen('https://injection.model.internal:8443/healthz', timeout=3, context=ssl.create_default_context(cafile='/run/model-trust/ca.pem'))"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: https://localhost:8443
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8443:443"
+    volumes:
+      - ./deploy/nginx/staging.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./deploy/certs:/etc/nginx/certs:ro
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      app_net:
+        ipv4_address: 172.29.0.10
+
+networks:
+  db_net:
+    internal: true
+  app_net:
+    ipam:
+      config:
+        - subnet: 172.29.0.0/24
+  updates_net:
+  model_net:
+    internal: true
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.0.0/24
+
+volumes:
+  pgdata:
+  clamav_signatures:
+  embedding_cache:

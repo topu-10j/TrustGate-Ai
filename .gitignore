@@ -11,3 +11,12 @@ __pycache__/
 .venv/
 
 /TrustGate-backend/.local-accounts.json
+
+# local TLS certs/keys
+deploy/certs/
+backups/
+deploy/ca-private/
+deploy/model-certs/
+deploy/model-secrets/
+deploy/model-trust/
+deploy/db-certs/

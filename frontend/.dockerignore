@@ -1,0 +1,10 @@
+**
+!package.json
+!package-lock.json
+!index.html
+!vite.config.js
+!src/
+!src/**/
+!src/**/*.js
+!src/**/*.jsx
+!src/**/*.css

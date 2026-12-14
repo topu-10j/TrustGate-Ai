@@ -1,0 +1,85 @@
+{
+  "val": {
+    "accuracy": 1.0,
+    "precision_macro": 1.0,
+    "recall_macro": 1.0,
+    "f1_macro": 1.0
+  },
+  "test": {
+    "accuracy": 0.8975,
+    "precision_macro": 0.9273049645390071,
+    "recall_macro": 0.8975,
+    "f1_macro": 0.8930034708630183
+  },
+  "labels": [
+    "CONFIDENTIAL",
+    "INTERNAL",
+    "MALICIOUS",
+    "PUBLIC"
+  ],
+  "confusion_matrix_test": [
+    [
+      59,
+      41,
+      0,
+      0
+    ],
+    [
+      0,
+      100,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      100,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      100
+    ]
+  ],
+  "report_test": {
+    "CONFIDENTIAL": {
+      "precision": 1.0,
+      "recall": 0.59,
+      "f1-score": 0.7421383647798742,
+      "support": 100.0
+    },
+    "INTERNAL": {
+      "precision": 0.7092198581560284,
+      "recall": 1.0,
+      "f1-score": 0.8298755186721992,
+      "support": 100.0
+    },
+    "MALICIOUS": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 100.0
+    },
+    "PUBLIC": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 100.0
+    },
+    "accuracy": 0.8975,
+    "macro avg": {
+      "precision": 0.9273049645390071,
+      "recall": 0.8975,
+      "f1-score": 0.8930034708630183,
+      "support": 400.0
+    },
+    "weighted avg": {
+      "precision": 0.9273049645390071,
+      "recall": 0.8975,
+      "f1-score": 0.8930034708630182,
+      "support": 400.0
+    }
+  }
+}
