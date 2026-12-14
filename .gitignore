@@ -18,3 +18,4 @@ deploy/ca-private/
 deploy/model-certs/
 deploy/model-secrets/
 deploy/model-trust/
+deploy/db-certs/
