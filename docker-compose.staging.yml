@@ -7,6 +7,10 @@ x-backend-env: &backend-env
   PGUSER: trustgate_app
   PGDATABASE: trustgate
   PGPASSWORD: ${PGPASSWORD:?PGPASSWORD is required}
+  PGMIGRATEUSER: ${PGMIGRATEUSER:-trustgate_migrator}
+  PGMIGRATEPASSWORD: ${PGMIGRATEPASSWORD:?PGMIGRATEPASSWORD is required}
+  PGRETENTIONUSER: ${PGRETENTIONUSER:-trustgate_retention}
+  PGRETENTIONPASSWORD: ${PGRETENTIONPASSWORD:?PGRETENTIONPASSWORD is required}
   TRUSTGATE_PYTHON: /opt/venv/bin/python
   TRUSTGATE_VECTOR_RAG: ${TRUSTGATE_VECTOR_RAG:-0}
   TRUSTGATE_BIND_HOST: 0.0.0.0
@@ -14,6 +18,8 @@ x-backend-env: &backend-env
   FRONTEND_ORIGIN: https://localhost:8443
   NODE_ENV: development
   TRUSTGATE_PASSWORD_POLICY: demo
+  TRUSTGATE_RATE_LIMIT_KEY: ${TRUSTGATE_RATE_LIMIT_KEY:?TRUSTGATE_RATE_LIMIT_KEY is required}
+  TRUSTGATE_MFA_KEY: ${TRUSTGATE_MFA_KEY:?TRUSTGATE_MFA_KEY is required}
   TRUSTGATE_COMBINED_AI: "1"
   TRUSTGATE_MODEL_DLP_URL: https://dlp.model.internal:8443/predict/dlp
   TRUSTGATE_MODEL_DLP_VERSION: dlp-release-v1
@@ -31,7 +37,7 @@ services:
     image: pgvector/pgvector:pg16
     restart: unless-stopped
     environment:
-      POSTGRES_USER: trustgate_app
+      POSTGRES_USER: trustgate_admin
       POSTGRES_DB: trustgate
       POSTGRES_PASSWORD: ${PGPASSWORD:?PGPASSWORD is required}
     volumes:
