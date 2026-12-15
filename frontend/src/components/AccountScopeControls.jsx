@@ -1,9 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Users } from "lucide-react";
-import { getAccountScopes, updateAccountScopes } from "../services/api";
+import { getAccountScopeRecord, updateAccountScopes } from "../services/api";
 import { appendAccountScope } from "../utils/accountScopes";
+import { useWorkspace } from "../state/AuthWorkspace";
 
 export default function AccountScopeControls({ onExpired }) {
+  const { organization } = useWorkspace();
   const [email, setEmail] = useState("");
   const [kind, setKind] = useState("department");
   const [value, setValue] = useState("");
@@ -13,6 +15,7 @@ export default function AccountScopeControls({ onExpired }) {
   const [notice, setNotice] = useState("");
   const account = email.trim().toLowerCase();
   const current = loaded?.email === account ? loaded : null;
+  useEffect(() => { setLoaded(null); setEmail(""); setValue(""); setError(""); setNotice(""); }, [organization]);
 
   async function load(event) {
     event.preventDefault();
@@ -22,7 +25,8 @@ export default function AccountScopeControls({ onExpired }) {
     setNotice("");
     setLoaded(null);
     try {
-      setLoaded({ email: account, scopes: await getAccountScopes(account) });
+      const record = await getAccountScopeRecord(account);
+      setLoaded(record);
     } catch (failure) {
       if (failure.status === 401) onExpired();
       setError(failure.message);
@@ -37,14 +41,15 @@ export default function AccountScopeControls({ onExpired }) {
     setNotice("");
     try {
       // Read again to include edits made elsewhere since the form was loaded.
-      const latest = await getAccountScopes(account);
-      const next = appendAccountScope(latest, kind, value);
-      if (next === latest) {
-        setLoaded({ email: account, scopes: latest });
+      const latest = await getAccountScopeRecord(account);
+      const next = appendAccountScope(latest.scopes, kind, value);
+      if (next === latest.scopes) {
+        setLoaded(latest);
         setNotice("This scope is already assigned.");
       } else {
-        const saved = await updateAccountScopes(account, next);
-        setLoaded({ email: account, scopes: saved.scopes });
+        await updateAccountScopes(account, latest.version, next);
+        const refreshed = await getAccountScopeRecord(account);
+        setLoaded(refreshed);
         setValue("");
         setNotice("Scope added. Existing scopes kept.");
       }

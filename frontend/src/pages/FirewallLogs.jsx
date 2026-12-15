@@ -27,6 +27,8 @@ export default function FirewallLogs() {
   const selectedExists = selectedEvent !== null && events.some(e => String(e.timestamp ?? e.id ?? "") === selectedEvent && (!selectedRole || e.role === selectedRole) && (!selectedDecision || e.decision === selectedDecision) && (!selectedReason || e.reasonCode === selectedReason));
   function clearSelectedEvent() { setSearchParams({}); }
   const [query, setQuery] = useState("");
+  const [fromDate, setFromDate] = useState("");
+  const [toDate, setToDate] = useState("");
   const [decision, setDecision] = useState(() => ["allowed", "denied"].includes(searchParams.get("decision")) ? searchParams.get("decision") : "ALL");
   const [role, setRole] = useState(() => Object.hasOwn(roleLabels, searchParams.get("role") || "") ? searchParams.get("role") : "ALL");
   const [exportMessage, setExportMessage] = useState("");
@@ -35,7 +37,8 @@ export default function FirewallLogs() {
     .filter((event) => [event.timestamp, event.id, event.role, event.decision, event.reasonCode]
        .some((value) => String(value ?? "").toLowerCase().includes(query.trim().toLowerCase())))
     .filter((event) => decision === "ALL" || event.decision === decision)
-    .filter((event) => role === "ALL" || event.role === role), [events, query, decision, role]);
+    .filter((event) => role === "ALL" || event.role === role)
+    .filter((event) => { const time = Date.parse(event.timestamp); const d = Number.isFinite(time) ? new Date(time) : null; const day = d ? `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}` : ""; return (!fromDate || (day && day >= fromDate)) && (!toDate || (day && day <= toDate)); }), [events, query, decision, role, fromDate, toDate]);
 
   const columns = ["timestamp", "role", "decision", "reasonCode"];
   function exportCSV() {
@@ -68,7 +71,7 @@ export default function FirewallLogs() {
     setExportMessage("Print dialog opened. Choose “Save as PDF” to create the PDF file.");
   }
 
-  const count = (value) => events.filter((event) => event.decision === value).length;
+  const count = (value) => rows.filter((event) => event.decision === value).length;
   return <div>
     <PageHeader eyebrow="SECURITY CENTER" title="Firewall Logs" description="Live audit events from the TrustGate backend." action={
       <div className="flex flex-wrap gap-2">
@@ -92,6 +95,7 @@ export default function FirewallLogs() {
         <select aria-label="Decision filter" disabled={!available} value={decision} onChange={(event) => setDecision(event.target.value)} className="input-ui rounded-xl px-3 py-3 text-xs"><option value="ALL">All decisions</option><option value="allowed">Allowed</option><option value="denied">Denied</option></select>
         <select aria-label="Role filter" disabled={!available} value={role} onChange={(event) => setRole(event.target.value)} className="input-ui rounded-xl px-3 py-3 text-xs"><option value="ALL">All roles</option>{Object.entries(roleLabels).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select>
       </div>
+      <div className="mb-4 flex flex-wrap items-center gap-3"><label className="text-[10px] text-muted">From <input type="date" aria-label="Log start date" value={fromDate} max={toDate || undefined} onChange={e=>setFromDate(e.target.value)} className="input-ui ml-1 rounded-lg px-2 py-2 text-xs"/></label><label className="text-[10px] text-muted">To <input type="date" aria-label="Log end date" value={toDate} min={fromDate || undefined} onChange={e=>setToDate(e.target.value)} className="input-ui ml-1 rounded-lg px-2 py-2 text-xs"/></label><button type="button" onClick={()=>{setFromDate("");setToDate("");}} className="panel-soft rounded-lg px-3 py-2 text-xs text-muted">Clear dates</button></div>
       <div className="overflow-x-auto"><table className="w-full min-w-[760px] text-left"><thead><tr className="border-b border-ui text-[10px] uppercase tracking-wider text-subtle"><th className="pb-3">#</th><th className="pb-3">Reason</th><th className="pb-3">Source</th><th className="pb-3">Role</th><th className="pb-3">Decision</th><th className="pb-3">Timestamp</th></tr></thead><tbody>{rows.map((event, index) => <tr key={`${event.timestamp}-${event.role}-${index}`} className={`border-b border-ui last:border-0 ${selectedExists && String(event.timestamp ?? event.id ?? "") === selectedEvent && (!selectedRole || event.role === selectedRole) && (!selectedDecision || event.decision === selectedDecision) && (!selectedReason || event.reasonCode === selectedReason) ? "bg-amber-500/10" : ""}`}><td className="py-4 text-xs font-semibold text-main">{index + 1}</td><td className="py-4 text-xs text-muted">{event.reasonCode}</td><td className="py-4 text-xs text-muted">Role policy</td><td className="py-4">{roleLabels[event.role] || event.role}</td><td className="py-4"><StatusPill value={event.decision}/></td><td className="py-4 text-[10px] text-muted">{event.timestamp ? new Date(event.timestamp).toLocaleString() : "—"}</td></tr>)}</tbody></table>
         {loading && <p className="py-10 text-center text-xs text-muted">Loading backend events…</p>}
         {available && !loading && rows.length === 0 && <p className="py-10 text-center text-xs text-muted">No backend events match these filters.</p>}

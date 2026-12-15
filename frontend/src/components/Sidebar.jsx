@@ -1,3 +1,4 @@
+import { canAccessRoute } from "../utils/authUtils";
 import { NavLink } from "react-router-dom";
 import { useWorkspace, roleLabels } from "../state/AuthWorkspace";
 import {
@@ -21,8 +22,8 @@ const groups = [
 ];
 
 export default function Sidebar({ open, setOpen, onLogout }) {
-  const { role } = useWorkspace();
-  const visibleGroups = role === "admin" ? groups : groups.map(group => ({...group, links: group.links.filter(link => link.to !== "/logs" && link.to !== "/analytics" && link.to !== "/vault")})).filter(group => group.links.length);
+  const { role, permissions } = useWorkspace();
+  const visibleGroups = groups.map(group => ({ ...group, links: group.links.filter(link => canAccessRoute(role, link.to, permissions)) })).filter(group => group.links.length);
   return <>
     {open && <button aria-label="Close navigation" onClick={() => setOpen(false)} className="fixed inset-0 z-40 bg-black/60 lg:hidden" />}
     <aside className={`desktop-sidebar sidebar-bg fixed inset-y-0 left-0 z-50 flex w-[218px] flex-col border-r border-ui transition-transform duration-300 lg:translate-x-0 ${open ? "open" : ""}`}>
@@ -31,7 +32,7 @@ export default function Sidebar({ open, setOpen, onLogout }) {
           <div className="accent-bg flex h-10 w-10 items-center justify-center rounded-xl"><Shield size={22} strokeWidth={2.5}/></div>
           <div><div className="text-[19px] font-extrabold tracking-tight text-main">TrustGate</div><div className="text-[9px] font-bold tracking-[.25em] text-muted">AI SECURITY PLATFORM</div></div>
         </div>
-        <button onClick={() => setOpen(false)} className="text-muted lg:hidden"><X size={20}/></button>
+        <button aria-label="Close navigation" onClick={() => setOpen(false)} className="text-muted lg:hidden"><X size={20}/></button>
       </div>
 
       <div className="flex-1 overflow-y-auto px-4 py-7">
@@ -56,7 +57,7 @@ export default function Sidebar({ open, setOpen, onLogout }) {
         <div className="panel-soft p-3">
           <div className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-[var(--accent)] to-[var(--accent)] text-xs font-bold text-white">TG</div>
-            <div className="min-w-0"><p className="truncate text-xs font-semibold text-main">TrustGate Workspace</p><p className="text-[10px] text-muted">{roleLabels[role]} access</p></div>
+            <div className="min-w-0"><p className="truncate text-xs font-semibold text-main">TrustGate Workspace</p><p className="text-[10px] text-muted">{roleLabels[role] || role} access</p></div>
             <ShieldCheck className="ml-auto accent-text" size={17}/>
           </div>
         </div>
