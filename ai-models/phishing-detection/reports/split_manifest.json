@@ -1,0 +1,35 @@
+{
+  "seed": 42,
+  "total_records": 2400,
+  "leakage_check": {
+    "train_val_domain_overlap": 0,
+    "train_test_domain_overlap": 0,
+    "val_test_domain_overlap": 0,
+    "passed": true
+  },
+  "splits": {
+    "train": {
+      "count": 1680,
+      "benign": 933,
+      "phishing": 747,
+      "phishing_rate": 0.4446,
+      "unique_domain_groups": 1395
+    },
+    "val": {
+      "count": 360,
+      "benign": 193,
+      "phishing": 167,
+      "phishing_rate": 0.4639,
+      "unique_domain_groups": 305
+    },
+    "test": {
+      "count": 360,
+      "benign": 194,
+      "phishing": 166,
+      "phishing_rate": 0.4611,
+      "unique_domain_groups": 311
+    }
+  },
+  "rejected_count": 0,
+  "duplicates_removed": 0
+}

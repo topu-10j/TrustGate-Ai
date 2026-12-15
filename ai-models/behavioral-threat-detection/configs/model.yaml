@@ -1,0 +1,9 @@
+model_id: behavioral
+model_version: behavioral-resmlp-1.0.0
+schema_version: "1.0"
+input_dim: 10
+hidden_dims: [32, 16]
+l2_weight: 0.0008
+init: he_normal
+default_threshold: 0.50
+artifact_dir: artifacts
