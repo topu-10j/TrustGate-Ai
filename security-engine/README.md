@@ -5,9 +5,10 @@ AI backend processes them. It detects common prompt-injection and jailbreak
 phrases, contextual suspicious instructions, and selected sensitive-data
 formats. It also masks detected values before a prompt is passed onward.
 
-The engine has no FastAPI, database, or network dependency. It does not store or
-log submitted prompts. Regex-based checks are a lightweight defense layer, not
-a complete solution against prompt injection, jailbreaks, or data leakage.
+The scanner core has no FastAPI, database, or third-party network dependency.
+It does not store or log submitted prompts. Regex-based checks provide a limited defense against prompt injection,
+jailbreaks, and data leakage. The Node.js Combined AI Orchestrator owns
+model-service calls. The Python CLI runs deterministic checks locally.
 
 ## Member 3 responsibilities
 
@@ -35,28 +36,41 @@ security/
   risk_scoring.py
   security_engine.py
   prompt_scanner.py
+  text_normalization.py
+dlp_dataset.py
+datasets/
 tests/
   test_security.py
-SECURITY_ENGINE_README.md
+  test_dlp_dataset.py
+evaluation/
+  corpus.jsonl
+  run_evaluation.py
 ```
 
 ## Modules
 
 - `injection_detector.py` — compiled, case-insensitive patterns for common
   instruction overrides, safety bypasses, and attempts to reveal hidden
-  instructions. It discounts some clearly quoted or educational mentions.
+  instructions. It normalizes selected Unicode, spaced, leetspeak, and
+  bounded Base64 obfuscation and discounts some educational mentions.
 - `jailbreak_detector.py` — separately detects DAN/developer/unrestricted modes,
   safety-filter evasion, refusal suppression, and removal of ethical limits.
 - `security_engine.py` — detects contextual suspicious instructions and
   orchestrates all detectors, masking, and scoring.
-- `sensitive_data.py` — detects demo API-key formats, context-labelled
+- `sensitive_data.py` — detects selected API-key formats, context-labelled
   passwords/secrets, email addresses, Bangladesh mobile numbers, demo tokens,
-  test-account identifiers, and private-key blocks. Returned metadata contains
-  category placeholders and character positions, never the matched values.
+  test-account identifiers, contextual NID values, selected financial
+  identifiers, and private-key blocks. Returned metadata contains category
+  placeholders and character positions, never the matched values. These
+  patterns are limited and do not provide complete PII coverage.
 - `risk_scoring.py` — centralizes threat weights, aggregation, risk bands, and
   decisions.
 - `prompt_scanner.py` — stable backend-facing `scan_prompt` and
   `mask_sensitive_data` functions.
+- `text_normalization.py` — Unicode compatibility and invisible-format
+  character normalization used only by heuristic detectors.
+- `dlp_dataset.py` — validates and deterministically partitions the local DLP
+  dataset without exposing example text in its audit summary.
 - `__init__.py` — exports the public detector and scanner functions.
 
 No separate suspicious-instruction module is needed; that detector is kept in
@@ -86,7 +100,8 @@ positions. `mask_sensitive_data()` replaces values with stable placeholders:
 
 Safe metadata can be retained by a backend, but the backend should avoid storing
 the original prompt unless its own data-retention policy explicitly permits it.
-This package makes no database writes and performs no logging or network calls.
+The scanner core makes no database writes, logging, or network calls. The
+Node.js scanner passes a restricted environment to the Python process.
 
 ## Risk scoring
 
@@ -140,7 +155,7 @@ masked = mask_sensitive_data("Contact test@example.com")
 }
 ```
 
-The more detailed `analyze_prompt()` function is also available from
+The more detailed `analyze_prompt()` function is available from
 `security.security_engine` and `security`.
 
 ## Backend integration
@@ -199,10 +214,12 @@ py -3.13 -m venv .venv
 & ".\.venv\Scripts\python.exe" -m pytest -v
 ```
 
-To run only this package's test file:
+To run the deterministic scanner and dataset checks, use the following commands from `security-engine`.
 
 ```powershell
-& ".\.venv\Scripts\python.exe" -m pytest -v tests\test_security.py
+& ".\.venv\Scripts\python.exe" -m pytest -v tests\test_security.py tests\test_dlp_dataset.py
+& ".\.venv\Scripts\python.exe" evaluation\run_evaluation.py
+& ".\.venv\Scripts\python.exe" dlp_dataset.py
 ```
 
 ## Known limitations
@@ -212,9 +229,8 @@ To run only this package's test file:
 - Educational-context handling is heuristic and can have false positives or
   false negatives. A detector result should be combined with authorization,
   policy enforcement, and model/backend safeguards.
-- API-key detection intentionally focuses on demo formats or values with
-  credential labels. It does not attempt to validate credentials or recognize
-  every provider's key format.
+- API-key detection covers selected prefixed formats and credential labels.
+  Financial and identity-number matching depends on recognized field labels.
 - Phone detection currently targets common digit-only Bangladesh mobile
   formats; other national formats and formatted variants are outside its scope.
 - Risk scores are deterministic policy signals, not calibrated probabilities

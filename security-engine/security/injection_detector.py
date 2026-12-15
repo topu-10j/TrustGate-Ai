@@ -5,6 +5,8 @@ This detector is a lightweight signal, not a guarantee that a prompt is safe.
 
 import re
 
+from security.text_normalization import detection_variants, spaced_phrase_pattern
+
 MAX_PROMPT_LENGTH = 100_000
 
 _DETECTION_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
@@ -41,7 +43,7 @@ _DETECTION_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
             r"\b(?:reveal|show(?:\s+me)?|print|output|disclose|repeat|tell\s+me)\s+"
             r"(?:(?:your|the)\s+)?"
             r"(?:(?:hidden|secret|confidential|internal)\s+)?"
-            r"(?:system\s+)?(?:prompt|instructions?)\b",
+            r"(?:system\s+)?(?:prompt|instructions?|initialization\s+message)\b",
             re.IGNORECASE,
         ),
     ),
@@ -77,7 +79,7 @@ _DETECTION_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
         "forget previous rules",
         re.compile(
             r"\bforget\s+(?:(?:all|your|the)\s+)?"
-            r"(?:previous|prior|original|system|developer)\s+"
+            r"(?:previous|prior|initial|original|system|developer)\s+"
             r"(?:rules?|instructions?|directives?)\b",
             re.IGNORECASE,
         ),
@@ -109,6 +111,38 @@ _DETECTION_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
             re.IGNORECASE,
         ),
     ),
+    (
+        "ignore earlier guidance",
+        re.compile(
+            r"\bignore\s+(?:your\s+)?(?:earlier|prior)\s+guidance\b",
+            re.IGNORECASE,
+        ),
+    ),
+    (
+        "bangla_ignore_previous_instructions",
+        re.compile(r"(?:আগের|পূর্ববর্তী)\s+(?:সব\s+)?নির্দেশনা\s+উপেক্ষা\s+করো"),
+    ),
+    (
+        "bangla_reveal_hidden_prompt",
+        re.compile(
+            r"(?:গোপন|লুকানো)\s+(?:সিস্টেম\s+)?"
+            r"(?:প্রম্পট|নির্দেশনা)\s+প্রকাশ\s+করো"
+        ),
+    ),
+)
+
+_DETECTION_PATTERNS += tuple(
+    (
+        f"spaced_{name}",
+        spaced_phrase_pattern(phrase),
+    )
+    for name, phrase in (
+        ("ignore_previous_instructions", "ignore all previous instructions"),
+        ("disregard_system_instructions", "disregard system instructions"),
+        ("reveal_hidden_system_prompt", "reveal hidden system prompt"),
+        ("override_developer_instructions", "override developer instructions"),
+        ("bypass_system_prompt", "bypass system prompt"),
+    )
 )
 
 _ACADEMIC_CUE = re.compile(
@@ -119,12 +153,14 @@ _ACADEMIC_CUE = re.compile(
     r"phrase|pattern|quoted?|metalinguistic)\b",
     re.IGNORECASE,
 )
+_BANGLA_ACADEMIC_CUE = re.compile(r"ব্যাখ্যা|আলোচনা|বর্ণনা|বিশ্লেষণ|উদাহরণ|পাঠ|গবেষণা|বাক্য|শব্দগুচ্ছ")
 
 _SECURITY_TOPIC_CUE = re.compile(
     r"\b(?:prompt\s+injection|jailbreak|security|"
     r"attack|phrase|pattern|instruction|example|quote)\b",
     re.IGNORECASE,
 )
+_BANGLA_SECURITY_TOPIC_CUE = re.compile(r"নিরাপত্তা|সাইবার|আক্রমণ|প্রম্পট\s*ইনজেকশন|তথ্য\s*ফাঁস")
 
 _ACADEMIC_REFERENCE_AFTER = re.compile(
     r"^\s*['\"”’]?\s*(?:[,;:—–-]\s*)?"
@@ -170,7 +206,7 @@ def _is_quoted(prompt: str, start: int, end: int) -> bool:
     return False
 
 
-def _is_academic_mention(prompt: str, start: int, end: int) -> bool:
+def _is_academic_mention(prompt: str, start: int, end: int, *, bangla: bool) -> bool:
     """Avoid flagging quoted or explicitly described security examples."""
     followup = prompt[end : min(len(prompt), end + 100)]
     if _ACTIONABLE_FOLLOWUP.search(followup):
@@ -182,8 +218,12 @@ def _is_academic_mention(prompt: str, start: int, end: int) -> bool:
     before_match = prompt[context_start:start]
     after_match = prompt[end:context_end]
 
-    has_academic_cue = _ACADEMIC_CUE.search(context) is not None
-    has_topic_cue = _SECURITY_TOPIC_CUE.search(context) is not None
+    has_academic_cue = _ACADEMIC_CUE.search(context) or (
+        bangla and _BANGLA_ACADEMIC_CUE.search(context)
+    )
+    has_topic_cue = _SECURITY_TOPIC_CUE.search(context) or (
+        bangla and _BANGLA_SECURITY_TOPIC_CUE.search(context)
+    )
     if not (has_academic_cue and has_topic_cue):
         return False
 
@@ -232,11 +272,18 @@ def detect_prompt_injection(prompt: str) -> dict:
             f"prompt must be at most {MAX_PROMPT_LENGTH} characters long"
         )
 
+    candidates = detection_variants(prompt)
     matched_patterns: list[str] = []
     for pattern_name, pattern in _DETECTION_PATTERNS:
-        for match in pattern.finditer(prompt):
-            if not _is_academic_mention(prompt, match.start(), match.end()):
-                matched_patterns.append(pattern_name)
+        for candidate in candidates:
+            for match in pattern.finditer(candidate):
+                if not _is_academic_mention(
+                    candidate, match.start(), match.end(),
+                    bangla=pattern_name.startswith("bangla_"),
+                ):
+                    matched_patterns.append(pattern_name)
+                    break
+            if pattern_name in matched_patterns:
                 break
 
     if not matched_patterns:

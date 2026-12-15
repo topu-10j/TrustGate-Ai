@@ -26,12 +26,16 @@ class SensitiveDataResult(TypedDict):
 
 _MASKED_PLACEHOLDER = re.compile(r"^\[MASKED_[A-Z_]+\]$")
 
-# Demo token formats are deliberately specific. Generic high-entropy strings
+# Token formats are deliberately specific. Generic high-entropy strings
 # are not treated as secrets unless preceded by a relevant label.
 # Add deployment-approved compiled formats here. Avoid broad patterns that
 # classify arbitrary identifiers as credentials.
 API_KEY_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(r"\bsk-(?:test|demo)-[A-Za-z0-9_-]{8,}\b", re.IGNORECASE),
+    re.compile(
+        r"\bsk[-_](?:live|prod(?:uction)?)[-_][A-Za-z0-9_-]{8,}\b",
+        re.IGNORECASE,
+    ),
     re.compile(r"\bapi_(?:test|demo)_[A-Za-z0-9_-]{8,}\b", re.IGNORECASE),
     re.compile(r"\btest_api_key_[A-Za-z0-9_-]{8,}\b", re.IGNORECASE),
     re.compile(
@@ -45,7 +49,15 @@ API_KEY_PATTERNS: tuple[re.Pattern[str], ...] = (
 _PASSWORD_PATTERN = re.compile(
     r"\b(?:password|passwd|passphrase|secret)[ \t]*[:=][ \t]*"
     r"""(?:"(?P<double>[^"\r\n]+)"|'(?P<single>[^'\r\n]+)'|"""
-    r"""(?P<plain>(?!["'])\S{4,}))""",
+    r"""(?P<plain>(?!["']|\[MASKED_[A-Z_]+\](?=\s|[;,!?]|$))\S{4,}))""",
+    re.IGNORECASE,
+)
+
+_PASSPHRASE_PATTERN = re.compile(
+    r"\bpassphrase[ \t]*[:=][ \t]*"
+    r"""(?:"(?P<double>[^"\r\n]+)"|'(?P<single>[^'\r\n]+)'|"""
+    r"""(?P<plain>(?!["']|\[MASKED_[A-Z_]+\](?=\s|[;,!?]|$))"""
+    r"[^\s;,!?](?:[^;\r\n,!?]*[^\s;,!?])?))",
     re.IGNORECASE,
 )
 
@@ -69,6 +81,15 @@ _BANGLADESHI_PHONE_PATTERN = re.compile(
     r"(?<!\d)(?:\+?8801|01)[3-9]\d{8}(?!\d)"
 )
 
+_BANGLADESHI_NID_PATTERN = re.compile(
+    r"\b(?:nid|national[ \t]+id(?:entification)?"
+    r"(?:[ \t]+(?:card|number|no\.?))?|"
+    r"identity[ \t]+card(?:[ \t]+(?:number|no\.?))?)"
+    r"(?:[ \t]+(?:is|no\.?|number)?[ \t]*|[ \t]*[:=#][ \t]*)"
+    r"(?P<value>\d{10}|\d{13}|\d{17})(?!\d)",
+    re.IGNORECASE,
+)
+
 _OTHER_SENSITIVE_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(
         r"-----BEGIN (?:RSA |EC |OPENSSH |ENCRYPTED )?PRIVATE KEY-----"
@@ -79,6 +100,22 @@ _OTHER_SENSITIVE_PATTERNS: tuple[re.Pattern[str], ...] = (
         r"\b(?:demo[_ -]?token|access[_ -]?token|token)\s*[:=]\s*"
         r"""(?:["'](?P<quoted>[A-Za-z0-9._~+/-]{8,256})["']|"""
         r"(?P<plain>[A-Za-z0-9][A-Za-z0-9._~+/-]{7,255}))",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        r"\b(?:(?:credit|debit|payment)[ \t]+)?card"
+        r"(?:[ \t]+(?:number|no\.?))?[ \t]*[:=][ \t]*"
+        r"(?P<plain>(?:\d[ -]?){12,18}\d)(?!\d)",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        r"\biban[ \t]*[:=][ \t]*"
+        r"(?P<plain>[A-Z]{2}\d{2}(?:[ ]?[A-Z0-9]){11,30})\b",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        r"\b(?:bank[ \t]+)?account(?:[ \t]+(?:number|no\.?))?"
+        r"[ \t]*[:=][ \t]*(?P<plain>\d{8,20})(?!\d)",
         re.IGNORECASE,
     ),
     re.compile(r"\btest_user_[A-Za-z0-9_-]{4,64}\b", re.IGNORECASE),
@@ -149,6 +186,11 @@ def _collect_matches(prompt: str) -> list[SensitiveMatch]:
         if span:
             add("PASSWORD", *span)
 
+    for match in _PASSPHRASE_PATTERN.finditer(prompt):
+        span = _captured_value_span(match)
+        if span:
+            add("PASSWORD", *span)
+
     for match in _MARKDOWN_EMAIL_PATTERN.finditer(prompt):
         add("EMAIL", match.start(), match.end())
     for match in _EMAIL_PATTERN.finditer(prompt):
@@ -156,6 +198,9 @@ def _collect_matches(prompt: str) -> list[SensitiveMatch]:
 
     for match in _BANGLADESHI_PHONE_PATTERN.finditer(prompt):
         add("PHONE", match.start(), match.end())
+
+    for match in _BANGLADESHI_NID_PATTERN.finditer(prompt):
+        add("OTHER_SENSITIVE_DATA", *match.span("value"))
 
     for pattern in _OTHER_SENSITIVE_PATTERNS:
         for match in pattern.finditer(prompt):

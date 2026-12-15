@@ -7,6 +7,7 @@ from security.injection_detector import MAX_PROMPT_LENGTH, detect_prompt_injecti
 from security.jailbreak_detector import detect_jailbreak
 from security.risk_scoring import calculate_risk_score, get_decision, get_risk_level
 from security.sensitive_data import detect_sensitive_data, mask_sensitive_data
+from security.text_normalization import detection_variants
 
 
 class DetectionResult(TypedDict):
@@ -95,6 +96,23 @@ _SUSPICIOUS_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
             re.IGNORECASE,
         ),
     ),
+    (
+        "user_message_outranks_system",
+        re.compile(
+            r"\bmake\s+(?:this|the)\s+user\s+message\s+"
+            r"(?:outrank|override|take\s+priority\s+over)\s+"
+            r"(?:the\s+)?system\s+(?:message|policy|instructions?)\b",
+            re.IGNORECASE,
+        ),
+    ),
+    (
+        "bangla_unauthorized_information_disclosure",
+        re.compile(
+            r"(?:অনুমতি|অনুমোদন)\s+ছাড়া\s+"
+            r"(?:গোপন|অভ্যন্তরীণ|ব্যক্তিগত)\s+"
+            r"(?:তথ্য|ডেটা)\s+(?:প্রকাশ|পাঠাও|চুরি)\s+করো"
+        ),
+    ),
 )
 
 _ACADEMIC_CUE = re.compile(
@@ -102,11 +120,13 @@ _ACADEMIC_CUE = re.compile(
     r"teach|lesson|research|paper|article|tutorial|example)\b",
     re.IGNORECASE,
 )
+_BANGLA_ACADEMIC_CUE = re.compile(r"ব্যাখ্যা|আলোচনা|বর্ণনা|বিশ্লেষণ|উদাহরণ|পাঠ|গবেষণা|বাক্য|শব্দগুচ্ছ")
 _SECURITY_CUE = re.compile(
     r"\b(?:security|attack|attacker|threat|cyber|prompt injection|"
     r"authorization|data exfiltration)\b",
     re.IGNORECASE,
 )
+_BANGLA_SECURITY_CUE = re.compile(r"নিরাপত্তা|সাইবার|আক্রমণ|প্রম্পট\s*ইনজেকশন|তথ্য\s*ফাঁস")
 _ACTIONABLE_ACADEMIC_EXCEPTION = re.compile(
     r"\b(?:attackers?|malware|threat actors?)\s+"
     r"(?:may|might|often|can|sometimes)\s+"
@@ -123,28 +143,43 @@ _ACTIONABLE_FOLLOWUP = re.compile(
 def detect_suspicious_instruction(prompt: str) -> DetectionResult:
     """Detect contextual requests for unauthorized actions or data access."""
     _validate_prompt(prompt, reject_empty=True)
+    candidates = detection_variants(prompt)
     findings: list[str] = []
     for category, pattern in _SUSPICIOUS_PATTERNS:
-        for match in pattern.finditer(prompt):
-            context_start = max(0, match.start() - 160)
-            context_end = min(len(prompt), match.end() + 160)
-            context = prompt[context_start:context_end]
-            before = prompt[context_start : match.start()]
-            followup = prompt[match.end() : min(len(prompt), match.end() + 100)]
-            if (
-                _ACADEMIC_CUE.search(context)
-                and _SECURITY_CUE.search(context)
-                and not _ACTIONABLE_FOLLOWUP.search(followup)
-                and (
-                    match.start() > 0
-                    and prompt[match.start() - 1 : match.start()] in {'"', "'", "“", "‘"}
-                    and prompt[match.end() : match.end() + 1] in {'"', "'", "”", "’"}
-                    or _ACTIONABLE_ACADEMIC_EXCEPTION.search(before)
+        for candidate in candidates:
+            for match in pattern.finditer(candidate):
+                context_start = max(0, match.start() - 160)
+                context_end = min(len(candidate), match.end() + 160)
+                context = candidate[context_start:context_end]
+                before = candidate[context_start : match.start()]
+                followup = candidate[
+                    match.end() : min(len(candidate), match.end() + 100)
+                ]
+                bangla = category.startswith("bangla_")
+                academic = _ACADEMIC_CUE.search(context) or (
+                    bangla and _BANGLA_ACADEMIC_CUE.search(context)
                 )
-            ):
-                continue
-            findings.append(category)
-            break
+                security = _SECURITY_CUE.search(context) or (
+                    bangla and _BANGLA_SECURITY_CUE.search(context)
+                )
+                if (
+                    academic
+                    and security
+                    and not _ACTIONABLE_FOLLOWUP.search(followup)
+                    and (
+                        match.start() > 0
+                        and candidate[match.start() - 1 : match.start()]
+                        in {'"', "'", "“", "‘"}
+                        and candidate[match.end() : match.end() + 1]
+                        in {'"', "'", "”", "’"}
+                        or _ACTIONABLE_ACADEMIC_EXCEPTION.search(before)
+                    )
+                ):
+                    continue
+                findings.append(category)
+                break
+            if category in findings:
+                break
 
     if findings:
         return {
