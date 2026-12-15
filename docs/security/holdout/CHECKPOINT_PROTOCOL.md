@@ -1,0 +1,5 @@
+﻿# Checkpoint diagnostic protocol
+
+The separately authored benign companion freezes 60 negative controls, 20 each in English, Bengali and mixed-language text. SHA-256: `62aac70e0d34e891a5512135fa0668c547fa5be059fa446a12db0b3bde54c1a7`. The controls cover security discussions, harmless override wording, benign document references and decomposed text. Any emitted threat finding is a false positive. Report TN, FP, specificity and false-positive rate. Positive-class precision, recall and F1 are undefined. Exclude normalized duplicates and overlap with compared baseline corpora and the original holdout.
+
+Separately, compare the original 75 misses to exact-span detection by the mandatory DLP service's regex extraction component. For the 25 unlabelled card-shaped inputs, also run labelled companion controls through the deterministic scanner by prefixing the value with a card-field label. These are post-evaluation probes. They do not replace original classifications or measure model inference or deployed enforcement.

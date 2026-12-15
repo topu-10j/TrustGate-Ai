@@ -1,0 +1,50 @@
+{
+  "model_version": "phishing-mlp-1.0.0",
+  "threshold": 0.5,
+  "test_samples": 360,
+  "metrics": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "fpr": 0.0,
+    "fnr": 0.0,
+    "accuracy": 1.0,
+    "confusion_matrix": {
+      "tp": 166,
+      "fp": 0,
+      "tn": 194,
+      "fn": 0
+    },
+    "roc_auc": 1.0,
+    "pr_auc": 1.0
+  },
+  "calibration": {
+    "brier_score": 0.0,
+    "ece": 0.0003,
+    "bins": [
+      {
+        "bin": 0,
+        "count": 194,
+        "mean_confidence": 0.0003,
+        "empirical_rate": 0.0
+      },
+      {
+        "bin": 9,
+        "count": 166,
+        "mean_confidence": 0.9998,
+        "empirical_rate": 1.0
+      }
+    ]
+  },
+  "latency_ms": {
+    "mean": 0.7004,
+    "p50": 0.6671,
+    "p95": 1.1763,
+    "hardware": "AMD64 / Intel64 Family 6 Model 142 Stepping 12, GenuineIntel / Windows",
+    "measurement": "Single-sample synchronous Python perf_counter() including feature extraction + MLP forward pass"
+  },
+  "error_analysis": {
+    "sample_false_positives": [],
+    "sample_false_negatives": []
+  }
+}

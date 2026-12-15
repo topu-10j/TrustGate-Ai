@@ -2,7 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { canAccessRoute } from "../src/utils/authUtils.js";
 
-test("only Admin can reach privileged frontend routes", () => {
+test("privileged routes require the built-in admin role or explicit permission", () => {
+  assert.equal(canAccessRoute("analyst", "/logs", ["audit.read"]), true);
+  assert.equal(canAccessRoute("analyst", "/vault", ["audit.read"]), false);
+  assert.equal(canAccessRoute("analyst", "/chat"), true);
   for (const path of ["/logs", "/analytics", "/vault"]) {
     assert.equal(canAccessRoute("admin", path), true);
     assert.equal(canAccessRoute("intern", path), false);

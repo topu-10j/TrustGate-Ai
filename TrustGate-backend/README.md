@@ -110,9 +110,10 @@ picker until the frontend login work is added. The normal `npm start` command ke
 the existing no-sign-in demo working.
 
 1. From `TrustGate-backend`, run `npm run login:setup` once. It creates three local
-   test accounts (Intern, Employee, and Admin), prints the generated passwords once,
-   and stores only salted hashes in the ignored `.local-accounts.json`. Setup does
-   not overwrite existing accounts.
+   test accounts (Intern, Employee, and Admin) and stores salted hashes in the
+   ignored `.local-accounts.json`. Default setup generates passwords and displays
+   them once. With the hackathon demo policy, setup prompts for passwords without
+   displaying them. Setup leaves existing accounts intact.
 2. Stop the old server, then run `npm run start:login`. Check `GET /health` for
    `mode: "local-login"`. On PowerShell use `npm.cmd` if needed.
 3. Run `npm test` to verify both modes and all three account permissions.
@@ -129,6 +130,35 @@ The login CLI is loopback-only. Accounts are local, and sessions are in memory.
 The local cookie uses HTTP. Public deployment, a database-backed account store
 and HTTPS cookie configuration are separate work.
 
+### Hackathon demo password policy
+
+New passwords require at least **16 characters** by default. For an isolated
+hackathon demo, explicitly set both variables in every process that creates or
+resets accounts, including the API and interactive setup scripts.
+
+```powershell
+$env:NODE_ENV = 'development'
+$env:TRUSTGATE_PASSWORD_POLICY = 'demo'
+```
+
+The demo minimum is **4 Unicode characters**. Letters, digits and other
+characters are accepted, with a **256 UTF-8 byte** limit under both policies.
+This short minimum is a security limitation for synthetic demo accounts.
+It applies to local and PostgreSQL setup, `postgres:network-passwords`,
+organization provisioning, Admin user management and workspace member
+creation and reset. On an HTTPS demo, the existing TLS, secure cookie and
+inspection requirements still apply. Production must use `NODE_ENV=production`
+and leave `TRUSTGATE_PASSWORD_POLICY` unset or set it to `strong`.
+The backend and setup scripts reject demo mode outside development.
+
+PostgreSQL marks credentials written under the demo policy as demo credentials.
+Strong network startup, sign-in and session authorization exclude those
+credentials and legacy local credentials. Use a separate demo database. A
+promotion requires deliberate strong password rotation for affected accounts
+before strong network startup. `postgres:network-passwords` covers only the
+three seeded default accounts. Other accounts require an authorized reset in
+their own tenant. Enabling this option does not rewrite existing credentials.
+
 ## PostgreSQL account login
 
 The default demo (`npm start`) and JSON-backed local login (`npm run start:login`)
@@ -141,9 +171,9 @@ so sign in again after a backend restart.
    The default connection is `127.0.0.1:5432`. If needed, override `PGHOST`,
    `PGPORT`, `PGUSER` and `PGDATABASE`.
 2. In `TrustGate-backend`, run `npm ci` and then `npm run postgres:setup`.
-   Enter the database connection password, then choose a separate password
-   of at least 5 characters for each TrustGate account. Prompts do not echo
-   the input. The transaction creates `trustgate_accounts` and inserts
+   Enter the database connection password, then choose a distinct password
+   for each TrustGate account under the active password policy. Prompts do not
+   echo the input. The transaction creates `trustgate_accounts` and inserts
    `intern@trustgate.example`, `employee@trustgate.example` and
    `admin@trustgate.example` with scrypt hashes and salts. Setup does not
    overwrite existing accounts.
@@ -233,6 +263,174 @@ variable. Use fictional or explicitly approved data when enabling a cloud
 provider: the masked question and the selected approved excerpts are sent to
 that provider. Existing `start:postgres` and `start:gemini` modes remain available.
 
+### PostgreSQL migration and runtime roles
+
+Use a separate database owner or migration login (`PGMIGRATEUSER`) and a
+restricted runtime login (`PGUSER`, normally `trustgate_app`). Use
+`PGMIGRATEPASSWORD` for schema setup, migrations, and organization provisioning.
+Use `PGPASSWORD` for the backend and Vault workers. Set `PGHOST`, `PGPORT` and
+`PGDATABASE` for both. Inject passwords through the deployment secret store.
+
+For an existing installation, back up the database and stop the backend and
+workers before running `npm run postgres:migrate` from this directory. For a
+fresh installation run `npm run postgres:setup` first to seed the default
+accounts. Run `npm run postgres:migrate` again after provisioning an
+organization or enabling `TRUSTGATE_VECTOR_RAG=1`. Install pgvector as a
+database administrator first when using that option. Migrations preserve
+existing rows, use an advisory lock and record progress per organization.
+Re-run the migration after resolving an error before starting the runtime.
+
+In production, set `PGSSLMODE=verify-full` for API and worker connections. Set
+`PGSSLROOTCERT` to the CA PEM path if the database CA is outside Node's trust
+store, and use a `PGHOST` that matches the certificate. Set
+`TRUSTGATE_RATE_LIMIT_KEY` to a shared secret of at least 32 characters across
+backend processes. For MFA, mount `TRUSTGATE_MFA_KEY_FILE` as a restricted
+read-only secret file containing the existing base64 32-byte key.
+`TRUSTGATE_MFA_KEY` is an alternate secret injection method. Keep this key
+separate from the database and its backups. Back up the key separately.
+
+The migration role must own the TrustGate tables, indexes and sequences and
+have schema creation access for organization provisioning. For databases
+created under the historic application owner, have a DBA transfer ownership
+of the TrustGate objects to the migration role and revoke elevated access
+from the runtime role. Revoke `CREATE` on the database and application schemas
+from the runtime role, and revoke `CREATE` on `public` from `PUBLIC`.
+Keep runtime roles out of database ownership, migration-role membership and
+privileged PostgreSQL predefined roles. Apply these runtime grants after each
+migration. Repeat the tenant grants for `public` and each `trustgate_org_*`
+schema.
+
+| Objects | Runtime grants |
+| --- | --- |
+| Application database and schemas | `CONNECT` on the database and `USAGE` on each schema |
+| `public.trustgate_organizations`, tenant `trustgate_database_version` | `SELECT` |
+| `public.trustgate_session_routes` | `SELECT, INSERT, DELETE` |
+| `public.trustgate_rate_limits` | `SELECT, INSERT, UPDATE, DELETE` |
+| Tenant `trustgate_accounts`, `trustgate_roles`, `trustgate_incidents`, `trustgate_chat_limits`, `trustgate_workspace_profile` | `SELECT, INSERT, UPDATE` |
+| Tenant `trustgate_vault_documents` | `SELECT, INSERT, UPDATE, DELETE` |
+| Tenant `trustgate_slack_imports` | `SELECT, INSERT, DELETE` |
+| Tenant `trustgate_audit_events`, `trustgate_vault_chunks`, `trustgate_deleted_slack_sources` | `SELECT, INSERT` |
+| Tenant `trustgate_document_scopes`, `trustgate_account_scopes`, `trustgate_chat_history` | `SELECT, INSERT, DELETE` |
+| Tenant `trustgate_sessions`, `trustgate_mfa` | `SELECT, INSERT, UPDATE, DELETE` |
+| Tenant `trustgate_audit_events_id_seq`, `trustgate_incidents_id_seq` | `USAGE` |
+
+Grant `USAGE` on the pgvector extension schema when it differs from the tenant
+schema. Encrypt PostgreSQL storage and backups, restrict access to database
+logs, and set `log_parameter_max_length=0` and
+`log_parameter_max_length_on_error=0` on the database server to suppress
+bound parameter logging. Local development can use an existing owner login
+with `TRUSTGATE_DEV_ALLOW_DB_OWNER=1`. Production always checks the role.
+
+### Hardened API and proxy settings
+
+Set `TRUSTGATE_TRUSTED_PROXIES` to the comma-separated IP addresses of your
+trusted reverse proxies. Configure the edge proxy to strip incoming forwarded
+headers or append the actual connection source in the trusted hop chain.
+The application walks `X-Forwarded-For` from the socket peer toward the client
+and stops at the first untrusted address. The rate limiter uses shared
+PostgreSQL counters for client, account and organization budgets. A rejected
+request returns `429 RATE_LIMITED` with `Retry-After`. Rate-store outages
+return `503 RATE_LIMIT_UNAVAILABLE`.
+
+In production or with `TRUSTGATE_HARDENED_API=1`, scope writes require the
+current `version` from account scopes or `scopeVersion` from the Admin Vault
+listing. Pass that number as `version` to the scope POST endpoint. Missing
+versions return `428 VERSION_REQUIRED`; stale versions return
+`409 STALE_VERSION`. Legacy loopback mode accepts unversioned scope requests
+for compatibility, so older clients should use the versioned contract when
+editing from a previously loaded screen.
+
+### Combined AI inspection
+
+Set `TRUSTGATE_COMBINED_AI=1` in the integrated backend and in each Vault
+scanner or watcher to enable the combined checks. Run
+`npm run postgres:migrate` with the migration login before restarting
+either process. Migration 26 creates tenant-local, bounded five-minute
+activity counters. Grant the runtime role `SELECT, INSERT, UPDATE` on
+`trustgate_model_activity` in each tenant schema. The client supplies no
+behavioral counters. Authenticated activity and known-account login
+failures come from server events.
+
+The current schema version is 30. Apply it to the default tenant and all
+registered tenant schemas before enabling the updated backend. Copy the
+[configuration template](.env.example) into your deployment configuration and
+inject credentials from your secret store. Schedule retention with the
+[retention runbook](../docs/data-retention.md), which includes the grants
+for its dedicated login. The [frontend handover](../docs/MEMBER02_BACKEND_HANDOVER.md)
+covers browser integration and endpoint readiness.
+
+Run the Member 01 V4 service from `security-engine/member01_model` with
+`python -B inference.py --port 8081`. Deploy its immutable artifact with
+the independently obtained `TRUSTGATE_MODEL_SHA256` digest pin. In development
+with Combined AI enabled, the backend defaults to `http://127.0.0.1:8081/predict`.
+Production requires an explicit authenticated endpoint to opt into this advisory
+model. The pinned response version is `member01-tfidf-v4`.
+
+| Model | Endpoint variable | Version variable | Policy |
+| --- | --- | --- | --- |
+| Injection & Jailbreak | `TRUSTGATE_MODEL_INJECTION_URL` | V4 fixed | Advisory |
+| Phishing | `TRUSTGATE_MODEL_PHISHING_URL` | `TRUSTGATE_MODEL_PHISHING_VERSION` | Advisory |
+| Behavioral Threat | `TRUSTGATE_MODEL_BEHAVIORAL_URL` | `TRUSTGATE_MODEL_BEHAVIORAL_VERSION` | Advisory |
+| DLP | `TRUSTGATE_MODEL_DLP_URL` | `TRUSTGATE_MODEL_DLP_VERSION` | Required for text stages |
+| Document & RAG | `TRUSTGATE_MODEL_DOCUMENT_RAG_URL` | `TRUSTGATE_MODEL_DOCUMENT_RAG_VERSION` | Required for retrieval and document scans |
+
+Configure literal loopback (`127.0.0.1` or `[::1]`) for local services or
+an approved private HTTPS URL for a Docker service. The API and each Vault
+scan/watch process use the same settings. For each model prefix
+(`TRUSTGATE_MODEL_INJECTION`, `TRUSTGATE_MODEL_PHISHING`,
+`TRUSTGATE_MODEL_BEHAVIORAL`, `TRUSTGATE_MODEL_DLP`,
+`TRUSTGATE_MODEL_DOCUMENT_RAG`), append the following suffixes as needed.
+
+| Suffix | Configuration |
+| --- | --- |
+| `_PRIVATE_IPS` | Comma-separated exact RFC1918 IPv4 addresses for a private HTTPS service. Assign stable addresses or preapprove the replacement addresses. Every DNS result must match. The connection uses one validated literal address, with the configured hostname retained for certificate verification. |
+| `_CA_FILE` | Optional mounted PEM CA bundle for that TLS endpoint. Use a certificate with a SAN matching the configured DNS name or literal IP. TLS 1.2+ and certificate verification are required for private traffic. |
+| `_API_KEY_FILE` | Preferred mounted file. Contains one 32–512-character printable ASCII key without spaces, with an optional final newline. Read on every request. |
+| `_API_KEY` | Alternative protected environment variable. Set either this or `_API_KEY_FILE` for a service. |
+
+The server sends `X-API-Key` only to the configured service. Private and
+production endpoints require a key. Production V4 needs an authenticated
+gateway if deployed with the existing Python service. Missing credentials,
+conflicting sources, and upstream authentication failures leave inspection
+unavailable. The client skips redirects and uses direct connections rather
+than environment proxies. Keep services on a private Docker network without
+published inference ports. For topology, rotation, and deployment examples,
+see the [Member 04 model networking handover](../docs/MEMBER04_MODEL_NETWORKING_HANDOVER.md).
+
+Services must use contract 1.0 and the matching model stage, and must echo
+the request ID. DLP spans are Unicode code-point offsets. V4 must return
+`X-TrustGate-Decision`, with its review disposition visible in the result.
+The legacy team service with `is_malicious` and `score` fields needs a
+contract-compatible wrapper before it can serve as Document & RAG. Its
+rule-based endpoints do not satisfy the trained model dependencies.
+
+Each inspection stage shares a 1.5-second deadline across its parallel
+calls. The runtime caps active model work at 20 calls. A missing advisory
+service or an advisory signal yields WARN. Mandatory failure yields
+`503 MODEL_INSPECTION_UNAVAILABLE`; unresolved mandatory review yields
+`409 MODEL_REVIEW_REQUIRED`. Document & RAG can BLOCK on an explicit
+block or a score of at least 85 with a finding confidence of at least .90.
+DLP spans are masked on chat input, retrieved content and output. DLP
+findings on a document keep it pending for review. Document malware or
+mandatory model BLOCK uses existing rejection and incident recording.
+Pending documents retry through the existing queue.
+
+General Chat and Enterprise Chat apply deterministic denials first.
+Enterprise retrieval checks previously authorized excerpts and rechecks
+their scopes before generation. With combined inspection enabled, Vault
+excerpts use local generation unless their organization slug is explicitly
+listed in `TRUSTGATE_CLOUD_VAULT_ORGANIZATIONS`. List an organization only
+when the configured cloud provider is approved for that organization's
+data. DLP is still required for text sent to a provider. V4 has no
+automatic denial authority, and advisory output cannot override deterministic
+denials, session checks, RBAC, or tenant isolation.
+
+`GET /api/security/models` requires `incidents.read` and reports configured
+adapters and mandatory flags rather than live health. Chat and standalone
+scan responses include safe combined inspection metadata in `security`
+when applicable. Results contain decisions, model identities, scores and
+threat labels. They omit text, span offsets and endpoint addresses.
+
 ### Vault processing and knowledge retrieval
 
 1. Install the extraction dependencies for the same Python used by the
@@ -248,19 +446,42 @@ that provider. Existing `start:postgres` and `start:gemini` modes remain availab
    the English per-file `found no threats` verdict and successful exit before
    extraction. Detections, missing verdicts, and scanner errors leave the file
    pending in Defender mode. An Admin can review or archive such uploads.
-3. Run `npm run vault:scan` from `TrustGate-backend` to process up to five eligible
-   pending files. If one fails to process, its status stays pending and the
-   worker continues with the rest of the batch. A failed file is eligible for
-   retry after one minute, behind files that have not been tried. The command
-   reports deferred files and exits nonzero if any were deferred. Rejected
-   documents are never indexed. Clean files are released only after extraction.
+3. After PostgreSQL setup, start `npm run vault:watch` from `TrustGate-backend`
+   in a separate terminal from the integrated backend. The watcher runs a
+   batch immediately, then waits 15 seconds after each batch by default.
+   Set a whole number of milliseconds from 1000 to 300000 to change the interval.
+   For example, run these commands in the worker's Windows PowerShell terminal.
+
+   ```powershell
+   Set-Location E:\TrustGate\TrustGate-backend
+   $env:TRUSTGATE_VAULT_SCANNER = 'defender'
+   $env:TRUSTGATE_VAULT_POLL_MS = '15000'
+   npm.cmd run vault:watch
+   ```
+
+   The worker prompts for the database password in an interactive terminal.
+   For unattended startup, supply `PGPASSWORD` through the worker's secret
+   configuration and use `node scripts/vault-tools.js watch` as the process
+   command. Stop it with Ctrl+C or SIGTERM where supported. The watcher
+   finishes any in-progress document and closes its PostgreSQL pool.
+
+   Run `npm run vault:scan` for one batch. Both commands process up to five
+   eligible files per batch and share a PostgreSQL lock, so only one worker
+   processes a batch for the same database at a time. Failed scans or indexing
+   attempts stay pending and become eligible for retry after one minute, behind
+   untried uploads. ClamAV scan-limit alerts also leave the file pending.
+   A database interruption is retried on the next watch poll.
+   The manual command reports deferred files and exits nonzero if it defers any.
+   A confirmed rejection records a security incident. Clean files become
+   retrievable only after extraction and indexing commit.
    PDF extraction is text-based (no OCR). DOCX covers document body text;
    XLSX covers the first 12 sheets, up to 500 rows and 40 columns per sheet.
 4. Default retrieval is PostgreSQL lexical matching (English and Bengali).
    For optional hybrid semantic retrieval, enable the `vector` extension in
    the PostgreSQL database, install `security-engine/requirements-embeddings.txt`,
-   and set `TRUSTGATE_VECTOR_RAG=1` before running both `vault:scan` and the
-   integrated backend. This loads the multilingual E5-small embedding model
+   and set `TRUSTGATE_VECTOR_RAG=1` before starting the worker
+   (`vault:watch` or `vault:scan`) and the integrated backend.
+   This loads the multilingual E5-small embedding model
    locally. Its first use needs model download access. Documents indexed
    previously without vector embeddings still use lexical matching.
 
@@ -320,8 +541,65 @@ deployment configure the intended reverse proxy/service and TLS first, set
 `TRUSTGATE_BIND_HOST=0.0.0.0`, provide exact comma-separated
 `TRUSTGATE_ALLOWED_HOSTS`, and set `FRONTEND_ORIGIN` to one or more
 same-site HTTPS frontend origins. HTTPS mode uses Secure HttpOnly cookies.
-Network mode is PostgreSQL-only and refuses to start with local test
-credentials. To replace those credentials intentionally, use
-`npm run postgres:network-passwords` and then restart the backend. It changes
-the three existing test passwords and requires longer ones. This does not
-change the five-character rule in the localhost-only demo.
+Network mode is PostgreSQL-only. To replace the three seeded default account
+credentials intentionally, use `npm run postgres:network-passwords` under the
+appropriate [password policy](#hackathon-demo-password-policy), then restart
+the backend. The command revokes affected sessions.
+
+
+## General Chat (Task 03)
+
+In integrated login mode, POST `/api/chat` accepts `{ "message": "What is Python?", "mode": "general" }`.
+Missing mode still defaults to `enterprise`. General chat is stateless: no company catalog,
+Vault retrieval, citations, or enterprise conversation context is sent to the provider.
+The input/output scanner, audit, and existing chat cooldown remain active.
+Use `start:integrated` (Gemini) or `start:integrated-openai` for a real provider.
+`start:integrated-local` returns 503 GENERAL_CHAT_UNAVAILABLE for an otherwise safe general request.
+Provider and scanner failures do not release an unscanned answer.
+The frontend mode selector is a separate integration task. Existing callers remain compatible.
+Do not submit real confidential text: the rule-based scanner does not guarantee detection
+of every sensitive value. General prompts are sent to the configured external provider after scanning.
+Custom models, persistent history, and live provider validation are separate tasks.
+
+## Enterprise Chat routing hardening (Task 04)
+
+The existing enterprise route remains the default and retains server-side
+role and document-scope checks. General chat cannot fall back into enterprise
+retrieval, and enterprise chat does not fall back to general chat when no
+approved source exists. Follow-up context is re-scanned before retrieval;
+if the combined query would exceed the scanner limit, use the current question
+without the old context instead of truncating it. Masked input must be usable.
+Provider answers over 950 JavaScript UTF-16 code units are rejected rather
+than scanned as a truncated prefix. Blocked output is audited. Scanner and
+retrieval failures do not return unchecked responses. These checks apply to
+integrated Enterprise Chat; legacy standalone demo behavior is unchanged.
+Rule-based masking is not a guarantee against all confidential information
+leaks. Use synthetic data for cloud tests until stronger controls are verified.
+
+## Persistent Chat History (Task 06)
+
+Integrated PostgreSQL mode creates the `trustgate_chat_history` table on startup.
+Successful scanner-approved turns may be saved automatically. The existing chat
+response gains `historyId` (UUID when saved, null when deliberately skipped).
+This is a per-turn display history, not a multi-thread conversation manager;
+no stored history is sent to Gemini or OpenAI. Existing enterprise in-memory
+follow-up behavior is unchanged. Chat reset clears context, not stored history.
+
+- GET `/api/chat/history?mode=general` or `?mode=enterprise`: authenticated
+  account only, newest 100 readable turns, response `{ "history": [...] }`.
+  Each entry contains `id`, `mode`, `question`, `answer`, `sourceIds`, `createdAt`.
+- DELETE `/api/chat/history/:id`: authenticated owner only, 204 when deleted,
+  404 for an unknown or other owner's ID. Admin has no cross-account access.
+- The server derives owner, role and source IDs. Enterprise reads re-check the
+  current role, document clean/archive state, access level, scopes and catalog
+  permissions; any inaccessible source hides the entire turn.
+- Only unchanged ALLOW input and output with zero detected threats are eligible.
+  Flagged or masked turns, blocked requests, unsafe combined follow-up context,
+  and source-less enterprise replies are not saved. Storage failure returns
+  503 HISTORY_UNAVAILABLE; an eligible save denied by current permissions
+  returns 403 ACCESS_DENIED. Legacy modes have no history endpoints.
+
+Limitations: detection is not perfect; use synthetic data only until DLP and
+privacy controls are validated. No automatic expiration, bulk deletion, encryption
+at rest specific to history, or full conversation replay is implemented here.
+Frontend integration and live PostgreSQL verification remain separate steps.

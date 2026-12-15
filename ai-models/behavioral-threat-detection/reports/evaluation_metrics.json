@@ -1,0 +1,47 @@
+{
+  "model_version": "behavioral-resmlp-1.0.0",
+  "threshold": 0.5,
+  "test_samples": 425,
+  "metrics": {
+    "precision": 0.9912,
+    "recall": 1.0,
+    "f1": 0.9956,
+    "fpr": 0.0032,
+    "fnr": 0.0,
+    "accuracy": 0.9976,
+    "confusion_matrix": {
+      "tp": 112,
+      "fp": 1,
+      "tn": 312,
+      "fn": 0
+    },
+    "roc_auc": 1.0,
+    "pr_auc": 1.0
+  },
+  "calibration": {
+    "brier_score": 0.0017,
+    "ece": 0.0042
+  },
+  "latency_ms": {
+    "mean": 0.0809,
+    "p50": 0.0747,
+    "p95": 0.1253,
+    "hardware": "AMD64 / Intel64 Family 6 Model 142 Stepping 12, GenuineIntel / Windows",
+    "measurement": "Single-sample synchronous Python perf_counter() including feature engineering + ResMLP forward pass"
+  },
+  "error_analysis": {
+    "sample_false_positives": [
+      {
+        "scenario": "rampup_burst_abuse",
+        "features": {
+          "requests_5m": 16,
+          "failed_logins_5m": 2,
+          "denied_requests_5m": 2,
+          "documents_accessed_5m": 6
+        },
+        "prob": 0.7074
+      }
+    ],
+    "sample_false_negatives": []
+  }
+}

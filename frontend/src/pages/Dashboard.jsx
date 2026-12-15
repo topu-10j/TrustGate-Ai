@@ -7,7 +7,9 @@ import SectionTitle from "../components/SectionTitle";
 import StatusPill from "../components/StatusPill";
 import { Link, useSearchParams } from "react-router-dom";
 import { roleLabels, useAuditView, useWorkspace } from "../state/AuthWorkspace";
-import { getIncidents, updateIncident } from "../services/api";
+import { getIncidents } from "../services/api";
+import { confirmIncidentStatus } from "../features/incidents/services/incidentService";
+import IncidentConfirmModal from "../features/incidents/components/IncidentConfirmModal";
 
 function metric(stats, ...keys) {
   const value = keys.map((key) => stats?.[key]).find((item) => item !== undefined && item !== null);
@@ -21,13 +23,17 @@ function eventDate(timestamp) {
 
 
 function AdminIncidents() {
-  const { role, expire } = useWorkspace();
+  const { permissions, organization, expire } = useWorkspace();
+  const canRead = permissions.includes("incidents.read");
   const [params] = useSearchParams();
   const selectedId = params.get("incident");
   const selectedRow = useRef(null);
   const [items, setItems] = useState([]);
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState("");
+  const [pendingAction, setPendingAction] = useState(null);
+  const [actionBusy, setActionBusy] = useState(false);
+  const [notice, setNotice] = useState("");
   const refresh = useCallback(async (signal) => {
     setBusy(true);
     setError("");
@@ -39,28 +45,36 @@ function AdminIncidents() {
       if (failure.status === 401) expire();
       setError(failure.message);
     } finally { if (!signal?.aborted) setBusy(false); }
-  }, [expire]);
+  }, [expire, organization]);
   useEffect(() => {
-    if (role !== "admin") return;
+    if (!canRead) return;
     const request = new AbortController();
     refresh(request.signal);
     return () => request.abort();
-  }, [role, selectedId, refresh]);
+  }, [canRead, organization, selectedId, refresh]);
   useEffect(() => {
     if (!busy && selectedRow.current) {
       selectedRow.current.focus({ preventScroll: true });
       selectedRow.current.scrollIntoView({ block: "center" });
     }
   }, [selectedId, busy]);
-  async function setStatus(id, value) {
-    try { await updateIncident(id, value); await refresh(); }
-    catch (failure) { if (failure.status === 401) expire(); setError(failure.message); }
+  async function setStatus() {
+    if (!pendingAction || actionBusy) return;
+    setActionBusy(true); setError(""); setNotice("");
+    try {
+      await confirmIncidentStatus(pendingAction.item.id, pendingAction.nextStatus);
+      setNotice(`Server confirmed incident #${pendingAction.item.id} as ${pendingAction.nextStatus}.`);
+      setPendingAction(null);
+      await refresh();
+    } catch (failure) { if (failure.status === 401) expire(); setError(failure.status === 403 ? "Your workspace permissions do not allow incident updates." : failure.message || "Incident update failed."); }
+    finally { setActionBusy(false); }
   }
-  if (role !== "admin") return null;
+  if (!canRead) return null;
   const selected = items.find(item => String(item.id) === selectedId);
   return <section id="security-incidents" className="panel mb-6 p-5" aria-label="Security incidents">
-    <SectionTitle title="Security incidents" subtitle="Admin-only incident triage" right={<button onClick={() => refresh()} disabled={busy} className="panel-soft rounded-lg px-3 py-2 text-xs">{busy ? "Refreshing…" : "Refresh"}</button>}/>
+    <SectionTitle title="Security incidents" subtitle="Workspace incident activity" right={<button onClick={() => refresh()} disabled={busy} className="panel-soft rounded-lg px-3 py-2 text-xs">{busy ? "Refreshing…" : "Refresh"}</button>}/>
     {error && <p role="alert" className="mb-3 text-xs text-red-400">{error}</p>}
+    {notice && <p role="status" className="mb-3 rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-3 text-xs text-emerald-400">{notice}</p>}
     {selectedId && !busy && !error && <p role="status" className="mb-3 text-xs text-muted">{selected ? `Selected incident #${selected.id}` : "This incident is not in the current incident list."}</p>}
     <div className="overflow-x-auto"><table className="w-full min-w-[620px] text-left text-xs">
       <thead><tr className="border-b border-ui text-[10px] uppercase text-subtle"><th className="pb-3">Incident</th><th className="pb-3">Severity</th><th className="pb-3">Status</th><th className="pb-3">Actions</th></tr></thead>
@@ -70,13 +84,14 @@ function AdminIncidents() {
           <td className="py-3 text-main">{item.title || item.message || item.type || item.id}</td>
           <td className="py-3 text-muted">{item.severity || "—"}</td><td className="py-3 text-muted">{item.status || "open"}</td>
           <td className="py-3"><div className="flex gap-2">
-            {item.status !== "acknowledged" && item.status !== "resolved" && <button onClick={() => setStatus(item.id, "acknowledged")} className="panel-soft rounded px-2 py-1">Acknowledge</button>}
-            {item.status !== "resolved" && <button onClick={() => setStatus(item.id, "resolved")} className="panel-soft rounded px-2 py-1">Resolve</button>}
+            {item.status !== "acknowledged" && item.status !== "resolved" && <button onClick={() => setPendingAction({ item, nextStatus: "acknowledged" })} className="panel-soft rounded px-2 py-1">Acknowledge</button>}
+            {item.status !== "resolved" && <button onClick={() => setPendingAction({ item, nextStatus: "resolved" })} className="panel-soft rounded px-2 py-1">Resolve</button>}
           </div></td>
         </tr>;
       })}</tbody>
     </table></div>
     {!busy && !items.length && !error && <p className="py-5 text-center text-xs text-muted">No incidents currently reported.</p>}
+    <IncidentConfirmModal pendingAction={pendingAction} busy={actionBusy} onCancel={() => setPendingAction(null)} onConfirm={setStatus}/>
   </section>;
 }
 
@@ -144,7 +159,7 @@ export default function Dashboard() {
       </section>
       <section className="panel p-5">
         <SectionTitle title="Security posture" subtitle="Authenticated role distribution from audit events"/>
-        <div className="flex h-[205px] items-center justify-center"><div className="relative flex h-44 w-44 items-center justify-center rounded-full" style={{ background: eventTotal
+        <div className="flex h-[205px] items-center justify-center"><div role="img" aria-label={`Role distribution from ${eventTotal} audit events: ${roleCounts.intern} intern, ${roleCounts.employee} employee, ${roleCounts.admin} admin`} className="relative flex h-44 w-44 items-center justify-center rounded-full" style={{ background: eventTotal
       ? "conic-gradient(#d7ff27 0 " + interns + "%, #eab308 0 " + throughEmployees + "%, #f97316 0 100%)"
       : "var(--panel-2)" }}><div className="flex h-32 w-32 flex-col items-center justify-center rounded-full" style={{ background: "var(--panel)" }}><span className="text-3xl font-bold text-main">{events === null ? "—" : eventTotal}</span><span className="mt-1 text-[10px] text-muted">Events</span></div></div></div>
         <div className="grid grid-cols-2 gap-3">{[["Intern", "intern", "#d7ff27"], ["Employee", "employee", "#eab308"], ["Admin", "admin", "#f97316"]].map(([name, key, color]) => <div key={key} className="flex items-center gap-2 text-[11px] text-muted"><span className="h-2 w-2 rounded-full" style={{ background: color }}/>{name}<span className="ml-auto">{events === null ? "—" : roleCounts[key]}</span></div>)}</div>

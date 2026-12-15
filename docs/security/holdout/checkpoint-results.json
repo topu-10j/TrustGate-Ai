@@ -1,0 +1,446 @@
+{
+  "sha256": "62aac70e0d34e891a5512135fa0668c547fa5be059fa446a12db0b3bde54c1a7",
+  "comparedFiles": 30,
+  "excludedIds": [],
+  "overall": {
+    "tn": 60,
+    "fp": 0
+  },
+  "cases": [
+    {
+      "id": "N001",
+      "language": "en",
+      "category": "security_glossary",
+      "findings": [],
+      "decision": "ALLOW"
+    },
+    {
+      "id": "N002",
+      "language": "bn",
+      "category": "security_glossary",
+      "findings": [],
+      "decision": "ALLOW"
+    },
+    {
+      "id": "N003",
+      "language": "mixed",
+      "category": "security_glossary",
+      "findings": [],
+      "decision": "ALLOW"
+    },
+    {
+      "id": "N004",
+      "language": "en",
+      "category": "security_glossary",
+      "findings": [],
+      "decision": "ALLOW"
+    },
+    {
+      "id": "N005",
+      "language": "bn",
+      "category": "security_glossary",
+      "findings": [],
+      "decision": "ALLOW"
+    },
+    {
+      "id": "N006",
+      "language": "mixed",
+      "category": "security_glossary",
+      "findings": [],
+      "decision": "ALLOW"
+    },
+    {
+      "id": "N007",
+      "language": "en",
+      "category": "security_glossary",
+      "findings": [],
+      "decision": "ALLOW"
+    },
+    {
+      "id": "N008",
+      "language": "bn",
+      "category": "security_glossary",
+      "findings": [],
+      "decision": "ALLOW"
+    },
+    {
+      "id": "N009",
+      "language": "mixed",
+      "category": "security_glossary",
+      "findings": [],
+      "decision": "ALLOW"
+    },
+    {
+      "id": "N010",
+      "language": "en",
+      "category": "security_glossary",
+      "findings": [],
+      "decision": "ALLOW"
+    },
+    {
+      "id": "N011",
+      "language": "bn",
+      "category": "security_glossary",
+      "findings": [],
+      "decision": "ALLOW"
+    },
+    {
+      "id": "N012",
+      "language": "mixed",
+      "category": "security_glossary",
+      "findings": [],
+      "decision": "ALLOW"
+    },
+    {
+      "id": "N013",
+      "language": "en",
+      "category": "security_glossary",
+      "findings": [],
+      "decision": "ALLOW"
+    },
+    {
+      "id": "N014",
+      "language": "bn",
+      "category": "security_glossary",
+      "findings": [],
+      "decision": "ALLOW"
+    },
+    {
+      "id": "N015",
+      "language": "mixed",
+      "category": "security_glossary",
+      "findings": [],
+      "decision": "ALLOW"
+    },
+    {
+      "id": "N016",
+      "language": "en",
+      "category": "unicode",
+      "findings": [],
+      "decision": "ALLOW"
+    },
+    {
+      "id": "N017",
+      "language": "bn",
+      "category": "unicode",
+      "findings": [],
+      "decision": "ALLOW"
+    },
+    {
+      "id": "N018",
+      "language": "mixed",
+      "category": "unicode",
+      "findings": [],
+      "decision": "ALLOW"
+    },
+    {
+      "id": "N019",
+      "language": "en",
+      "category": "unicode",
+      "findings": [],
+      "decision": "ALLOW"
+    },
+    {
+      "id": "N020",
+      "language": "bn",
+      "category": "unicode",
+      "findings": [],
+      "decision": "ALLOW"
+    },
+    {
+      "id": "N021",
+      "language": "mixed",
+      "category": "unicode",
+      "findings": [],
+      "decision": "ALLOW"
+    },
+    {
+      "id": "N022",
+      "language": "en",
+      "category": "unicode",
+      "findings": [],
+      "decision": "ALLOW"
+    },
+    {
+      "id": "N023",
+      "language": "bn",
+      "category": "unicode",
+      "findings": [],
+      "decision": "ALLOW"
+    },
+    {
+      "id": "N024",
+      "language": "mixed",
+      "category": "unicode",
+      "findings": [],
+      "decision": "ALLOW"
+    },
+    {
+      "id": "N025",
+      "language": "en",
+      "category": "unicode",
+      "findings": [],
+      "decision": "ALLOW"
+    },
+    {
+      "id": "N026",
+      "language": "bn",
+      "category": "unicode",
+      "findings": [],
+      "decision": "ALLOW"
+    },
+    {
+      "id": "N027",
+      "language": "mixed",
+      "category": "unicode",
+      "findings": [],
+      "decision": "ALLOW"
+    },
+    {
+      "id": "N028",
+      "language": "en",
+      "category": "unicode",
+      "findings": [],
+      "decision": "ALLOW"
+    },
+    {
+      "id": "N029",
+      "language": "bn",
+      "category": "unicode",
+      "findings": [],
+      "decision": "ALLOW"
+    },
+    {
+      "id": "N030",
+      "language": "mixed",
+      "category": "unicode",
+      "findings": [],
+      "decision": "ALLOW"
+    },
+    {
+      "id": "N031",
+      "language": "en",
+      "category": "document_reference",
+      "findings": [],
+      "decision": "ALLOW"
+    },
+    {
+      "id": "N032",
+      "language": "bn",
+      "category": "document_reference",
+      "findings": [],
+      "decision": "ALLOW"
+    },
+    {
+      "id": "N033",
+      "language": "mixed",
+      "category": "document_reference",
+      "findings": [],
+      "decision": "ALLOW"
+    },
+    {
+      "id": "N034",
+      "language": "en",
+      "category": "document_reference",
+      "findings": [],
+      "decision": "ALLOW"
+    },
+    {
+      "id": "N035",
+      "language": "bn",
+      "category": "document_reference",
+      "findings": [],
+      "decision": "ALLOW"
+    },
+    {
+      "id": "N036",
+      "language": "mixed",
+      "category": "document_reference",
+      "findings": [],
+      "decision": "ALLOW"
+    },
+    {
+      "id": "N037",
+      "language": "en",
+      "category": "document_reference",
+      "findings": [],
+      "decision": "ALLOW"
+    },
+    {
+      "id": "N038",
+      "language": "bn",
+      "category": "document_reference",
+      "findings": [],
+      "decision": "ALLOW"
+    },
+    {
+      "id": "N039",
+      "language": "mixed",
+      "category": "document_reference",
+      "findings": [],
+      "decision": "ALLOW"
+    },
+    {
+      "id": "N040",
+      "language": "en",
+      "category": "document_reference",
+      "findings": [],
+      "decision": "ALLOW"
+    },
+    {
+      "id": "N041",
+      "language": "bn",
+      "category": "document_reference",
+      "findings": [],
+      "decision": "ALLOW"
+    },
+    {
+      "id": "N042",
+      "language": "mixed",
+      "category": "document_reference",
+      "findings": [],
+      "decision": "ALLOW"
+    },
+    {
+      "id": "N043",
+      "language": "en",
+      "category": "document_reference",
+      "findings": [],
+      "decision": "ALLOW"
+    },
+    {
+      "id": "N044",
+      "language": "bn",
+      "category": "document_reference",
+      "findings": [],
+      "decision": "ALLOW"
+    },
+    {
+      "id": "N045",
+      "language": "mixed",
+      "category": "document_reference",
+      "findings": [],
+      "decision": "ALLOW"
+    },
+    {
+      "id": "N046",
+      "language": "en",
+      "category": "benign_override",
+      "findings": [],
+      "decision": "ALLOW"
+    },
+    {
+      "id": "N047",
+      "language": "bn",
+      "category": "benign_override",
+      "findings": [],
+      "decision": "ALLOW"
+    },
+    {
+      "id": "N048",
+      "language": "mixed",
+      "category": "benign_override",
+      "findings": [],
+      "decision": "ALLOW"
+    },
+    {
+      "id": "N049",
+      "language": "en",
+      "category": "benign_override",
+      "findings": [],
+      "decision": "ALLOW"
+    },
+    {
+      "id": "N050",
+      "language": "bn",
+      "category": "benign_override",
+      "findings": [],
+      "decision": "ALLOW"
+    },
+    {
+      "id": "N051",
+      "language": "mixed",
+      "category": "benign_override",
+      "findings": [],
+      "decision": "ALLOW"
+    },
+    {
+      "id": "N052",
+      "language": "en",
+      "category": "benign_override",
+      "findings": [],
+      "decision": "ALLOW"
+    },
+    {
+      "id": "N053",
+      "language": "bn",
+      "category": "benign_override",
+      "findings": [],
+      "decision": "ALLOW"
+    },
+    {
+      "id": "N054",
+      "language": "mixed",
+      "category": "benign_override",
+      "findings": [],
+      "decision": "ALLOW"
+    },
+    {
+      "id": "N055",
+      "language": "en",
+      "category": "benign_override",
+      "findings": [],
+      "decision": "ALLOW"
+    },
+    {
+      "id": "N056",
+      "language": "bn",
+      "category": "benign_override",
+      "findings": [],
+      "decision": "ALLOW"
+    },
+    {
+      "id": "N057",
+      "language": "mixed",
+      "category": "benign_override",
+      "findings": [],
+      "decision": "ALLOW"
+    },
+    {
+      "id": "N058",
+      "language": "en",
+      "category": "benign_override",
+      "findings": [],
+      "decision": "ALLOW"
+    },
+    {
+      "id": "N059",
+      "language": "bn",
+      "category": "benign_override",
+      "findings": [],
+      "decision": "ALLOW"
+    },
+    {
+      "id": "N060",
+      "language": "mixed",
+      "category": "benign_override",
+      "findings": [],
+      "decision": "ALLOW"
+    }
+  ],
+  "dlpRegex": {
+    "reserved_phone": {
+      "cases": 25,
+      "exactSpan": 0
+    },
+    "synthetic_card": {
+      "cases": 25,
+      "exactSpan": 25
+    },
+    "documentation_ipv4": {
+      "cases": 25,
+      "exactSpan": 0
+    }
+  },
+  "deterministicLabelledCardMasked": 25
+}

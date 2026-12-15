@@ -1,4 +1,8 @@
-node_modules
-dist
-.env
-.env.*
+**
+!package.json
+!package-lock.json
+!index.html
+!vite.config.js
+!src/**/*.js
+!src/**/*.jsx
+!src/**/*.css

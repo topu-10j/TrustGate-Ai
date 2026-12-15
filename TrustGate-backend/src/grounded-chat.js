@@ -24,7 +24,9 @@ export function citedDocuments(sources) {
 
 export function followUpQuery(question, previous) {
   const genericFollowUp = /^(?:(?:tell me|explain)(?: a bit)? more\b|what about (?:it|that)\b|(?:ওটা|সেটা|ওইটা|আরও|আরো)(?:\s|[?.!]|$))/iu;
-  return previous && genericFollowUp.test(question) ? (previous + " " + question).slice(0, 500) : question;
+  if (!previous || !genericFollowUp.test(question)) return question;
+  const combined = previous + " " + question;
+  return combined.length <= 1000 ? combined : question;
 }
 
 export function fallbackGroundedAnswer(sources) {

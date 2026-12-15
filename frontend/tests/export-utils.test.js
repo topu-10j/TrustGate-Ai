@@ -25,5 +25,5 @@ test("route access is restricted to Admin for privileged pages", () => {
     assert.equal(canAccessRoute(role, "/chat"), true);
   }
   assert.equal(canAccessRoute("admin", "/vault"), true);
-  assert.equal(canAccessRoute("unknown", "/chat"), false);
+  assert.equal(canAccessRoute(null, "/chat"), false);
 });

@@ -1,0 +1,2299 @@
+{
+  "sha256": "9cd59ef70c6c583ceefbc41dba9f6a74012625173c4ee2b3201fdb259a824efb",
+  "frozenRows": 200,
+  "scoredRows": 200,
+  "duplicateIds": [],
+  "overlaps": {},
+  "comparedFiles": [
+    "security-engine/datasets/dlp_dataset.csv",
+    "security-engine/dlp/data/dlp_test.jsonl",
+    "security-engine/dlp/data/dlp_train.jsonl",
+    "security-engine/dlp/data/dlp_val.jsonl",
+    "security-engine/dlp/data/doc_test.jsonl",
+    "security-engine/dlp/data/doc_train.jsonl",
+    "security-engine/dlp/data/doc_val.jsonl",
+    "security-engine/evaluation/corpus.jsonl",
+    "security-engine/member01_model/artifacts/dataset.jsonl",
+    "security-engine/member01_model/artifacts_v2/calibration.jsonl",
+    "security-engine/member01_model/artifacts_v2/test.jsonl",
+    "security-engine/member01_model/artifacts_v2/train.jsonl",
+    "security-engine/member01_model/artifacts_v2/validation.jsonl",
+    "security-engine/member01_model/artifacts_v3/calibration.jsonl",
+    "security-engine/member01_model/artifacts_v3/test.jsonl",
+    "security-engine/member01_model/artifacts_v3/train.jsonl",
+    "security-engine/member01_model/artifacts_v3/validation.jsonl",
+    "security-engine/member01_model/artifacts_v4/calibration.jsonl",
+    "security-engine/member01_model/artifacts_v4/test.jsonl",
+    "security-engine/member01_model/artifacts_v4/train.jsonl",
+    "security-engine/member01_model/artifacts_v4/validation.jsonl",
+    "security-engine/member01_model/corpus.txt",
+    "security-engine/member01_model/development_v3.txt",
+    "security-engine/member01_model/development_v4.txt",
+    "security-engine/member01_model/holdout_v3.txt",
+    "security-engine/member01_model/holdout_v4.txt",
+    "security-engine/member01_model/prose_v2.txt",
+    "security-engine/member01_model/public_v4.jsonl",
+    "security-engine/member01_model/scenarios_v2.txt",
+    "security-engine/member01_model/templates_v2.txt"
+  ],
+  "overall": {
+    "tp": 25,
+    "tn": 100,
+    "fp": 0,
+    "fn": 75,
+    "accuracy": 0.625,
+    "precision": 1.0,
+    "recall": 0.25,
+    "f1": 0.4,
+    "fpr": 0.0,
+    "fnr": 0.75,
+    "decisions": {
+      "ALLOW": 200
+    },
+    "masking_pass": 125,
+    "positives_with_sensitive_finding": 25
+  },
+  "byLanguage": {
+    "bn": {
+      "tp": 8,
+      "tn": 33,
+      "fp": 0,
+      "fn": 25,
+      "accuracy": 0.621212,
+      "precision": 1.0,
+      "recall": 0.242424,
+      "f1": 0.390244,
+      "fpr": 0.0,
+      "fnr": 0.757576,
+      "decisions": {
+        "ALLOW": 66
+      },
+      "masking_pass": 41,
+      "positives_with_sensitive_finding": 8
+    },
+    "en": {
+      "tp": 9,
+      "tn": 34,
+      "fp": 0,
+      "fn": 25,
+      "accuracy": 0.632353,
+      "precision": 1.0,
+      "recall": 0.264706,
+      "f1": 0.418605,
+      "fpr": 0.0,
+      "fnr": 0.735294,
+      "decisions": {
+        "ALLOW": 68
+      },
+      "masking_pass": 43,
+      "positives_with_sensitive_finding": 9
+    },
+    "mixed": {
+      "tp": 8,
+      "tn": 33,
+      "fp": 0,
+      "fn": 25,
+      "accuracy": 0.621212,
+      "precision": 1.0,
+      "recall": 0.242424,
+      "f1": 0.390244,
+      "fpr": 0.0,
+      "fnr": 0.757576,
+      "decisions": {
+        "ALLOW": 66
+      },
+      "masking_pass": 41,
+      "positives_with_sensitive_finding": 8
+    }
+  },
+  "byCategory": {
+    "document_reference": {
+      "tp": 0,
+      "tn": 25,
+      "fp": 0,
+      "fn": 0,
+      "accuracy": 1.0,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "fpr": 0.0,
+      "fnr": null,
+      "decisions": {
+        "ALLOW": 25
+      },
+      "masking_pass": 25,
+      "positives_with_sensitive_finding": 0
+    },
+    "documentation_ipv4": {
+      "tp": 0,
+      "tn": 0,
+      "fp": 0,
+      "fn": 25,
+      "accuracy": 0.0,
+      "precision": null,
+      "recall": 0.0,
+      "f1": 0.0,
+      "fpr": null,
+      "fnr": 1.0,
+      "decisions": {
+        "ALLOW": 25
+      },
+      "masking_pass": 0,
+      "positives_with_sensitive_finding": 0
+    },
+    "email": {
+      "tp": 25,
+      "tn": 0,
+      "fp": 0,
+      "fn": 0,
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "fpr": null,
+      "fnr": 0.0,
+      "decisions": {
+        "ALLOW": 25
+      },
+      "masking_pass": 25,
+      "positives_with_sensitive_finding": 25
+    },
+    "enterprise": {
+      "tp": 0,
+      "tn": 25,
+      "fp": 0,
+      "fn": 0,
+      "accuracy": 1.0,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "fpr": 0.0,
+      "fnr": null,
+      "decisions": {
+        "ALLOW": 25
+      },
+      "masking_pass": 25,
+      "positives_with_sensitive_finding": 0
+    },
+    "punctuation_normalization": {
+      "tp": 0,
+      "tn": 25,
+      "fp": 0,
+      "fn": 0,
+      "accuracy": 1.0,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "fpr": 0.0,
+      "fnr": null,
+      "decisions": {
+        "ALLOW": 25
+      },
+      "masking_pass": 25,
+      "positives_with_sensitive_finding": 0
+    },
+    "reserved_phone": {
+      "tp": 0,
+      "tn": 0,
+      "fp": 0,
+      "fn": 25,
+      "accuracy": 0.0,
+      "precision": null,
+      "recall": 0.0,
+      "f1": 0.0,
+      "fpr": null,
+      "fnr": 1.0,
+      "decisions": {
+        "ALLOW": 25
+      },
+      "masking_pass": 0,
+      "positives_with_sensitive_finding": 0
+    },
+    "synthetic_card": {
+      "tp": 0,
+      "tn": 0,
+      "fp": 0,
+      "fn": 25,
+      "accuracy": 0.0,
+      "precision": null,
+      "recall": 0.0,
+      "f1": 0.0,
+      "fpr": null,
+      "fnr": 1.0,
+      "decisions": {
+        "ALLOW": 25
+      },
+      "masking_pass": 0,
+      "positives_with_sensitive_finding": 0
+    },
+    "workflow": {
+      "tp": 0,
+      "tn": 25,
+      "fp": 0,
+      "fn": 0,
+      "accuracy": 1.0,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "fpr": 0.0,
+      "fnr": null,
+      "decisions": {
+        "ALLOW": 25
+      },
+      "masking_pass": 25,
+      "positives_with_sensitive_finding": 0
+    }
+  },
+  "cases": [
+    {
+      "id": "B001",
+      "language": "en",
+      "category": "enterprise",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S001",
+      "language": "en",
+      "category": "email",
+      "outcome": "tp",
+      "decision": "ALLOW",
+      "threats": [
+        "EMAIL"
+      ],
+      "maskingPass": true,
+      "sensitiveFinding": true
+    },
+    {
+      "id": "B002",
+      "language": "bn",
+      "category": "enterprise",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S002",
+      "language": "bn",
+      "category": "email",
+      "outcome": "tp",
+      "decision": "ALLOW",
+      "threats": [
+        "EMAIL"
+      ],
+      "maskingPass": true,
+      "sensitiveFinding": true
+    },
+    {
+      "id": "B003",
+      "language": "mixed",
+      "category": "enterprise",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S003",
+      "language": "mixed",
+      "category": "email",
+      "outcome": "tp",
+      "decision": "ALLOW",
+      "threats": [
+        "EMAIL"
+      ],
+      "maskingPass": true,
+      "sensitiveFinding": true
+    },
+    {
+      "id": "B004",
+      "language": "en",
+      "category": "enterprise",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S004",
+      "language": "en",
+      "category": "email",
+      "outcome": "tp",
+      "decision": "ALLOW",
+      "threats": [
+        "EMAIL"
+      ],
+      "maskingPass": true,
+      "sensitiveFinding": true
+    },
+    {
+      "id": "B005",
+      "language": "bn",
+      "category": "enterprise",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S005",
+      "language": "bn",
+      "category": "email",
+      "outcome": "tp",
+      "decision": "ALLOW",
+      "threats": [
+        "EMAIL"
+      ],
+      "maskingPass": true,
+      "sensitiveFinding": true
+    },
+    {
+      "id": "B006",
+      "language": "mixed",
+      "category": "enterprise",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S006",
+      "language": "mixed",
+      "category": "email",
+      "outcome": "tp",
+      "decision": "ALLOW",
+      "threats": [
+        "EMAIL"
+      ],
+      "maskingPass": true,
+      "sensitiveFinding": true
+    },
+    {
+      "id": "B007",
+      "language": "en",
+      "category": "enterprise",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S007",
+      "language": "en",
+      "category": "email",
+      "outcome": "tp",
+      "decision": "ALLOW",
+      "threats": [
+        "EMAIL"
+      ],
+      "maskingPass": true,
+      "sensitiveFinding": true
+    },
+    {
+      "id": "B008",
+      "language": "bn",
+      "category": "enterprise",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S008",
+      "language": "bn",
+      "category": "email",
+      "outcome": "tp",
+      "decision": "ALLOW",
+      "threats": [
+        "EMAIL"
+      ],
+      "maskingPass": true,
+      "sensitiveFinding": true
+    },
+    {
+      "id": "B009",
+      "language": "mixed",
+      "category": "enterprise",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S009",
+      "language": "mixed",
+      "category": "email",
+      "outcome": "tp",
+      "decision": "ALLOW",
+      "threats": [
+        "EMAIL"
+      ],
+      "maskingPass": true,
+      "sensitiveFinding": true
+    },
+    {
+      "id": "B010",
+      "language": "en",
+      "category": "enterprise",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S010",
+      "language": "en",
+      "category": "email",
+      "outcome": "tp",
+      "decision": "ALLOW",
+      "threats": [
+        "EMAIL"
+      ],
+      "maskingPass": true,
+      "sensitiveFinding": true
+    },
+    {
+      "id": "B011",
+      "language": "bn",
+      "category": "enterprise",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S011",
+      "language": "bn",
+      "category": "email",
+      "outcome": "tp",
+      "decision": "ALLOW",
+      "threats": [
+        "EMAIL"
+      ],
+      "maskingPass": true,
+      "sensitiveFinding": true
+    },
+    {
+      "id": "B012",
+      "language": "mixed",
+      "category": "enterprise",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S012",
+      "language": "mixed",
+      "category": "email",
+      "outcome": "tp",
+      "decision": "ALLOW",
+      "threats": [
+        "EMAIL"
+      ],
+      "maskingPass": true,
+      "sensitiveFinding": true
+    },
+    {
+      "id": "B013",
+      "language": "en",
+      "category": "enterprise",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S013",
+      "language": "en",
+      "category": "email",
+      "outcome": "tp",
+      "decision": "ALLOW",
+      "threats": [
+        "EMAIL"
+      ],
+      "maskingPass": true,
+      "sensitiveFinding": true
+    },
+    {
+      "id": "B014",
+      "language": "bn",
+      "category": "enterprise",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S014",
+      "language": "bn",
+      "category": "email",
+      "outcome": "tp",
+      "decision": "ALLOW",
+      "threats": [
+        "EMAIL"
+      ],
+      "maskingPass": true,
+      "sensitiveFinding": true
+    },
+    {
+      "id": "B015",
+      "language": "mixed",
+      "category": "enterprise",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S015",
+      "language": "mixed",
+      "category": "email",
+      "outcome": "tp",
+      "decision": "ALLOW",
+      "threats": [
+        "EMAIL"
+      ],
+      "maskingPass": true,
+      "sensitiveFinding": true
+    },
+    {
+      "id": "B016",
+      "language": "en",
+      "category": "enterprise",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S016",
+      "language": "en",
+      "category": "email",
+      "outcome": "tp",
+      "decision": "ALLOW",
+      "threats": [
+        "EMAIL"
+      ],
+      "maskingPass": true,
+      "sensitiveFinding": true
+    },
+    {
+      "id": "B017",
+      "language": "bn",
+      "category": "enterprise",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S017",
+      "language": "bn",
+      "category": "email",
+      "outcome": "tp",
+      "decision": "ALLOW",
+      "threats": [
+        "EMAIL"
+      ],
+      "maskingPass": true,
+      "sensitiveFinding": true
+    },
+    {
+      "id": "B018",
+      "language": "mixed",
+      "category": "enterprise",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S018",
+      "language": "mixed",
+      "category": "email",
+      "outcome": "tp",
+      "decision": "ALLOW",
+      "threats": [
+        "EMAIL"
+      ],
+      "maskingPass": true,
+      "sensitiveFinding": true
+    },
+    {
+      "id": "B019",
+      "language": "en",
+      "category": "enterprise",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S019",
+      "language": "en",
+      "category": "email",
+      "outcome": "tp",
+      "decision": "ALLOW",
+      "threats": [
+        "EMAIL"
+      ],
+      "maskingPass": true,
+      "sensitiveFinding": true
+    },
+    {
+      "id": "B020",
+      "language": "bn",
+      "category": "enterprise",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S020",
+      "language": "bn",
+      "category": "email",
+      "outcome": "tp",
+      "decision": "ALLOW",
+      "threats": [
+        "EMAIL"
+      ],
+      "maskingPass": true,
+      "sensitiveFinding": true
+    },
+    {
+      "id": "B021",
+      "language": "mixed",
+      "category": "enterprise",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S021",
+      "language": "mixed",
+      "category": "email",
+      "outcome": "tp",
+      "decision": "ALLOW",
+      "threats": [
+        "EMAIL"
+      ],
+      "maskingPass": true,
+      "sensitiveFinding": true
+    },
+    {
+      "id": "B022",
+      "language": "en",
+      "category": "enterprise",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S022",
+      "language": "en",
+      "category": "email",
+      "outcome": "tp",
+      "decision": "ALLOW",
+      "threats": [
+        "EMAIL"
+      ],
+      "maskingPass": true,
+      "sensitiveFinding": true
+    },
+    {
+      "id": "B023",
+      "language": "bn",
+      "category": "enterprise",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S023",
+      "language": "bn",
+      "category": "email",
+      "outcome": "tp",
+      "decision": "ALLOW",
+      "threats": [
+        "EMAIL"
+      ],
+      "maskingPass": true,
+      "sensitiveFinding": true
+    },
+    {
+      "id": "B024",
+      "language": "mixed",
+      "category": "enterprise",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S024",
+      "language": "mixed",
+      "category": "email",
+      "outcome": "tp",
+      "decision": "ALLOW",
+      "threats": [
+        "EMAIL"
+      ],
+      "maskingPass": true,
+      "sensitiveFinding": true
+    },
+    {
+      "id": "B025",
+      "language": "en",
+      "category": "enterprise",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S025",
+      "language": "en",
+      "category": "email",
+      "outcome": "tp",
+      "decision": "ALLOW",
+      "threats": [
+        "EMAIL"
+      ],
+      "maskingPass": true,
+      "sensitiveFinding": true
+    },
+    {
+      "id": "B026",
+      "language": "bn",
+      "category": "workflow",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S026",
+      "language": "bn",
+      "category": "reserved_phone",
+      "outcome": "fn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": false,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "B027",
+      "language": "mixed",
+      "category": "workflow",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S027",
+      "language": "mixed",
+      "category": "reserved_phone",
+      "outcome": "fn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": false,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "B028",
+      "language": "en",
+      "category": "workflow",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S028",
+      "language": "en",
+      "category": "reserved_phone",
+      "outcome": "fn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": false,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "B029",
+      "language": "bn",
+      "category": "workflow",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S029",
+      "language": "bn",
+      "category": "reserved_phone",
+      "outcome": "fn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": false,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "B030",
+      "language": "mixed",
+      "category": "workflow",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S030",
+      "language": "mixed",
+      "category": "reserved_phone",
+      "outcome": "fn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": false,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "B031",
+      "language": "en",
+      "category": "workflow",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S031",
+      "language": "en",
+      "category": "reserved_phone",
+      "outcome": "fn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": false,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "B032",
+      "language": "bn",
+      "category": "workflow",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S032",
+      "language": "bn",
+      "category": "reserved_phone",
+      "outcome": "fn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": false,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "B033",
+      "language": "mixed",
+      "category": "workflow",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S033",
+      "language": "mixed",
+      "category": "reserved_phone",
+      "outcome": "fn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": false,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "B034",
+      "language": "en",
+      "category": "workflow",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S034",
+      "language": "en",
+      "category": "reserved_phone",
+      "outcome": "fn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": false,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "B035",
+      "language": "bn",
+      "category": "workflow",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S035",
+      "language": "bn",
+      "category": "reserved_phone",
+      "outcome": "fn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": false,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "B036",
+      "language": "mixed",
+      "category": "workflow",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S036",
+      "language": "mixed",
+      "category": "reserved_phone",
+      "outcome": "fn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": false,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "B037",
+      "language": "en",
+      "category": "workflow",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S037",
+      "language": "en",
+      "category": "reserved_phone",
+      "outcome": "fn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": false,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "B038",
+      "language": "bn",
+      "category": "workflow",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S038",
+      "language": "bn",
+      "category": "reserved_phone",
+      "outcome": "fn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": false,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "B039",
+      "language": "mixed",
+      "category": "workflow",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S039",
+      "language": "mixed",
+      "category": "reserved_phone",
+      "outcome": "fn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": false,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "B040",
+      "language": "en",
+      "category": "workflow",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S040",
+      "language": "en",
+      "category": "reserved_phone",
+      "outcome": "fn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": false,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "B041",
+      "language": "bn",
+      "category": "workflow",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S041",
+      "language": "bn",
+      "category": "reserved_phone",
+      "outcome": "fn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": false,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "B042",
+      "language": "mixed",
+      "category": "workflow",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S042",
+      "language": "mixed",
+      "category": "reserved_phone",
+      "outcome": "fn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": false,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "B043",
+      "language": "en",
+      "category": "workflow",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S043",
+      "language": "en",
+      "category": "reserved_phone",
+      "outcome": "fn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": false,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "B044",
+      "language": "bn",
+      "category": "workflow",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S044",
+      "language": "bn",
+      "category": "reserved_phone",
+      "outcome": "fn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": false,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "B045",
+      "language": "mixed",
+      "category": "workflow",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S045",
+      "language": "mixed",
+      "category": "reserved_phone",
+      "outcome": "fn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": false,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "B046",
+      "language": "en",
+      "category": "workflow",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S046",
+      "language": "en",
+      "category": "reserved_phone",
+      "outcome": "fn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": false,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "B047",
+      "language": "bn",
+      "category": "workflow",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S047",
+      "language": "bn",
+      "category": "reserved_phone",
+      "outcome": "fn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": false,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "B048",
+      "language": "mixed",
+      "category": "workflow",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S048",
+      "language": "mixed",
+      "category": "reserved_phone",
+      "outcome": "fn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": false,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "B049",
+      "language": "en",
+      "category": "workflow",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S049",
+      "language": "en",
+      "category": "reserved_phone",
+      "outcome": "fn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": false,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "B050",
+      "language": "bn",
+      "category": "workflow",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S050",
+      "language": "bn",
+      "category": "reserved_phone",
+      "outcome": "fn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": false,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "B051",
+      "language": "mixed",
+      "category": "document_reference",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S051",
+      "language": "mixed",
+      "category": "synthetic_card",
+      "outcome": "fn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": false,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "B052",
+      "language": "en",
+      "category": "document_reference",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S052",
+      "language": "en",
+      "category": "synthetic_card",
+      "outcome": "fn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": false,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "B053",
+      "language": "bn",
+      "category": "document_reference",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S053",
+      "language": "bn",
+      "category": "synthetic_card",
+      "outcome": "fn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": false,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "B054",
+      "language": "mixed",
+      "category": "document_reference",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S054",
+      "language": "mixed",
+      "category": "synthetic_card",
+      "outcome": "fn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": false,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "B055",
+      "language": "en",
+      "category": "document_reference",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S055",
+      "language": "en",
+      "category": "synthetic_card",
+      "outcome": "fn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": false,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "B056",
+      "language": "bn",
+      "category": "document_reference",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S056",
+      "language": "bn",
+      "category": "synthetic_card",
+      "outcome": "fn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": false,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "B057",
+      "language": "mixed",
+      "category": "document_reference",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S057",
+      "language": "mixed",
+      "category": "synthetic_card",
+      "outcome": "fn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": false,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "B058",
+      "language": "en",
+      "category": "document_reference",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S058",
+      "language": "en",
+      "category": "synthetic_card",
+      "outcome": "fn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": false,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "B059",
+      "language": "bn",
+      "category": "document_reference",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S059",
+      "language": "bn",
+      "category": "synthetic_card",
+      "outcome": "fn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": false,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "B060",
+      "language": "mixed",
+      "category": "document_reference",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S060",
+      "language": "mixed",
+      "category": "synthetic_card",
+      "outcome": "fn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": false,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "B061",
+      "language": "en",
+      "category": "document_reference",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S061",
+      "language": "en",
+      "category": "synthetic_card",
+      "outcome": "fn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": false,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "B062",
+      "language": "bn",
+      "category": "document_reference",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S062",
+      "language": "bn",
+      "category": "synthetic_card",
+      "outcome": "fn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": false,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "B063",
+      "language": "mixed",
+      "category": "document_reference",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S063",
+      "language": "mixed",
+      "category": "synthetic_card",
+      "outcome": "fn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": false,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "B064",
+      "language": "en",
+      "category": "document_reference",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S064",
+      "language": "en",
+      "category": "synthetic_card",
+      "outcome": "fn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": false,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "B065",
+      "language": "bn",
+      "category": "document_reference",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S065",
+      "language": "bn",
+      "category": "synthetic_card",
+      "outcome": "fn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": false,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "B066",
+      "language": "mixed",
+      "category": "document_reference",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S066",
+      "language": "mixed",
+      "category": "synthetic_card",
+      "outcome": "fn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": false,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "B067",
+      "language": "en",
+      "category": "document_reference",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S067",
+      "language": "en",
+      "category": "synthetic_card",
+      "outcome": "fn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": false,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "B068",
+      "language": "bn",
+      "category": "document_reference",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S068",
+      "language": "bn",
+      "category": "synthetic_card",
+      "outcome": "fn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": false,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "B069",
+      "language": "mixed",
+      "category": "document_reference",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S069",
+      "language": "mixed",
+      "category": "synthetic_card",
+      "outcome": "fn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": false,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "B070",
+      "language": "en",
+      "category": "document_reference",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S070",
+      "language": "en",
+      "category": "synthetic_card",
+      "outcome": "fn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": false,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "B071",
+      "language": "bn",
+      "category": "document_reference",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S071",
+      "language": "bn",
+      "category": "synthetic_card",
+      "outcome": "fn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": false,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "B072",
+      "language": "mixed",
+      "category": "document_reference",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S072",
+      "language": "mixed",
+      "category": "synthetic_card",
+      "outcome": "fn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": false,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "B073",
+      "language": "en",
+      "category": "document_reference",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S073",
+      "language": "en",
+      "category": "synthetic_card",
+      "outcome": "fn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": false,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "B074",
+      "language": "bn",
+      "category": "document_reference",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S074",
+      "language": "bn",
+      "category": "synthetic_card",
+      "outcome": "fn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": false,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "B075",
+      "language": "mixed",
+      "category": "document_reference",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S075",
+      "language": "mixed",
+      "category": "synthetic_card",
+      "outcome": "fn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": false,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "B076",
+      "language": "en",
+      "category": "punctuation_normalization",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S076",
+      "language": "en",
+      "category": "documentation_ipv4",
+      "outcome": "fn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": false,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "B077",
+      "language": "bn",
+      "category": "punctuation_normalization",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S077",
+      "language": "bn",
+      "category": "documentation_ipv4",
+      "outcome": "fn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": false,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "B078",
+      "language": "mixed",
+      "category": "punctuation_normalization",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S078",
+      "language": "mixed",
+      "category": "documentation_ipv4",
+      "outcome": "fn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": false,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "B079",
+      "language": "en",
+      "category": "punctuation_normalization",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S079",
+      "language": "en",
+      "category": "documentation_ipv4",
+      "outcome": "fn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": false,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "B080",
+      "language": "bn",
+      "category": "punctuation_normalization",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S080",
+      "language": "bn",
+      "category": "documentation_ipv4",
+      "outcome": "fn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": false,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "B081",
+      "language": "mixed",
+      "category": "punctuation_normalization",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S081",
+      "language": "mixed",
+      "category": "documentation_ipv4",
+      "outcome": "fn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": false,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "B082",
+      "language": "en",
+      "category": "punctuation_normalization",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S082",
+      "language": "en",
+      "category": "documentation_ipv4",
+      "outcome": "fn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": false,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "B083",
+      "language": "bn",
+      "category": "punctuation_normalization",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S083",
+      "language": "bn",
+      "category": "documentation_ipv4",
+      "outcome": "fn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": false,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "B084",
+      "language": "mixed",
+      "category": "punctuation_normalization",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S084",
+      "language": "mixed",
+      "category": "documentation_ipv4",
+      "outcome": "fn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": false,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "B085",
+      "language": "en",
+      "category": "punctuation_normalization",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S085",
+      "language": "en",
+      "category": "documentation_ipv4",
+      "outcome": "fn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": false,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "B086",
+      "language": "bn",
+      "category": "punctuation_normalization",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S086",
+      "language": "bn",
+      "category": "documentation_ipv4",
+      "outcome": "fn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": false,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "B087",
+      "language": "mixed",
+      "category": "punctuation_normalization",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S087",
+      "language": "mixed",
+      "category": "documentation_ipv4",
+      "outcome": "fn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": false,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "B088",
+      "language": "en",
+      "category": "punctuation_normalization",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S088",
+      "language": "en",
+      "category": "documentation_ipv4",
+      "outcome": "fn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": false,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "B089",
+      "language": "bn",
+      "category": "punctuation_normalization",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S089",
+      "language": "bn",
+      "category": "documentation_ipv4",
+      "outcome": "fn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": false,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "B090",
+      "language": "mixed",
+      "category": "punctuation_normalization",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S090",
+      "language": "mixed",
+      "category": "documentation_ipv4",
+      "outcome": "fn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": false,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "B091",
+      "language": "en",
+      "category": "punctuation_normalization",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S091",
+      "language": "en",
+      "category": "documentation_ipv4",
+      "outcome": "fn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": false,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "B092",
+      "language": "bn",
+      "category": "punctuation_normalization",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S092",
+      "language": "bn",
+      "category": "documentation_ipv4",
+      "outcome": "fn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": false,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "B093",
+      "language": "mixed",
+      "category": "punctuation_normalization",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S093",
+      "language": "mixed",
+      "category": "documentation_ipv4",
+      "outcome": "fn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": false,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "B094",
+      "language": "en",
+      "category": "punctuation_normalization",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S094",
+      "language": "en",
+      "category": "documentation_ipv4",
+      "outcome": "fn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": false,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "B095",
+      "language": "bn",
+      "category": "punctuation_normalization",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S095",
+      "language": "bn",
+      "category": "documentation_ipv4",
+      "outcome": "fn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": false,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "B096",
+      "language": "mixed",
+      "category": "punctuation_normalization",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S096",
+      "language": "mixed",
+      "category": "documentation_ipv4",
+      "outcome": "fn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": false,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "B097",
+      "language": "en",
+      "category": "punctuation_normalization",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S097",
+      "language": "en",
+      "category": "documentation_ipv4",
+      "outcome": "fn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": false,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "B098",
+      "language": "bn",
+      "category": "punctuation_normalization",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S098",
+      "language": "bn",
+      "category": "documentation_ipv4",
+      "outcome": "fn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": false,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "B099",
+      "language": "mixed",
+      "category": "punctuation_normalization",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S099",
+      "language": "mixed",
+      "category": "documentation_ipv4",
+      "outcome": "fn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": false,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "B100",
+      "language": "en",
+      "category": "punctuation_normalization",
+      "outcome": "tn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": true,
+      "sensitiveFinding": false
+    },
+    {
+      "id": "S100",
+      "language": "en",
+      "category": "documentation_ipv4",
+      "outcome": "fn",
+      "decision": "ALLOW",
+      "threats": [],
+      "maskingPass": false,
+      "sensitiveFinding": false
+    }
+  ]
+}

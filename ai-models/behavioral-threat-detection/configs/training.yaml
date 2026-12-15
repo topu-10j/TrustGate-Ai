@@ -1,0 +1,8 @@
+seed: 42
+epochs: 55
+batch_size: 64
+learning_rate: 0.004
+positive_class_weight: 2.2
+max_val_fpr: 0.05
+metrics_report_path: reports/evaluation_metrics.json
+history_report_path: reports/training_history.json

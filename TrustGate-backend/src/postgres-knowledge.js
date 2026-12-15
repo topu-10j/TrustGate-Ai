@@ -38,8 +38,8 @@ function toVector(values) {
   return JSON.stringify(values);
 }
 
-export async function createPostgresKnowledge(pool, { embed } = {}) {
-  await pool.query(`
+export async function createPostgresKnowledge(pool, { embed, isolatedSchema = false, migrate = true } = {}) {
+  if (migrate) await pool.query(`
     ALTER TABLE trustgate_vault_documents
       ADD COLUMN IF NOT EXISTS scan_retry_at TIMESTAMPTZ;
     CREATE TABLE IF NOT EXISTS trustgate_vault_chunks (
@@ -69,14 +69,24 @@ export async function createPostgresKnowledge(pool, { embed } = {}) {
     )
   `);
 
+  let vectorType = "vector";
+  let vectorDistance = "<=>";
   if (embed) {
-    const extension = await pool.query("SELECT 1 FROM pg_extension WHERE extname = 'vector'");
+    const extension = await pool.query(isolatedSchema
+      ? "SELECT n.nspname FROM pg_extension e JOIN pg_namespace n ON n.oid = e.extnamespace WHERE e.extname = 'vector'"
+      : "SELECT 1 FROM pg_extension WHERE extname = 'vector'");
     if (!extension.rowCount) {
       const error = new Error("Enable pgvector in the TrustGate database first.");
       error.code = "VECTOR_NOT_AVAILABLE";
       throw error;
     }
-    await pool.query("ALTER TABLE trustgate_vault_chunks ADD COLUMN IF NOT EXISTS embedding vector(384)");
+    if (isolatedSchema) {
+      const schema = '"' + extension.rows[0].nspname.replaceAll('"', '""') + '"';
+      vectorType = `${schema}.vector`;
+      vectorDistance = `OPERATOR(${schema}.<=>)`;
+    }
+    if (migrate) await pool.query(`ALTER TABLE trustgate_vault_chunks ADD COLUMN IF NOT EXISTS embedding ${vectorType}(384)`);
+    else await pool.query("SELECT embedding FROM trustgate_vault_chunks LIMIT 0");
   }
 
   const incidentFields = `id::text, occurred_at AS timestamp, type, severity, actor_role AS role, status, document_id AS "documentId"`;
@@ -90,24 +100,34 @@ export async function createPostgresKnowledge(pool, { embed } = {}) {
     return result.rows[0];
   };
 
-  async function transact(action) {
-    const client = await pool.connect();
+  async function transact(action, connection) {
+    const client = connection ?? await pool.connect();
+    let discard = false;
     try {
       await client.query("BEGIN");
       const result = await action(client);
       await client.query("COMMIT");
       return result;
     } catch (error) {
-      await client.query("ROLLBACK").catch(() => {});
+      try {
+        await client.query("ROLLBACK");
+      } catch {
+        discard = true;
+        if (connection) {
+          const failure = new Error("Vault transaction could not be rolled back.");
+          failure.code = "VAULT_ROLLBACK_FAILED";
+          throw failure;
+        }
+      }
       throw error;
     } finally {
-      client.release();
+      if (!connection) client.release(discard);
     }
   }
 
   return {
-    async pending(limit = 5) {
-      const result = await pool.query(`
+    async pending(limit = 5, connection = pool) {
+      const result = await connection.query(`
         SELECT id, filename, mime_type, sha256, content
         FROM trustgate_vault_documents
         WHERE scan_status = 'pending_scan' AND archived_at IS NULL
@@ -117,15 +137,15 @@ export async function createPostgresKnowledge(pool, { embed } = {}) {
       return result.rows;
     },
 
-    async deferScan(document) {
-      const { rowCount } = await pool.query(`
+    async deferScan(document, connection = pool) {
+      const { rowCount } = await connection.query(`
         UPDATE trustgate_vault_documents SET scan_retry_at = now() + interval '1 minute'
         WHERE id = $1 AND sha256 = $2 AND scan_status = 'pending_scan' AND archived_at IS NULL
       `, [document.id, document.sha256]);
       return rowCount !== 0;
     },
 
-    async finishScan(document, text, { rejected = false } = {}) {
+    async finishScan(document, text, { rejected = false } = {}, connection) {
       const chunks = rejected ? [] : splitDocument(text);
       rejected ||= chunks.length === 0;
       const vectors = rejected || !embed ? null : (await embed("passage", chunks)).map(toVector);
@@ -142,7 +162,7 @@ export async function createPostgresKnowledge(pool, { embed } = {}) {
         } else if (vectors) {
           await client.query(`
             INSERT INTO trustgate_vault_chunks (document_id, ordinal, body, embedding)
-            SELECT $1, ordinal - 1, body, vector_text::vector
+            SELECT $1, ordinal - 1, body, vector_text::${vectorType}
             FROM unnest($2::text[], $3::text[]) WITH ORDINALITY AS parts(body, vector_text, ordinal)
           `, [document.id, chunks, vectors]);
         } else {
@@ -152,16 +172,27 @@ export async function createPostgresKnowledge(pool, { embed } = {}) {
           `, [document.id, chunks]);
         }
         return rejected ? "rejected" : "clean";
-      });
+      }, connection);
     },
 
-    async search(question, role, email = null) {
+    async sourcesReadable(ids, role, email, permissions) {
+      const allowed = accessLevels.filter(level => canRead(role, level, permissions));
+      const { rowCount } = await pool.query(`
+        SELECT d.id FROM trustgate_vault_documents d
+        WHERE d.id = ANY($1::uuid[]) AND d.access_level = ANY($2::text[])
+          AND d.scan_status = 'clean' AND d.archived_at IS NULL
+          AND ${allDocumentScopesMatch("d", "$3")}
+      `, [ids, allowed, email]);
+      return rowCount === ids.length;
+    },
+
+    async search(question, role, email = null, permissions) {
       const terms = retrievalTerms(question);
-      const allowed = accessLevels.filter((level) => canRead(role, level));
+      const allowed = accessLevels.filter((level) => canRead(role, level, permissions));
       if (!terms.length || !allowed.length) return [];
       const vector = embed ? toVector((await embed("query", [question]))[0]) : null;
       // Access and scan conditions are applied in the same DB query that selects excerpts.
-      const vectorRank = vector ? `COALESCE(1 - (c.embedding <=> $4::vector), 0)` : "0";
+      const vectorRank = vector ? `COALESCE(1 - (c.embedding ${vectorDistance} $4::${vectorType}), 0)` : "0";
       const result = await pool.query(`
         SELECT ${projection}, rank.score
         FROM trustgate_vault_chunks c
@@ -172,8 +203,13 @@ export async function createPostgresKnowledge(pool, { embed } = {}) {
         ) rank
         WHERE d.scan_status = 'clean' AND d.archived_at IS NULL AND d.access_level = ANY($2::text[])
           AND ${allDocumentScopesMatch("d", "$3")}
-          AND (rank.score > 0 OR ${vectorRank} >= 0.82)
-        ORDER BY rank.score DESC, ${vectorRank} + 0.0 DESC, d.created_at DESC, c.ordinal ASC LIMIT 4
+          AND (rank.score > 0 OR ${vectorRank} >= 0.78)
+        ORDER BY
+          CASE WHEN ${vectorRank} >= 0.78 THEN ${vectorRank} ELSE 0 END DESC,
+          rank.score DESC,
+          ${vectorRank} + 0.0 DESC,
+          d.created_at DESC,
+          c.ordinal ASC LIMIT 4
       `, vector ? [terms, allowed, email, vector] : [terms, allowed, email]);
       return result.rows;
     },
@@ -233,14 +269,19 @@ export async function createPostgresKnowledge(pool, { embed } = {}) {
       return transact(async (client) => {
         // A per-import transaction lock avoids duplicate documents if imports run at the same time.
         await client.query("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))", [sourceKey]);
-        const existing = await client.query("SELECT 1 FROM trustgate_slack_imports WHERE source_key = $1", [sourceKey]);
+        const existing = await client.query(`
+          SELECT 1 FROM trustgate_slack_imports WHERE source_key = $1
+          UNION ALL SELECT 1 FROM trustgate_deleted_slack_sources
+          WHERE source_hash = encode(sha256(convert_to($1, 'UTF8')), 'hex')
+        `, [sourceKey]);
         if (existing.rowCount) return false;
         const id = randomUUID();
         await client.query(`
           INSERT INTO trustgate_vault_documents
             (id, title, filename, mime_type, size_bytes, sha256, content, access_level, uploaded_by)
           SELECT $1, $2, 'slack-message.txt', 'text/plain', $3, $4, $5, 'confidential', email
-          FROM trustgate_accounts WHERE email = $6 AND role = 'admin'
+          FROM trustgate_accounts a WHERE email = $6 AND role = 'admin'
+            AND COALESCE((to_jsonb(a)->>'active')::boolean, true)
         `, [id, title, content.length, createHash("sha256").update(content).digest("hex"), content, adminEmail]);
         await client.query("INSERT INTO trustgate_slack_imports (source_key, document_id) VALUES ($1, $2)", [sourceKey, id]);
         return true;

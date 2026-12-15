@@ -12,7 +12,23 @@ export async function embedLocally(mode, texts) {
       const python = process.env.TRUSTGATE_PYTHON || (process.platform === "win32" ? "python" : "python3");
       const env = Object.fromEntries(Object.entries(process.env).filter(([name]) =>
         /^(PATH|SYSTEMROOT|WINDIR|TEMP|TMP|TMPDIR|HOME|USERPROFILE|PATHEXT|LANG|LC_ALL|HF_HOME|HF_HUB_OFFLINE|TRANSFORMERS_CACHE)$/i.test(name)));
-      const child = spawn(python, ["-B", script], {
+      const dockerMode = process.env.TRUSTGATE_EMBEDDING_RUNTIME === "docker";
+
+      const command = dockerMode ? "docker" : python;
+
+      const args = dockerMode ? [
+        "run", "--rm", "-i",
+        "--pull=never",
+        "--network", "none",
+        "-e", "HF_HUB_OFFLINE=1",
+        "-v", "trustgate-e5-cache:/model-cache",
+        "--mount",
+        `type=bind,source=${script},target=/app/embed_vault.py,readonly`,
+        "trustgate-e5:local",
+        "python", "-B", "/app/embed_vault.py"
+      ] : ["-B", script];
+
+      const child = spawn(command, args, {
         env, shell: false, windowsHide: true, stdio: ["pipe", "pipe", "ignore"]
       });
       const chunks = [];

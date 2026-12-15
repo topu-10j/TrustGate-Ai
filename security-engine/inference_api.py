@@ -1,110 +1,221 @@
-from fastapi import FastAPI, Depends, HTTPException, Header
+"""TrustGate Model API — Contract 1.0 compliant."""
+import hashlib
+import hmac
+import logging
+import os
+import re
+import time
+import warnings
+from contextlib import asynccontextmanager
+from pathlib import Path
+from typing import Annotated, Literal, Optional
+
+import joblib
+from fastapi import FastAPI, Request
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, Field, ConfigDict
-import joblib, os, hmac, hashlib, logging, time, uuid
-from typing import Optional
+from pydantic import BaseModel, ConfigDict, StringConstraints, ValidationError
 
-app = FastAPI(title="TrustGate Model API", docs_url=None, redoc_url=None, openapi_url=None)
-log = logging.getLogger("trustgate.api")
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
+log = logging.getLogger("trustgate.model")
 
-API_KEY = os.getenv("MODEL_API_KEY")
-if not API_KEY or len(API_KEY) < 32:
-    raise RuntimeError("MODEL_API_KEY missing or too short")
-_KEY_DIGEST = hashlib.sha256(API_KEY.encode()).digest()
+ROLES = {
+    "dlp": {"model_id": "dlp", "route": "/predict/dlp",
+            "stages": {"input", "retrieval", "output", "document"}},
+    "document": {"model_id": "document_rag", "route": "/predict/document",
+                 "stages": {"retrieval", "document"}},
+    "injection": {"model_id": "injection_jailbreak", "route": "/predict",
+                  "stages": {"input", "retrieval", "output"}},
+}
+MAX_BODY = 16 * 1024
+MAX_FINDINGS = 128
 
-try:
-    from dlp.dlp_service import load_model as load_dlp, predict as dlp_predict, status as dlp_status
-    load_dlp()
-    DLP_READY = True
-except Exception as e:
-    log.error(f"DLP load failed: {e}")
-    DLP_READY = False
-    dlp_status = lambda: {"ready": False}
+def _load_api_key() -> bytes:
+    key_file, key_env = os.environ.get("MODEL_API_KEY_FILE"), os.environ.get("MODEL_API_KEY")
+    if bool(key_file) == bool(key_env):
+        raise RuntimeError("Set exactly one of MODEL_API_KEY_FILE or MODEL_API_KEY")
+    raw = Path(key_file).read_bytes().decode("ascii") if key_file else key_env
+    if raw.endswith("\r\n"): raw = raw[:-2]
+    elif raw.endswith("\n"): raw = raw[:-1]
+    if not re.fullmatch(r"[\x21-\x7e]{32,512}", raw):
+        raise RuntimeError("API key must be 32-512 printable ASCII chars without spaces")
+    return raw.encode("ascii")
 
-_doc = {"model": None, "vectorizer": None, "error": None}
+ROLE = os.environ.get("SERVICE_ROLE", "")
+if ROLE not in ROLES:
+    raise RuntimeError("SERVICE_ROLE must be 'dlp', 'document' or 'injection'")
+CFG = ROLES[ROLE]
+MODEL_VERSION = os.environ.get("MODEL_VERSION", "")
+if not 1 <= len(MODEL_VERSION) <= 64:
+    raise RuntimeError("MODEL_VERSION must be 1-64 characters")
+ARTIFACT_PATH = Path(os.environ.get("MODEL_ARTIFACT_PATH", ""))
+ARTIFACT_SHA256 = os.environ.get("MODEL_ARTIFACT_SHA256", "").lower()
+if not re.fullmatch(r"[0-9a-f]{64}", ARTIFACT_SHA256):
+    raise RuntimeError("MODEL_ARTIFACT_SHA256 must be a 64-char hex digest")
+API_KEY = _load_api_key()
 
-def load_document_model():
+STATE = {"ready": False, "error": "not loaded", "model": None}
+
+class Unavailable(RuntimeError):
+    pass
+
+def _sha256(path: Path) -> str:
+    d = hashlib.sha256()
+    with open(path, "rb") as f:
+        for b in iter(lambda: f.read(1 << 20), b""):
+            d.update(b)
+    return d.hexdigest()
+
+def _load_artifact() -> None:
     try:
-        m_path = os.path.join(BASE_DIR, "dlp", "models", "doc_model.joblib")
-        v_path = os.path.join(BASE_DIR, "dlp", "models", "doc_vectorizer.pkl")
-        m = joblib.load(m_path)
-        v = joblib.load(v_path)
-        
-        classes = [str(c).upper() for c in m.classes_]
-        if "MALICIOUS" not in classes:
-            raise ValueError(f"MALICIOUS class missing")
-        
-        m.predict_proba(v.transform(["probe"]))
-        _doc.update(model=m, vectorizer=v, error=None)
+        if not ARTIFACT_PATH.is_file():
+            raise FileNotFoundError("artifact missing")
+        if not hmac.compare_digest(_sha256(ARTIFACT_PATH), ARTIFACT_SHA256):
+            raise ValueError("artifact digest mismatch")
+        with warnings.catch_warnings():
+            warnings.simplefilter("error")
+            if ROLE == "dlp":
+                from dlp import dlp_service
+                if not dlp_service.load_model(ARTIFACT_PATH):
+                    raise RuntimeError("dlp model rejected: " + str(dlp_service.status()["error"]))
+            elif ROLE == "injection":
+                from member01_model.inference import load_model
+                STATE["model"] = load_model(ARTIFACT_PATH.parent, expected_sha256=ARTIFACT_SHA256)
+            else:
+                model = joblib.load(ARTIFACT_PATH)
+                if not (hasattr(model, "predict_proba") and "MALICIOUS" in list(model.classes_)):
+                    raise TypeError("unexpected document model")
+                model.predict_proba(["health check"])
+                STATE["model"] = model
+        STATE.update(ready=True, error=None)
+        log.info("artifact verified and loaded role=%s version=%s", ROLE, MODEL_VERSION)
     except Exception as exc:
-        _doc.update(model=None, vectorizer=None, error=str(exc))
-        log.error(f"Document model load failed: {exc}")
+        STATE.update(ready=False, error=type(exc).__name__, model=None)
+        log.error("artifact unavailable: %s", type(exc).__name__)
 
-load_document_model()
+@asynccontextmanager
+async def lifespan(_app):
+    _load_artifact()
+    yield
 
-def verify_api_key(x_api_key: Optional[str] = Header(default=None)):
-    supplied = hashlib.sha256((x_api_key or "").encode("utf-8")).digest()
-    if not hmac.compare_digest(supplied, _KEY_DIGEST):
-        raise HTTPException(status_code=401, detail="Unauthorized")
-    return x_api_key
+app = FastAPI(title="TrustGate model service", docs_url=None, redoc_url=None,
+              openapi_url=None, lifespan=lifespan)
+
+class InputBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    text: Optional[Annotated[str, StringConstraints(min_length=1, max_length=1000)]] = None
+    features: Optional[dict] = None
 
 class ModelRequest(BaseModel):
-    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
-    schema_version: str = "1.0"
-    request_id: str = Field(default_factory=lambda: uuid.uuid4().hex)
-    model_id: str
-    stage: str = "inference"
-    text: str = Field(min_length=1, max_length=10000)
+    model_config = ConfigDict(extra="forbid")
+    schema_version: Literal["1.0"]
+    request_id: Annotated[str, StringConstraints(min_length=1, max_length=128)]
+    model_id: Literal["injection_jailbreak", "phishing", "behavioral", "dlp", "document_rag"]
+    stage: Literal["input", "retrieval", "output", "behavior", "document"]
+    input: InputBody
 
-@app.get("/health/live")
-def liveness(): return {"status": "alive"}
+def _err(status: int, code: str) -> JSONResponse:
+    return JSONResponse({"code": code}, status_code=status)
 
-@app.get("/health/ready")
-def readiness():
-    checks = {"dlp": dlp_status()["ready"], "document_model": _doc["model"] is not None}
-    code = 200 if all(checks.values()) else 503
-    return JSONResponse(status_code=code, content={"ready": code == 200, "checks": checks})
+def _clamp_int(v: float) -> int:
+    return max(0, min(100, int(round(v))))
 
-@app.post("/predict/dlp", dependencies=[Depends(verify_api_key)])
-def predict_dlp(req: ModelRequest):
-    if not DLP_READY: raise HTTPException(status_code=503)
-    start = time.time()
-    res = dlp_predict(req.text)
-    
-    # Contract 1.0: risk_score must be 0-100 integer
-    risk = int(round(res.get("threat_score", 0.0) * 100))
-    
-    return {
+def _clamp_conf(v: float) -> float:
+    return round(max(0.0, min(1.0, float(v))), 4)
+
+def _infer_dlp(text: str) -> tuple:
+    from dlp import dlp_service
+    try:
+        result = dlp_service.predict(text)
+    except dlp_service.DlpUnavailable as exc:
+        raise Unavailable() from exc
+    n = len(text)
+    spans = [(int(s["start"]), int(s["end"])) for s in result["spans"]]
+    if any(not (0 <= a < b <= n) for a, b in spans):
+        raise Unavailable()
+    conf = float(result["confidence"])
+    sensitive = result["label"] != "SAFE" or bool(spans)
+    if not sensitive:
+        return _clamp_int((1.0 - conf) * 100), []
+    has_regex = bool(spans)
+    if not spans or len(spans) > MAX_FINDINGS:
+        spans = [(0, n)]
+    finding_conf = _clamp_conf(max(conf, 0.9) if has_regex else conf)
+    risk = _clamp_int(max(conf * 100, 90 if has_regex else 0))
+    findings = [{"threat_type": "SENSITIVE_DATA", "confidence": finding_conf, "start": a, "end": b}
+                for a, b in spans]
+    return risk, findings
+
+def _infer_document(text: str, stage: str) -> tuple:
+    model = STATE["model"]
+    proba = model.predict_proba([text])[0]
+    scores = {str(c): float(p) for c, p in zip(model.classes_, proba)}
+    p_mal = scores["MALICIOUS"]
+    findings = []
+    if max(scores, key=scores.get) == "MALICIOUS":
+        threat = "RAG_POISONING" if stage == "retrieval" else "DOCUMENT_INJECTION"
+        findings.append({"threat_type": threat, "confidence": _clamp_conf(p_mal)})
+    return _clamp_int(p_mal * 100), findings
+
+def _infer(text: str, stage: str) -> tuple:
+    if not STATE["ready"]:
+        raise Unavailable()
+    return _infer_dlp(text) if ROLE == "dlp" else _infer_document(text, stage)
+
+async def _read_body(request: Request):
+    declared = request.headers.get("content-length", "")
+    if declared.isdigit() and int(declared) > MAX_BODY:
+        return None
+    chunks, size = [], 0
+    async for chunk in request.stream():
+        size += len(chunk)
+        if size > MAX_BODY:
+            return None
+        chunks.append(chunk)
+    return b"".join(chunks)
+
+async def predict(request: Request):
+    supplied = request.headers.get("x-api-key", "").encode("utf-8", "ignore")
+    if not hmac.compare_digest(supplied, API_KEY):
+        return _err(401, "UNAUTHORIZED")
+    if request.headers.get("content-type", "").split(";")[0].strip().lower() != "application/json":
+        return _err(415, "UNSUPPORTED_MEDIA_TYPE")
+    body = await _read_body(request)
+    if body is None:
+        return _err(413, "PAYLOAD_TOO_LARGE")
+    try:
+        req = ModelRequest.model_validate_json(body)
+    except ValidationError:
+        return _err(422, "INVALID_REQUEST")
+    text = req.input.text
+    if (req.model_id != CFG["model_id"] or req.stage not in CFG["stages"]
+            or req.input.model_fields_set != {"text"} or text is None or not text.strip()):
+        return _err(422, "UNSUPPORTED_MODEL_OR_STAGE")
+    started = time.perf_counter()
+    try:
+        if ROLE == "injection":
+            if not STATE["ready"]:
+                raise Unavailable()
+            from member01_model.inference import assess
+            result, decision = await run_in_threadpool(assess, req.model_dump(exclude_unset=True), STATE["model"])
+            return JSONResponse(result, headers={"X-TrustGate-Decision": decision})
+        risk, findings = await run_in_threadpool(_infer, text, req.stage)
+    except Unavailable:
+        return _err(503, "MODEL_UNAVAILABLE")
+    except Exception as exc:
+        return _err(503, "MODEL_UNAVAILABLE")
+    return JSONResponse({
         "schema_version": "1.0",
         "request_id": req.request_id,
-        "model_id": "dlp",
-        "model_version": "1.0.0",
+        "model_id": CFG["model_id"],
+        "model_version": MODEL_VERSION,
         "risk_score": risk,
-        "findings": res.get("spans", []),
-        "latency_ms": round((time.time() - start) * 1000, 2)
-    }
+        "findings": findings,
+        "latency_ms": round((time.perf_counter() - started) * 1000, 3),
+    })
 
-@app.post("/predict/document", dependencies=[Depends(verify_api_key)])
-def predict_document(req: ModelRequest):
-    if _doc["model"] is None: raise HTTPException(status_code=503)
-    start = time.time()
-    vec = _doc["vectorizer"].transform([req.text])
-    pred = _doc["model"].predict(vec)[0]
-    classes = list(_doc["model"].classes_)
-    
-    malicious_idx = classes.index("MALICIOUS") if "MALICIOUS" in classes else None
-    if malicious_idx is None: raise HTTPException(status_code=503)
-    
-    prob = _doc["model"].predict_proba(vec)[0][malicious_idx]
-    risk = int(round(float(prob) * 100))
-    
-    return {
-        "schema_version": "1.0",
-        "request_id": req.request_id,
-        "model_id": "document_rag",
-        "model_version": "1.0.0",
-        "risk_score": risk,
-        "findings": [{"threat_type": str(pred), "confidence": round(float(prob), 4)}],
-        "latency_ms": round((time.time() - start) * 1000, 2)
-    }
+app.add_api_route(CFG["route"], predict, methods=["POST"], include_in_schema=False)
+
+@app.get("/healthz", include_in_schema=False)
+async def healthz():
+    return JSONResponse({"ready": STATE["ready"]}, status_code=200 if STATE["ready"] else 503)
