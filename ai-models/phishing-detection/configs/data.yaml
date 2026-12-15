@@ -1,0 +1,12 @@
+seed: 42
+total_samples: 2400
+phishing_ratio: 0.45
+splits:
+  train: 0.70
+  val: 0.15
+  test: 0.15
+max_text_length: 1000
+raw_path: data/raw/phishing_raw.jsonl
+interim_path: data/interim/phishing_clean.jsonl
+processed_dir: data/processed
+manifest_path: reports/split_manifest.json

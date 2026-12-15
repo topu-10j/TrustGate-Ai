@@ -1,0 +1,39 @@
+{
+  "seed": 42,
+  "total_records": 2866,
+  "leakage_check": {
+    "train_val_session_overlap": 0,
+    "train_test_session_overlap": 0,
+    "val_test_session_overlap": 0,
+    "passed": true
+  },
+  "splits": {
+    "train": {
+      "count": 2008,
+      "normal": 1455,
+      "anomalous": 553,
+      "anomaly_rate": 0.2754,
+      "unique_session_groups": 504
+    },
+    "val": {
+      "count": 433,
+      "normal": 316,
+      "anomalous": 117,
+      "anomaly_rate": 0.2702,
+      "unique_session_groups": 109
+    },
+    "test": {
+      "count": 425,
+      "normal": 313,
+      "anomalous": 112,
+      "anomaly_rate": 0.2635,
+      "unique_session_groups": 107
+    }
+  },
+  "label_audit": {
+    "normal": 2084,
+    "anomalous": 782
+  },
+  "rejected_count": 0,
+  "duplicates_removed": 14
+}
