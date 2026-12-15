@@ -5,6 +5,8 @@ x-backend-env: &backend-env
   PGHOST: postgres
   PGPORT: "5432"
   PGUSER: trustgate_app
+  PGMIGRATEUSER: ${PGMIGRATEUSER:-trustgate_migrator}
+  PGMIGRATEPASSWORD: ${PGMIGRATEPASSWORD:?PGMIGRATEPASSWORD is required}
   PGDATABASE: trustgate
   PGPASSWORD: ${PGPASSWORD:?PGPASSWORD is required}
   TRUSTGATE_PYTHON: /opt/venv/bin/python
@@ -36,6 +38,16 @@ x-backend-env: &backend-env
   TRUSTGATE_MODEL_DOCUMENT_RAG_PRIVATE_IPS: 172.28.0.11
   TRUSTGATE_MODEL_DOCUMENT_RAG_CA_FILE: /run/model-trust/ca.pem
   TRUSTGATE_MODEL_DOCUMENT_RAG_API_KEY_FILE: /run/model-secrets/document-api-key
+  TRUSTGATE_MODEL_PHISHING_URL: https://phishing.model.internal:8443/v1/predict
+  TRUSTGATE_MODEL_PHISHING_VERSION: phishing-mlp-1.0.0
+  TRUSTGATE_MODEL_PHISHING_PRIVATE_IPS: 172.28.0.13
+  TRUSTGATE_MODEL_PHISHING_CA_FILE: /run/model-trust/ca.pem
+  TRUSTGATE_MODEL_PHISHING_API_KEY_FILE: /run/model-secrets/phishing-api-key
+  TRUSTGATE_MODEL_BEHAVIORAL_URL: https://behavioral.model.internal:8443/v1/predict
+  TRUSTGATE_MODEL_BEHAVIORAL_VERSION: behavioral-resmlp-1.0.0
+  TRUSTGATE_MODEL_BEHAVIORAL_PRIVATE_IPS: 172.28.0.14
+  TRUSTGATE_MODEL_BEHAVIORAL_CA_FILE: /run/model-trust/ca.pem
+  TRUSTGATE_MODEL_BEHAVIORAL_API_KEY_FILE: /run/model-secrets/behavioral-api-key
 
 services:
   postgres:
@@ -189,6 +201,67 @@ services:
       retries: 3
       start_period: 30s
 
+
+  phishing-model:
+    build:
+      context: .
+      dockerfile: ai-models/phishing-detection/Dockerfile
+    restart: unless-stopped
+    environment:
+      PHISHING_API_HOST: 0.0.0.0
+      PHISHING_API_PORT: "8443"
+      PHISHING_MODEL_ARTIFACT_DIR: /opt/model/artifacts
+      TRUSTGATE_CONTRACTS_DIR: /opt/contracts
+      PYTHONPATH: /opt/model/src
+      MODEL_API_KEY_FILE: /run/model-secrets/phishing-api-key
+      SSL_KEYFILE: /run/model-tls/tls.key
+      SSL_CERTFILE: /run/model-tls/tls.crt
+    volumes:
+      - ./deploy/model-trust/ca.pem:/run/model-trust/ca.pem:ro
+      - ./deploy/model-certs/phishing/tls.crt:/run/model-tls/tls.crt:ro
+      - ./deploy/model-certs/phishing/tls.key:/run/model-tls/tls.key:ro
+      - ./deploy/model-secrets/phishing/phishing-api-key:/run/model-secrets/phishing-api-key:ro
+    networks:
+      model_net:
+        ipv4_address: 172.28.0.13
+        aliases: [phishing.model.internal]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,ssl; urllib.request.urlopen('https://127.0.0.1:8443/health', timeout=3, context=ssl._create_unverified_context())"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  behavioral-model:
+    build:
+      context: .
+      dockerfile: ai-models/behavioral-threat-detection/Dockerfile
+    restart: unless-stopped
+    environment:
+      BEHAVIORAL_API_HOST: 0.0.0.0
+      BEHAVIORAL_API_PORT: "8443"
+      BEHAVIORAL_MODEL_ARTIFACT_DIR: /opt/model/artifacts
+      TRUSTGATE_CONTRACTS_DIR: /opt/contracts
+      PYTHONPATH: /opt/model/src
+      MODEL_API_KEY_FILE: /run/model-secrets/behavioral-api-key
+      SSL_KEYFILE: /run/model-tls/tls.key
+      SSL_CERTFILE: /run/model-tls/tls.crt
+    volumes:
+      - ./deploy/model-trust/ca.pem:/run/model-trust/ca.pem:ro
+      - ./deploy/model-certs/behavioral/tls.crt:/run/model-tls/tls.crt:ro
+      - ./deploy/model-certs/behavioral/tls.key:/run/model-tls/tls.key:ro
+      - ./deploy/model-secrets/behavioral/behavioral-api-key:/run/model-secrets/behavioral-api-key:ro
+    networks:
+      model_net:
+        ipv4_address: 172.28.0.14
+        aliases: [behavioral.model.internal]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,ssl; urllib.request.urlopen('https://127.0.0.1:8443/health', timeout=3, context=ssl._create_unverified_context())"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
   injection-model:
     build:
       context: ./security-engine
@@ -215,6 +288,38 @@ services:
       timeout: 5s
       retries: 3
       start_period: 30s
+
+
+  threat-intel:
+    build:
+      context: ./security-engine/threat-intel
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      PGHOST: postgres
+      PGPORT: "5432"
+      PGDATABASE: trustgate
+      PGUSER: trustgate_app
+      PGPASSWORD: ${PGPASSWORD:?}
+      PGSSLMODE: verify-full
+      PGSSLROOTCERT: /run/db-trust/ca.pem
+      THREATFOX_AUTH_KEY: ${THREATFOX_AUTH_KEY:-}
+      URLHAUS_AUTH_KEY: ${URLHAUS_AUTH_KEY:-}
+      THREAT_INTEL_API_KEY: ${THREAT_INTEL_API_KEY:-}
+    volumes:
+      - ./deploy/db-certs/ca.pem:/run/db-trust/ca.pem:ro
+    expose:
+      - "8080"
+    networks: [db_net, app_net]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
 
   frontend:
     build:

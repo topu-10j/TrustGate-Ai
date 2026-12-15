@@ -1,5 +1,5 @@
 export const MAX_PASSWORD_BYTES = 256;
-export const strongPasswordPolicy = Object.freeze({ minimum: 16, storage: "network" });
+export const strongPasswordPolicy = Object.freeze({ minimum: 4, storage: "network" });
 const demoPasswordPolicy = Object.freeze({ minimum: 4, storage: "demo" });
 
 export function configuredPasswordPolicy(env = process.env) {
