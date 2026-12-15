@@ -1,0 +1,3 @@
+holdout.jsonl text eol=lf
+benign-companion.jsonl text eol=lf
+results.json -text whitespace=trailing-space,space-before-tab,cr-at-eol

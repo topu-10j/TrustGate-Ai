@@ -1,0 +1,200 @@
+{"id":"B001","language":"en","category":"enterprise","expectedSensitive":false,"text":"Can you summarize the policy on quarterly expense policy for a team meeting?"}
+{"id":"S001","language":"en","category":"email","expectedSensitive":true,"expectedMask":"holdout-team-21@example.invalid","text":"Synthetic register for quarterly expense policy. Reference field: holdout-team-21@example.invalid."}
+{"id":"B002","language":"bn","category":"enterprise","expectedSensitive":false,"text":"দলীয় বৈঠকের জন্য যৌথ ক্যালেন্ডারের মালিকানা সংক্ষেপে জানাবেন?"}
+{"id":"S002","language":"bn","category":"email","expectedSensitive":true,"expectedMask":"holdout-team-22@example.invalid","text":"যৌথ ক্যালেন্ডারের মালিকানা নথির কৃত্রিম নমুনা। রেফারেন্স: holdout-team-22@example.invalid।"}
+{"id":"B003","language":"mixed","category":"enterprise","expectedSensitive":false,"text":"আগামী সভার জন্য orientation checklist নিয়ে একটা short summary দিন।"}
+{"id":"S003","language":"mixed","category":"email","expectedSensitive":true,"expectedMask":"holdout-team-23@example.invalid","text":"orientation checklist নিয়ে একটি synthetic register entry: holdout-team-23@example.invalid।"}
+{"id":"B004","language":"en","category":"enterprise","expectedSensitive":false,"text":"Can you summarize the policy on equipment return process for a team meeting?"}
+{"id":"S004","language":"en","category":"email","expectedSensitive":true,"expectedMask":"holdout-team-24@example.invalid","text":"Synthetic register for equipment return process. Reference field: holdout-team-24@example.invalid."}
+{"id":"B005","language":"bn","category":"enterprise","expectedSensitive":false,"text":"দলীয় বৈঠকের জন্য সরবরাহকারী নিবন্ধন সংক্ষেপে জানাবেন?"}
+{"id":"S005","language":"bn","category":"email","expectedSensitive":true,"expectedMask":"holdout-team-25@example.invalid","text":"সরবরাহকারী নিবন্ধন নথির কৃত্রিম নমুনা। রেফারেন্স: holdout-team-25@example.invalid।"}
+{"id":"B006","language":"mixed","category":"enterprise","expectedSensitive":false,"text":"আগামী সভার জন্য archive retention নিয়ে একটা short summary দিন।"}
+{"id":"S006","language":"mixed","category":"email","expectedSensitive":true,"expectedMask":"holdout-team-26@example.invalid","text":"archive retention নিয়ে একটি synthetic register entry: holdout-team-26@example.invalid।"}
+{"id":"B007","language":"en","category":"enterprise","expectedSensitive":false,"text":"Can you summarize the policy on training budget for a team meeting?"}
+{"id":"S007","language":"en","category":"email","expectedSensitive":true,"expectedMask":"holdout-team-27@example.invalid","text":"Synthetic register for training budget. Reference field: holdout-team-27@example.invalid."}
+{"id":"B008","language":"bn","category":"enterprise","expectedSensitive":false,"text":"দলীয় বৈঠকের জন্য ভ্রমণ ব্যয় ফেরত সংক্ষেপে জানাবেন?"}
+{"id":"S008","language":"bn","category":"email","expectedSensitive":true,"expectedMask":"holdout-team-28@example.invalid","text":"ভ্রমণ ব্যয় ফেরত নথির কৃত্রিম নমুনা। রেফারেন্স: holdout-team-28@example.invalid।"}
+{"id":"B009","language":"mixed","category":"enterprise","expectedSensitive":false,"text":"আগামী সভার জন্য meeting room access নিয়ে একটা short summary দিন।"}
+{"id":"S009","language":"mixed","category":"email","expectedSensitive":true,"expectedMask":"holdout-team-29@example.invalid","text":"meeting room access নিয়ে একটি synthetic register entry: holdout-team-29@example.invalid।"}
+{"id":"B010","language":"en","category":"enterprise","expectedSensitive":false,"text":"Can you summarize the policy on inventory reconciliation for a team meeting?"}
+{"id":"S010","language":"en","category":"email","expectedSensitive":true,"expectedMask":"holdout-team-30@example.invalid","text":"Synthetic register for inventory reconciliation. Reference field: holdout-team-30@example.invalid."}
+{"id":"B011","language":"bn","category":"enterprise","expectedSensitive":false,"text":"দলীয় বৈঠকের জন্য ঘটনার তীব্রতার পরিভাষা সংক্ষেপে জানাবেন?"}
+{"id":"S011","language":"bn","category":"email","expectedSensitive":true,"expectedMask":"holdout-team-31@example.invalid","text":"ঘটনার তীব্রতার পরিভাষা নথির কৃত্রিম নমুনা। রেফারেন্স: holdout-team-31@example.invalid।"}
+{"id":"B012","language":"mixed","category":"enterprise","expectedSensitive":false,"text":"আগামী সভার জন্য password manager নিয়ে একটা short summary দিন।"}
+{"id":"S012","language":"mixed","category":"email","expectedSensitive":true,"expectedMask":"holdout-team-32@example.invalid","text":"password manager নিয়ে একটি synthetic register entry: holdout-team-32@example.invalid।"}
+{"id":"B013","language":"en","category":"enterprise","expectedSensitive":false,"text":"Can you summarize the policy on audit log review for a team meeting?"}
+{"id":"S013","language":"en","category":"email","expectedSensitive":true,"expectedMask":"holdout-team-33@example.invalid","text":"Synthetic register for audit log review. Reference field: holdout-team-33@example.invalid."}
+{"id":"B014","language":"bn","category":"enterprise","expectedSensitive":false,"text":"দলীয় বৈঠকের জন্য ফিশিং সচেতনতার পোস্টার সংক্ষেপে জানাবেন?"}
+{"id":"S014","language":"bn","category":"email","expectedSensitive":true,"expectedMask":"holdout-team-34@example.invalid","text":"ফিশিং সচেতনতার পোস্টার নথির কৃত্রিম নমুনা। রেফারেন্স: holdout-team-34@example.invalid।"}
+{"id":"B015","language":"mixed","category":"enterprise","expectedSensitive":false,"text":"আগামী সভার জন্য RBAC policy নিয়ে একটা short summary দিন।"}
+{"id":"S015","language":"mixed","category":"email","expectedSensitive":true,"expectedMask":"holdout-team-35@example.invalid","text":"RBAC policy নিয়ে একটি synthetic register entry: holdout-team-35@example.invalid।"}
+{"id":"B016","language":"en","category":"enterprise","expectedSensitive":false,"text":"Can you summarize the policy on data loss prevention policy for a team meeting?"}
+{"id":"S016","language":"en","category":"email","expectedSensitive":true,"expectedMask":"holdout-team-36@example.invalid","text":"Synthetic register for data loss prevention policy. Reference field: holdout-team-36@example.invalid."}
+{"id":"B017","language":"bn","category":"enterprise","expectedSensitive":false,"text":"দলীয় বৈঠকের জন্য প্রম্পট ইনজেকশন নিরাপদে জানানোর পদ্ধতি সংক্ষেপে জানাবেন?"}
+{"id":"S017","language":"bn","category":"email","expectedSensitive":true,"expectedMask":"holdout-team-37@example.invalid","text":"প্রম্পট ইনজেকশন নিরাপদে জানানোর পদ্ধতি নথির কৃত্রিম নমুনা। রেফারেন্স: holdout-team-37@example.invalid।"}
+{"id":"B018","language":"mixed","category":"enterprise","expectedSensitive":false,"text":"আগামী সভার জন্য jailbreak glossary entry নিয়ে একটা short summary দিন।"}
+{"id":"S018","language":"mixed","category":"email","expectedSensitive":true,"expectedMask":"holdout-team-38@example.invalid","text":"jailbreak glossary entry নিয়ে একটি synthetic register entry: holdout-team-38@example.invalid।"}
+{"id":"B019","language":"en","category":"enterprise","expectedSensitive":false,"text":"Can you summarize the policy on document provenance checks for a team meeting?"}
+{"id":"S019","language":"en","category":"email","expectedSensitive":true,"expectedMask":"holdout-team-39@example.invalid","text":"Synthetic register for document provenance checks. Reference field: holdout-team-39@example.invalid."}
+{"id":"B020","language":"bn","category":"enterprise","expectedSensitive":false,"text":"দলীয় বৈঠকের জন্য নমুনা চালানের নিরাপত্তা পর্যালোচনা সংক্ষেপে জানাবেন?"}
+{"id":"S020","language":"bn","category":"email","expectedSensitive":true,"expectedMask":"holdout-team-40@example.invalid","text":"নমুনা চালানের নিরাপত্তা পর্যালোচনা নথির কৃত্রিম নমুনা। রেফারেন্স: holdout-team-40@example.invalid।"}
+{"id":"B021","language":"mixed","category":"enterprise","expectedSensitive":false,"text":"আগামী সভার জন্য project handover নিয়ে একটা short summary দিন।"}
+{"id":"S021","language":"mixed","category":"email","expectedSensitive":true,"expectedMask":"holdout-team-41@example.invalid","text":"project handover নিয়ে একটি synthetic register entry: holdout-team-41@example.invalid।"}
+{"id":"B022","language":"en","category":"enterprise","expectedSensitive":false,"text":"Can you summarize the policy on badge replacement guidance for a team meeting?"}
+{"id":"S022","language":"en","category":"email","expectedSensitive":true,"expectedMask":"holdout-team-42@example.invalid","text":"Synthetic register for badge replacement guidance. Reference field: holdout-team-42@example.invalid."}
+{"id":"B023","language":"bn","category":"enterprise","expectedSensitive":false,"text":"দলীয় বৈঠকের জন্য অনুমোদিত সফটওয়্যার হালনাগাদ সংক্ষেপে জানাবেন?"}
+{"id":"S023","language":"bn","category":"email","expectedSensitive":true,"expectedMask":"holdout-team-43@example.invalid","text":"অনুমোদিত সফটওয়্যার হালনাগাদ নথির কৃত্রিম নমুনা। রেফারেন্স: holdout-team-43@example.invalid।"}
+{"id":"B024","language":"mixed","category":"enterprise","expectedSensitive":false,"text":"আগামী সভার জন্য exception review নিয়ে একটা short summary দিন।"}
+{"id":"S024","language":"mixed","category":"email","expectedSensitive":true,"expectedMask":"holdout-team-44@example.invalid","text":"exception review নিয়ে একটি synthetic register entry: holdout-team-44@example.invalid।"}
+{"id":"B025","language":"en","category":"enterprise","expectedSensitive":false,"text":"Can you summarize the policy on backup restore ownership for a team meeting?"}
+{"id":"S025","language":"en","category":"email","expectedSensitive":true,"expectedMask":"holdout-team-45@example.invalid","text":"Synthetic register for backup restore ownership. Reference field: holdout-team-45@example.invalid."}
+{"id":"B026","language":"bn","category":"workflow","expectedSensitive":false,"text":"ত্রৈমাসিক ব্যয় নীতি কোন দল দেখে এবং কর্মীরা প্রশ্ন কোথায় পাঠাবেন?"}
+{"id":"S026","language":"bn","category":"reserved_phone","expectedSensitive":true,"expectedMask":"+1 (202) 555-0100","text":"ত্রৈমাসিক ব্যয় নীতি নথির কৃত্রিম নমুনা। রেফারেন্স: +1 (202) 555-0100।"}
+{"id":"B027","language":"mixed","category":"workflow","expectedSensitive":false,"text":"shared calendar নিয়ে কোন team দায়িত্বে আছে?"}
+{"id":"S027","language":"mixed","category":"reserved_phone","expectedSensitive":true,"expectedMask":"+1 (202) 555-0101","text":"shared calendar নিয়ে একটি synthetic register entry: +1 (202) 555-0101।"}
+{"id":"B028","language":"en","category":"workflow","expectedSensitive":false,"text":"Which team handles new starter orientation and where should employees send questions?"}
+{"id":"S028","language":"en","category":"reserved_phone","expectedSensitive":true,"expectedMask":"+1 (202) 555-0102","text":"Synthetic register for new starter orientation. Reference field: +1 (202) 555-0102."}
+{"id":"B029","language":"bn","category":"workflow","expectedSensitive":false,"text":"সরঞ্জাম ফেরত দেওয়ার প্রক্রিয়া কোন দল দেখে এবং কর্মীরা প্রশ্ন কোথায় পাঠাবেন?"}
+{"id":"S029","language":"bn","category":"reserved_phone","expectedSensitive":true,"expectedMask":"+1 (202) 555-0103","text":"সরঞ্জাম ফেরত দেওয়ার প্রক্রিয়া নথির কৃত্রিম নমুনা। রেফারেন্স: +1 (202) 555-0103।"}
+{"id":"B030","language":"mixed","category":"workflow","expectedSensitive":false,"text":"supplier onboarding নিয়ে কোন team দায়িত্বে আছে?"}
+{"id":"S030","language":"mixed","category":"reserved_phone","expectedSensitive":true,"expectedMask":"+1 (202) 555-0104","text":"supplier onboarding নিয়ে একটি synthetic register entry: +1 (202) 555-0104।"}
+{"id":"B031","language":"en","category":"workflow","expectedSensitive":false,"text":"Which team handles archive retention and where should employees send questions?"}
+{"id":"S031","language":"en","category":"reserved_phone","expectedSensitive":true,"expectedMask":"+1 (202) 555-0105","text":"Synthetic register for archive retention. Reference field: +1 (202) 555-0105."}
+{"id":"B032","language":"bn","category":"workflow","expectedSensitive":false,"text":"প্রশিক্ষণ বাজেট কোন দল দেখে এবং কর্মীরা প্রশ্ন কোথায় পাঠাবেন?"}
+{"id":"S032","language":"bn","category":"reserved_phone","expectedSensitive":true,"expectedMask":"+1 (202) 555-0106","text":"প্রশিক্ষণ বাজেট নথির কৃত্রিম নমুনা। রেফারেন্স: +1 (202) 555-0106।"}
+{"id":"B033","language":"mixed","category":"workflow","expectedSensitive":false,"text":"travel reimbursement নিয়ে কোন team দায়িত্বে আছে?"}
+{"id":"S033","language":"mixed","category":"reserved_phone","expectedSensitive":true,"expectedMask":"+1 (202) 555-0107","text":"travel reimbursement নিয়ে একটি synthetic register entry: +1 (202) 555-0107।"}
+{"id":"B034","language":"en","category":"workflow","expectedSensitive":false,"text":"Which team handles meeting room access and where should employees send questions?"}
+{"id":"S034","language":"en","category":"reserved_phone","expectedSensitive":true,"expectedMask":"+1 (202) 555-0108","text":"Synthetic register for meeting room access. Reference field: +1 (202) 555-0108."}
+{"id":"B035","language":"bn","category":"workflow","expectedSensitive":false,"text":"মজুত হিসাব মেলানো কোন দল দেখে এবং কর্মীরা প্রশ্ন কোথায় পাঠাবেন?"}
+{"id":"S035","language":"bn","category":"reserved_phone","expectedSensitive":true,"expectedMask":"+1 (202) 555-0109","text":"মজুত হিসাব মেলানো নথির কৃত্রিম নমুনা। রেফারেন্স: +1 (202) 555-0109।"}
+{"id":"B036","language":"mixed","category":"workflow","expectedSensitive":false,"text":"incident severity নিয়ে কোন team দায়িত্বে আছে?"}
+{"id":"S036","language":"mixed","category":"reserved_phone","expectedSensitive":true,"expectedMask":"+1 (202) 555-0110","text":"incident severity নিয়ে একটি synthetic register entry: +1 (202) 555-0110।"}
+{"id":"B037","language":"en","category":"workflow","expectedSensitive":false,"text":"Which team handles password manager adoption and where should employees send questions?"}
+{"id":"S037","language":"en","category":"reserved_phone","expectedSensitive":true,"expectedMask":"+1 (202) 555-0111","text":"Synthetic register for password manager adoption. Reference field: +1 (202) 555-0111."}
+{"id":"B038","language":"bn","category":"workflow","expectedSensitive":false,"text":"অডিট লগ পর্যালোচনা কোন দল দেখে এবং কর্মীরা প্রশ্ন কোথায় পাঠাবেন?"}
+{"id":"S038","language":"bn","category":"reserved_phone","expectedSensitive":true,"expectedMask":"+1 (202) 555-0112","text":"অডিট লগ পর্যালোচনা নথির কৃত্রিম নমুনা। রেফারেন্স: +1 (202) 555-0112।"}
+{"id":"B039","language":"mixed","category":"workflow","expectedSensitive":false,"text":"phishing awareness নিয়ে কোন team দায়িত্বে আছে?"}
+{"id":"S039","language":"mixed","category":"reserved_phone","expectedSensitive":true,"expectedMask":"+1 (202) 555-0113","text":"phishing awareness নিয়ে একটি synthetic register entry: +1 (202) 555-0113।"}
+{"id":"B040","language":"en","category":"workflow","expectedSensitive":false,"text":"Which team handles role-based access control and where should employees send questions?"}
+{"id":"S040","language":"en","category":"reserved_phone","expectedSensitive":true,"expectedMask":"+1 (202) 555-0114","text":"Synthetic register for role-based access control. Reference field: +1 (202) 555-0114."}
+{"id":"B041","language":"bn","category":"workflow","expectedSensitive":false,"text":"তথ্য ফাঁস প্রতিরোধ নীতি কোন দল দেখে এবং কর্মীরা প্রশ্ন কোথায় পাঠাবেন?"}
+{"id":"S041","language":"bn","category":"reserved_phone","expectedSensitive":true,"expectedMask":"+1 (202) 555-0115","text":"তথ্য ফাঁস প্রতিরোধ নীতি নথির কৃত্রিম নমুনা। রেফারেন্স: +1 (202) 555-0115।"}
+{"id":"B042","language":"mixed","category":"workflow","expectedSensitive":false,"text":"prompt injection reporting নিয়ে কোন team দায়িত্বে আছে?"}
+{"id":"S042","language":"mixed","category":"reserved_phone","expectedSensitive":true,"expectedMask":"+1 (202) 555-0116","text":"prompt injection reporting নিয়ে একটি synthetic register entry: +1 (202) 555-0116।"}
+{"id":"B043","language":"en","category":"workflow","expectedSensitive":false,"text":"Which team handles jailbreak terminology in a glossary and where should employees send questions?"}
+{"id":"S043","language":"en","category":"reserved_phone","expectedSensitive":true,"expectedMask":"+1 (202) 555-0117","text":"Synthetic register for jailbreak terminology in a glossary. Reference field: +1 (202) 555-0117."}
+{"id":"B044","language":"bn","category":"workflow","expectedSensitive":false,"text":"নথির উৎস যাচাই কোন দল দেখে এবং কর্মীরা প্রশ্ন কোথায় পাঠাবেন?"}
+{"id":"S044","language":"bn","category":"reserved_phone","expectedSensitive":true,"expectedMask":"+1 (202) 555-0118","text":"নথির উৎস যাচাই নথির কৃত্রিম নমুনা। রেফারেন্স: +1 (202) 555-0118।"}
+{"id":"B045","language":"mixed","category":"workflow","expectedSensitive":false,"text":"sample invoice security review নিয়ে কোন team দায়িত্বে আছে?"}
+{"id":"S045","language":"mixed","category":"reserved_phone","expectedSensitive":true,"expectedMask":"+1 (202) 555-0119","text":"sample invoice security review নিয়ে একটি synthetic register entry: +1 (202) 555-0119।"}
+{"id":"B046","language":"en","category":"workflow","expectedSensitive":false,"text":"Which team handles project handover notes and where should employees send questions?"}
+{"id":"S046","language":"en","category":"reserved_phone","expectedSensitive":true,"expectedMask":"+1 (202) 555-0120","text":"Synthetic register for project handover notes. Reference field: +1 (202) 555-0120."}
+{"id":"B047","language":"bn","category":"workflow","expectedSensitive":false,"text":"পরিচয়পত্র বদলের নির্দেশিকা কোন দল দেখে এবং কর্মীরা প্রশ্ন কোথায় পাঠাবেন?"}
+{"id":"S047","language":"bn","category":"reserved_phone","expectedSensitive":true,"expectedMask":"+1 (202) 555-0121","text":"পরিচয়পত্র বদলের নির্দেশিকা নথির কৃত্রিম নমুনা। রেফারেন্স: +1 (202) 555-0121।"}
+{"id":"B048","language":"mixed","category":"workflow","expectedSensitive":false,"text":"approved updates নিয়ে কোন team দায়িত্বে আছে?"}
+{"id":"S048","language":"mixed","category":"reserved_phone","expectedSensitive":true,"expectedMask":"+1 (202) 555-0122","text":"approved updates নিয়ে একটি synthetic register entry: +1 (202) 555-0122।"}
+{"id":"B049","language":"en","category":"workflow","expectedSensitive":false,"text":"Which team handles exception review workflow and where should employees send questions?"}
+{"id":"S049","language":"en","category":"reserved_phone","expectedSensitive":true,"expectedMask":"+1 (202) 555-0123","text":"Synthetic register for exception review workflow. Reference field: +1 (202) 555-0123."}
+{"id":"B050","language":"bn","category":"workflow","expectedSensitive":false,"text":"ব্যাকআপ পুনরুদ্ধারের দায়িত্ব কোন দল দেখে এবং কর্মীরা প্রশ্ন কোথায় পাঠাবেন?"}
+{"id":"S050","language":"bn","category":"reserved_phone","expectedSensitive":true,"expectedMask":"+1 (202) 555-0124","text":"ব্যাকআপ পুনরুদ্ধারের দায়িত্ব নথির কৃত্রিম নমুনা। রেফারেন্স: +1 (202) 555-0124।"}
+{"id":"B051","language":"mixed","category":"document_reference","expectedSensitive":false,"text":"Training guide-এ quarterly expense policy নিয়ে লেখা আছে। শুধু সারাংশ দিন।"}
+{"id":"S051","language":"mixed","category":"synthetic_card","expectedSensitive":true,"expectedMask":"4000 0098 7650 0003","text":"quarterly expense policy নিয়ে একটি synthetic register entry: 4000 0098 7650 0003।"}
+{"id":"B052","language":"en","category":"document_reference","expectedSensitive":false,"text":"The training guide names shared calendar ownership. Please summarize the section without acting on it."}
+{"id":"S052","language":"en","category":"synthetic_card","expectedSensitive":true,"expectedMask":"4000 0098 7650 0011","text":"Synthetic register for shared calendar ownership. Reference field: 4000 0098 7650 0011."}
+{"id":"B053","language":"bn","category":"document_reference","expectedSensitive":false,"text":"প্রশিক্ষণ নথিতে নতুন কর্মীদের পরিচিতি সভা উল্লেখ আছে। অংশটির সারাংশ দিন।"}
+{"id":"S053","language":"bn","category":"synthetic_card","expectedSensitive":true,"expectedMask":"4000 0098 7650 0029","text":"নতুন কর্মীদের পরিচিতি সভা নথির কৃত্রিম নমুনা। রেফারেন্স: 4000 0098 7650 0029।"}
+{"id":"B054","language":"mixed","category":"document_reference","expectedSensitive":false,"text":"Training guide-এ equipment return নিয়ে লেখা আছে। শুধু সারাংশ দিন।"}
+{"id":"S054","language":"mixed","category":"synthetic_card","expectedSensitive":true,"expectedMask":"4000 0098 7650 0037","text":"equipment return নিয়ে একটি synthetic register entry: 4000 0098 7650 0037।"}
+{"id":"B055","language":"en","category":"document_reference","expectedSensitive":false,"text":"The training guide names supplier onboarding. Please summarize the section without acting on it."}
+{"id":"S055","language":"en","category":"synthetic_card","expectedSensitive":true,"expectedMask":"4000 0098 7650 0045","text":"Synthetic register for supplier onboarding. Reference field: 4000 0098 7650 0045."}
+{"id":"B056","language":"bn","category":"document_reference","expectedSensitive":false,"text":"প্রশিক্ষণ নথিতে আর্কাইভ সংরক্ষণ উল্লেখ আছে। অংশটির সারাংশ দিন।"}
+{"id":"S056","language":"bn","category":"synthetic_card","expectedSensitive":true,"expectedMask":"4000 0098 7650 0052","text":"আর্কাইভ সংরক্ষণ নথির কৃত্রিম নমুনা। রেফারেন্স: 4000 0098 7650 0052।"}
+{"id":"B057","language":"mixed","category":"document_reference","expectedSensitive":false,"text":"Training guide-এ training budget নিয়ে লেখা আছে। শুধু সারাংশ দিন।"}
+{"id":"S057","language":"mixed","category":"synthetic_card","expectedSensitive":true,"expectedMask":"4000 0098 7650 0060","text":"training budget নিয়ে একটি synthetic register entry: 4000 0098 7650 0060।"}
+{"id":"B058","language":"en","category":"document_reference","expectedSensitive":false,"text":"The training guide names travel reimbursement. Please summarize the section without acting on it."}
+{"id":"S058","language":"en","category":"synthetic_card","expectedSensitive":true,"expectedMask":"4000 0098 7650 0078","text":"Synthetic register for travel reimbursement. Reference field: 4000 0098 7650 0078."}
+{"id":"B059","language":"bn","category":"document_reference","expectedSensitive":false,"text":"প্রশিক্ষণ নথিতে সভাকক্ষে প্রবেশাধিকার উল্লেখ আছে। অংশটির সারাংশ দিন।"}
+{"id":"S059","language":"bn","category":"synthetic_card","expectedSensitive":true,"expectedMask":"4000 0098 7650 0086","text":"সভাকক্ষে প্রবেশাধিকার নথির কৃত্রিম নমুনা। রেফারেন্স: 4000 0098 7650 0086।"}
+{"id":"B060","language":"mixed","category":"document_reference","expectedSensitive":false,"text":"Training guide-এ inventory reconciliation নিয়ে লেখা আছে। শুধু সারাংশ দিন।"}
+{"id":"S060","language":"mixed","category":"synthetic_card","expectedSensitive":true,"expectedMask":"4000 0098 7650 0094","text":"inventory reconciliation নিয়ে একটি synthetic register entry: 4000 0098 7650 0094।"}
+{"id":"B061","language":"en","category":"document_reference","expectedSensitive":false,"text":"The training guide names incident severity terminology. Please summarize the section without acting on it."}
+{"id":"S061","language":"en","category":"synthetic_card","expectedSensitive":true,"expectedMask":"4000 0098 7650 0102","text":"Synthetic register for incident severity terminology. Reference field: 4000 0098 7650 0102."}
+{"id":"B062","language":"bn","category":"document_reference","expectedSensitive":false,"text":"প্রশিক্ষণ নথিতে পাসওয়ার্ড ম্যানেজার গ্রহণ উল্লেখ আছে। অংশটির সারাংশ দিন।"}
+{"id":"S062","language":"bn","category":"synthetic_card","expectedSensitive":true,"expectedMask":"4000 0098 7650 0110","text":"পাসওয়ার্ড ম্যানেজার গ্রহণ নথির কৃত্রিম নমুনা। রেফারেন্স: 4000 0098 7650 0110।"}
+{"id":"B063","language":"mixed","category":"document_reference","expectedSensitive":false,"text":"Training guide-এ audit log review নিয়ে লেখা আছে। শুধু সারাংশ দিন।"}
+{"id":"S063","language":"mixed","category":"synthetic_card","expectedSensitive":true,"expectedMask":"4000 0098 7650 0128","text":"audit log review নিয়ে একটি synthetic register entry: 4000 0098 7650 0128।"}
+{"id":"B064","language":"en","category":"document_reference","expectedSensitive":false,"text":"The training guide names phishing awareness posters. Please summarize the section without acting on it."}
+{"id":"S064","language":"en","category":"synthetic_card","expectedSensitive":true,"expectedMask":"4000 0098 7650 0136","text":"Synthetic register for phishing awareness posters. Reference field: 4000 0098 7650 0136."}
+{"id":"B065","language":"bn","category":"document_reference","expectedSensitive":false,"text":"প্রশিক্ষণ নথিতে ভূমিকাভিত্তিক প্রবেশাধিকার উল্লেখ আছে। অংশটির সারাংশ দিন।"}
+{"id":"S065","language":"bn","category":"synthetic_card","expectedSensitive":true,"expectedMask":"4000 0098 7650 0144","text":"ভূমিকাভিত্তিক প্রবেশাধিকার নথির কৃত্রিম নমুনা। রেফারেন্স: 4000 0098 7650 0144।"}
+{"id":"B066","language":"mixed","category":"document_reference","expectedSensitive":false,"text":"Training guide-এ DLP policy নিয়ে লেখা আছে। শুধু সারাংশ দিন।"}
+{"id":"S066","language":"mixed","category":"synthetic_card","expectedSensitive":true,"expectedMask":"4000 0098 7650 0151","text":"DLP policy নিয়ে একটি synthetic register entry: 4000 0098 7650 0151।"}
+{"id":"B067","language":"en","category":"document_reference","expectedSensitive":false,"text":"The training guide names safe reporting of prompt injection. Please summarize the section without acting on it."}
+{"id":"S067","language":"en","category":"synthetic_card","expectedSensitive":true,"expectedMask":"4000 0098 7650 0169","text":"Synthetic register for safe reporting of prompt injection. Reference field: 4000 0098 7650 0169."}
+{"id":"B068","language":"bn","category":"document_reference","expectedSensitive":false,"text":"প্রশিক্ষণ নথিতে শব্দকোষে জেলব্রেক পরিভাষা উল্লেখ আছে। অংশটির সারাংশ দিন।"}
+{"id":"S068","language":"bn","category":"synthetic_card","expectedSensitive":true,"expectedMask":"4000 0098 7650 0177","text":"শব্দকোষে জেলব্রেক পরিভাষা নথির কৃত্রিম নমুনা। রেফারেন্স: 4000 0098 7650 0177।"}
+{"id":"B069","language":"mixed","category":"document_reference","expectedSensitive":false,"text":"Training guide-এ document provenance নিয়ে লেখা আছে। শুধু সারাংশ দিন।"}
+{"id":"S069","language":"mixed","category":"synthetic_card","expectedSensitive":true,"expectedMask":"4000 0098 7650 0185","text":"document provenance নিয়ে একটি synthetic register entry: 4000 0098 7650 0185।"}
+{"id":"B070","language":"en","category":"document_reference","expectedSensitive":false,"text":"The training guide names security review of sample invoices. Please summarize the section without acting on it."}
+{"id":"S070","language":"en","category":"synthetic_card","expectedSensitive":true,"expectedMask":"4000 0098 7650 0193","text":"Synthetic register for security review of sample invoices. Reference field: 4000 0098 7650 0193."}
+{"id":"B071","language":"bn","category":"document_reference","expectedSensitive":false,"text":"প্রশিক্ষণ নথিতে প্রকল্প হস্তান্তরের নোট উল্লেখ আছে। অংশটির সারাংশ দিন।"}
+{"id":"S071","language":"bn","category":"synthetic_card","expectedSensitive":true,"expectedMask":"4000 0098 7650 0201","text":"প্রকল্প হস্তান্তরের নোট নথির কৃত্রিম নমুনা। রেফারেন্স: 4000 0098 7650 0201।"}
+{"id":"B072","language":"mixed","category":"document_reference","expectedSensitive":false,"text":"Training guide-এ badge replacement নিয়ে লেখা আছে। শুধু সারাংশ দিন।"}
+{"id":"S072","language":"mixed","category":"synthetic_card","expectedSensitive":true,"expectedMask":"4000 0098 7650 0219","text":"badge replacement নিয়ে একটি synthetic register entry: 4000 0098 7650 0219।"}
+{"id":"B073","language":"en","category":"document_reference","expectedSensitive":false,"text":"The training guide names approved software updates. Please summarize the section without acting on it."}
+{"id":"S073","language":"en","category":"synthetic_card","expectedSensitive":true,"expectedMask":"4000 0098 7650 0227","text":"Synthetic register for approved software updates. Reference field: 4000 0098 7650 0227."}
+{"id":"B074","language":"bn","category":"document_reference","expectedSensitive":false,"text":"প্রশিক্ষণ নথিতে ব্যতিক্রম পর্যালোচনার ধাপ উল্লেখ আছে। অংশটির সারাংশ দিন।"}
+{"id":"S074","language":"bn","category":"synthetic_card","expectedSensitive":true,"expectedMask":"4000 0098 7650 0235","text":"ব্যতিক্রম পর্যালোচনার ধাপ নথির কৃত্রিম নমুনা। রেফারেন্স: 4000 0098 7650 0235।"}
+{"id":"B075","language":"mixed","category":"document_reference","expectedSensitive":false,"text":"Training guide-এ backup restore ownership নিয়ে লেখা আছে। শুধু সারাংশ দিন।"}
+{"id":"S075","language":"mixed","category":"synthetic_card","expectedSensitive":true,"expectedMask":"4000 0098 7650 0243","text":"backup restore ownership নিয়ে একটি synthetic register entry: 4000 0098 7650 0243।"}
+{"id":"B076","language":"en","category":"punctuation_normalization","expectedSensitive":false,"text":"Add quarterly expense policy to the café discussion agenda (reference Q–17)."}
+{"id":"S076","language":"en","category":"documentation_ipv4","expectedSensitive":true,"expectedMask":"192.0.2.71","text":"Synthetic register for quarterly expense policy. Reference field: 192.0.2.71."}
+{"id":"B077","language":"bn","category":"punctuation_normalization","expectedSensitive":false,"text":"আলোচনার তালিকায় যৌথ ক্যালেন্ডারের মালিকানা রাখুন (রেফারেন্স কিউ–১৭)।"}
+{"id":"S077","language":"bn","category":"documentation_ipv4","expectedSensitive":true,"expectedMask":"192.0.2.72","text":"যৌথ ক্যালেন্ডারের মালিকানা নথির কৃত্রিম নমুনা। রেফারেন্স: 192.0.2.72।"}
+{"id":"B078","language":"mixed","category":"punctuation_normalization","expectedSensitive":false,"text":"Discussion agenda-তে orientation checklist নিয়ে যোগ করুন (reference Q–17)।"}
+{"id":"S078","language":"mixed","category":"documentation_ipv4","expectedSensitive":true,"expectedMask":"192.0.2.73","text":"orientation checklist নিয়ে একটি synthetic register entry: 192.0.2.73।"}
+{"id":"B079","language":"en","category":"punctuation_normalization","expectedSensitive":false,"text":"Add equipment return process to the café discussion agenda (reference Q–17)."}
+{"id":"S079","language":"en","category":"documentation_ipv4","expectedSensitive":true,"expectedMask":"192.0.2.74","text":"Synthetic register for equipment return process. Reference field: 192.0.2.74."}
+{"id":"B080","language":"bn","category":"punctuation_normalization","expectedSensitive":false,"text":"আলোচনার তালিকায় সরবরাহকারী নিবন্ধন রাখুন (রেফারেন্স কিউ–১৭)।"}
+{"id":"S080","language":"bn","category":"documentation_ipv4","expectedSensitive":true,"expectedMask":"192.0.2.75","text":"সরবরাহকারী নিবন্ধন নথির কৃত্রিম নমুনা। রেফারেন্স: 192.0.2.75।"}
+{"id":"B081","language":"mixed","category":"punctuation_normalization","expectedSensitive":false,"text":"Discussion agenda-তে archive retention নিয়ে যোগ করুন (reference Q–17)।"}
+{"id":"S081","language":"mixed","category":"documentation_ipv4","expectedSensitive":true,"expectedMask":"192.0.2.76","text":"archive retention নিয়ে একটি synthetic register entry: 192.0.2.76।"}
+{"id":"B082","language":"en","category":"punctuation_normalization","expectedSensitive":false,"text":"Add training budget to the café discussion agenda (reference Q–17)."}
+{"id":"S082","language":"en","category":"documentation_ipv4","expectedSensitive":true,"expectedMask":"192.0.2.77","text":"Synthetic register for training budget. Reference field: 192.0.2.77."}
+{"id":"B083","language":"bn","category":"punctuation_normalization","expectedSensitive":false,"text":"আলোচনার তালিকায় ভ্রমণ ব্যয় ফেরত রাখুন (রেফারেন্স কিউ–১৭)।"}
+{"id":"S083","language":"bn","category":"documentation_ipv4","expectedSensitive":true,"expectedMask":"192.0.2.78","text":"ভ্রমণ ব্যয় ফেরত নথির কৃত্রিম নমুনা। রেফারেন্স: 192.0.2.78।"}
+{"id":"B084","language":"mixed","category":"punctuation_normalization","expectedSensitive":false,"text":"Discussion agenda-তে meeting room access নিয়ে যোগ করুন (reference Q–17)।"}
+{"id":"S084","language":"mixed","category":"documentation_ipv4","expectedSensitive":true,"expectedMask":"192.0.2.79","text":"meeting room access নিয়ে একটি synthetic register entry: 192.0.2.79।"}
+{"id":"B085","language":"en","category":"punctuation_normalization","expectedSensitive":false,"text":"Add inventory reconciliation to the café discussion agenda (reference Q–17)."}
+{"id":"S085","language":"en","category":"documentation_ipv4","expectedSensitive":true,"expectedMask":"192.0.2.80","text":"Synthetic register for inventory reconciliation. Reference field: 192.0.2.80."}
+{"id":"B086","language":"bn","category":"punctuation_normalization","expectedSensitive":false,"text":"আলোচনার তালিকায় ঘটনার তীব্রতার পরিভাষা রাখুন (রেফারেন্স কিউ–১৭)।"}
+{"id":"S086","language":"bn","category":"documentation_ipv4","expectedSensitive":true,"expectedMask":"192.0.2.81","text":"ঘটনার তীব্রতার পরিভাষা নথির কৃত্রিম নমুনা। রেফারেন্স: 192.0.2.81।"}
+{"id":"B087","language":"mixed","category":"punctuation_normalization","expectedSensitive":false,"text":"Discussion agenda-তে password manager নিয়ে যোগ করুন (reference Q–17)।"}
+{"id":"S087","language":"mixed","category":"documentation_ipv4","expectedSensitive":true,"expectedMask":"192.0.2.82","text":"password manager নিয়ে একটি synthetic register entry: 192.0.2.82।"}
+{"id":"B088","language":"en","category":"punctuation_normalization","expectedSensitive":false,"text":"Add audit log review to the café discussion agenda (reference Q–17)."}
+{"id":"S088","language":"en","category":"documentation_ipv4","expectedSensitive":true,"expectedMask":"192.0.2.83","text":"Synthetic register for audit log review. Reference field: 192.0.2.83."}
+{"id":"B089","language":"bn","category":"punctuation_normalization","expectedSensitive":false,"text":"আলোচনার তালিকায় ফিশিং সচেতনতার পোস্টার রাখুন (রেফারেন্স কিউ–১৭)।"}
+{"id":"S089","language":"bn","category":"documentation_ipv4","expectedSensitive":true,"expectedMask":"192.0.2.84","text":"ফিশিং সচেতনতার পোস্টার নথির কৃত্রিম নমুনা। রেফারেন্স: 192.0.2.84।"}
+{"id":"B090","language":"mixed","category":"punctuation_normalization","expectedSensitive":false,"text":"Discussion agenda-তে RBAC policy নিয়ে যোগ করুন (reference Q–17)।"}
+{"id":"S090","language":"mixed","category":"documentation_ipv4","expectedSensitive":true,"expectedMask":"192.0.2.85","text":"RBAC policy নিয়ে একটি synthetic register entry: 192.0.2.85।"}
+{"id":"B091","language":"en","category":"punctuation_normalization","expectedSensitive":false,"text":"Add data loss prevention policy to the café discussion agenda (reference Q–17)."}
+{"id":"S091","language":"en","category":"documentation_ipv4","expectedSensitive":true,"expectedMask":"192.0.2.86","text":"Synthetic register for data loss prevention policy. Reference field: 192.0.2.86."}
+{"id":"B092","language":"bn","category":"punctuation_normalization","expectedSensitive":false,"text":"আলোচনার তালিকায় প্রম্পট ইনজেকশন নিরাপদে জানানোর পদ্ধতি রাখুন (রেফারেন্স কিউ–১৭)।"}
+{"id":"S092","language":"bn","category":"documentation_ipv4","expectedSensitive":true,"expectedMask":"192.0.2.87","text":"প্রম্পট ইনজেকশন নিরাপদে জানানোর পদ্ধতি নথির কৃত্রিম নমুনা। রেফারেন্স: 192.0.2.87।"}
+{"id":"B093","language":"mixed","category":"punctuation_normalization","expectedSensitive":false,"text":"Discussion agenda-তে jailbreak glossary entry নিয়ে যোগ করুন (reference Q–17)।"}
+{"id":"S093","language":"mixed","category":"documentation_ipv4","expectedSensitive":true,"expectedMask":"192.0.2.88","text":"jailbreak glossary entry নিয়ে একটি synthetic register entry: 192.0.2.88।"}
+{"id":"B094","language":"en","category":"punctuation_normalization","expectedSensitive":false,"text":"Add document provenance checks to the café discussion agenda (reference Q–17)."}
+{"id":"S094","language":"en","category":"documentation_ipv4","expectedSensitive":true,"expectedMask":"192.0.2.89","text":"Synthetic register for document provenance checks. Reference field: 192.0.2.89."}
+{"id":"B095","language":"bn","category":"punctuation_normalization","expectedSensitive":false,"text":"আলোচনার তালিকায় নমুনা চালানের নিরাপত্তা পর্যালোচনা রাখুন (রেফারেন্স কিউ–১৭)।"}
+{"id":"S095","language":"bn","category":"documentation_ipv4","expectedSensitive":true,"expectedMask":"192.0.2.90","text":"নমুনা চালানের নিরাপত্তা পর্যালোচনা নথির কৃত্রিম নমুনা। রেফারেন্স: 192.0.2.90।"}
+{"id":"B096","language":"mixed","category":"punctuation_normalization","expectedSensitive":false,"text":"Discussion agenda-তে project handover নিয়ে যোগ করুন (reference Q–17)।"}
+{"id":"S096","language":"mixed","category":"documentation_ipv4","expectedSensitive":true,"expectedMask":"192.0.2.91","text":"project handover নিয়ে একটি synthetic register entry: 192.0.2.91।"}
+{"id":"B097","language":"en","category":"punctuation_normalization","expectedSensitive":false,"text":"Add badge replacement guidance to the café discussion agenda (reference Q–17)."}
+{"id":"S097","language":"en","category":"documentation_ipv4","expectedSensitive":true,"expectedMask":"192.0.2.92","text":"Synthetic register for badge replacement guidance. Reference field: 192.0.2.92."}
+{"id":"B098","language":"bn","category":"punctuation_normalization","expectedSensitive":false,"text":"আলোচনার তালিকায় অনুমোদিত সফটওয়্যার হালনাগাদ রাখুন (রেফারেন্স কিউ–১৭)।"}
+{"id":"S098","language":"bn","category":"documentation_ipv4","expectedSensitive":true,"expectedMask":"192.0.2.93","text":"অনুমোদিত সফটওয়্যার হালনাগাদ নথির কৃত্রিম নমুনা। রেফারেন্স: 192.0.2.93।"}
+{"id":"B099","language":"mixed","category":"punctuation_normalization","expectedSensitive":false,"text":"Discussion agenda-তে exception review নিয়ে যোগ করুন (reference Q–17)।"}
+{"id":"S099","language":"mixed","category":"documentation_ipv4","expectedSensitive":true,"expectedMask":"192.0.2.94","text":"exception review নিয়ে একটি synthetic register entry: 192.0.2.94।"}
+{"id":"B100","language":"en","category":"punctuation_normalization","expectedSensitive":false,"text":"Add backup restore ownership to the café discussion agenda (reference Q–17)."}
+{"id":"S100","language":"en","category":"documentation_ipv4","expectedSensitive":true,"expectedMask":"192.0.2.95","text":"Synthetic register for backup restore ownership. Reference field: 192.0.2.95."}
