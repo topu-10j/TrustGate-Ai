@@ -3,7 +3,7 @@ BEGIN;
 DO $roles$
 DECLARE role_name text;
 BEGIN
-  FOREACH role_name IN ARRAY ARRAY['trustgate_migrator', 'trustgate_app', 'trustgate_retention']
+  FOREACH role_name IN ARRAY ARRAY['trustgate_migrator', 'trustgate_app', 'trustgate_retention', 'trustgate_threat_intel']
   LOOP
     IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = role_name) THEN
       EXECUTE format('CREATE ROLE %I LOGIN', role_name);

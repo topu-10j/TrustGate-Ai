@@ -10,3 +10,19 @@
 !security-engine/requirements-vault.txt
 !security-engine/requirements-embeddings.txt
 !security-engine/security/*.py
+
+# Member 02 AI models
+!ai-models/phishing-detection/
+!ai-models/behavioral-threat-detection/
+!ai-models/phishing-detection/src/**/*.py
+!ai-models/phishing-detection/artifacts/phishing_model.npz
+!ai-models/phishing-detection/artifacts/model_meta.json
+!ai-models/phishing-detection/scripts/run_api.py
+!ai-models/behavioral-threat-detection/src/**/*.py
+!ai-models/behavioral-threat-detection/artifacts/behavioral_model.npz
+!ai-models/behavioral-threat-detection/artifacts/model_meta.json
+!ai-models/behavioral-threat-detection/scripts/run_api.py
+
+# Contracts (Contract 1.0 schemas)
+!contracts/
+!contracts/**

@@ -4,13 +4,13 @@ Run these commands from the repository root against a fresh staging project. Use
 
 ## Prepare credentials and certificates
 
-Provide `PGADMINPASSWORD`, `PGPASSWORD`, `TRUSTGATE_RATE_LIMIT_KEY`, `TRUSTGATE_MFA_KEY`, `DLP_MODEL_SHA256`, and `DOC_MODEL_SHA256` through an untracked Compose environment file or an injected shell environment. Give the administrator, runtime, migrator, and retention roles distinct passwords. Keep the migrator and retention passwords out of the long-running backend and worker containers. The rate-limit key is shared across backend instances, and the MFA key is the existing base64-encoded 32-byte workspace key or a fresh key for a disposable installation.
+Provide `PGADMINPASSWORD`, `PGPASSWORD`, `PGTHREATINTELPASSWORD`, `THREAT_INTEL_API_KEY`, `TRUSTGATE_RATE_LIMIT_KEY`, `TRUSTGATE_MFA_KEY`, `DLP_MODEL_SHA256`, and `DOC_MODEL_SHA256` through an untracked Compose environment file or an injected shell environment. Give the administrator, runtime, migrator, retention, and Threat Intelligence roles distinct passwords. Keep the migrator and retention passwords out of the long-running backend and worker containers. The rate-limit key is shared across backend instances, and the MFA key is the existing base64-encoded 32-byte workspace key or a fresh key for a disposable installation.
 
 | Mount source | Required material |
 | --- | --- |
 | `deploy/db-certs/` | `ca.pem`, `server.crt`, `server.key`. Certificate SAN `postgres`. Startup copies the mounted key into memory-backed storage with PostgreSQL ownership and mode `0600`. Restrict host access to the source key. |
-| `deploy/model-trust/ca.pem` | Public CA for the three private model TLS endpoints. |
-| `deploy/model-certs/{dlp,document,injection}/` | Per-service `tls.crt` and `tls.key` with SANs `dlp.model.internal`, `document.model.internal`, and `injection.model.internal`, respectively. |
+| `deploy/model-trust/ca.pem` | Public CA for the five private model TLS endpoints. |
+| `deploy/model-certs/{dlp,document,injection,phishing,behavioral}/` | Per-service `tls.crt` and `tls.key` with SANs matching `<service>.model.internal`. |
 | `deploy/model-secrets/<service>/<service>-api-key` | Separate 32–512 printable ASCII characters per model. Each file is mounted read-only into its model, backend and Vault worker. Restart the corresponding model when rotating its credential. |
 | `deploy/certs/` | Trusted frontend certificate for `localhost` in `staging.crt` and its private key in `staging.key`. |
 
@@ -25,13 +25,14 @@ docker compose -f docker-compose.staging.yml exec -T postgres sh -c 'PGPASSWORD=
 docker compose -f docker-compose.staging.yml exec postgres sh -c 'PGPASSWORD="$POSTGRES_PASSWORD" exec psql -X -U trustgate_admin -d trustgate'
 ```
 
-In the administrator session use `\password trustgate_migrator`, `\password trustgate_app`, and `\password trustgate_retention` to set each password without putting it in SQL history. Use the same runtime password supplied to Compose. To enable vector RAG, set `TRUSTGATE_VECTOR_RAG=1` before building and create the `vector` extension as the database administrator before migration. Preload the approved Hugging Face cache into Compose's `embedding_cache` volume before startup. Both consumers mount that cache read-only with network lookups disabled.
+In the administrator session use `\password trustgate_migrator`, `\password trustgate_app`, `\password trustgate_retention`, and `\password trustgate_threat_intel` to set each password without putting it in SQL history. Use the same backend and Threat Intelligence runtime passwords supplied to Compose. Keep `PGMIGRATEPASSWORD` in the invoking shell for the one-off commands only. To enable vector RAG, set `TRUSTGATE_VECTOR_RAG=1` before building and create the `vector` extension as the database administrator before migration. Preload the approved Hugging Face cache into Compose's `embedding_cache` volume before startup. Both consumers mount that cache read-only with network lookups disabled.
 
 ```sh
 # Use an injected shell variable for the migrator password.
 docker compose -f docker-compose.staging.yml run --rm --no-deps -e PGMIGRATEUSER=trustgate_migrator -e PGMIGRATEPASSWORD backend npm run postgres:setup
 docker compose -f docker-compose.staging.yml run --rm --no-deps -e PGMIGRATEUSER=trustgate_migrator -e PGMIGRATEPASSWORD backend npm run postgres:migrate
 docker compose -f docker-compose.staging.yml exec -T postgres sh -c 'PGPASSWORD="$POSTGRES_PASSWORD" exec psql -X -v ON_ERROR_STOP=1 -U trustgate_admin -d trustgate' < deploy/postgres/grants.sql
+docker compose -f docker-compose.staging.yml exec -T postgres sh -c 'PGPASSWORD="$POSTGRES_PASSWORD" exec psql -X -v ON_ERROR_STOP=1 -U trustgate_admin -d trustgate' < security-engine/threat-intel/schema.sql
 docker compose -f docker-compose.staging.yml up -d --wait
 ```
 
@@ -39,4 +40,6 @@ Use `postgres:setup` only on a fresh database. For subsequent migrations, stop b
 
 The ClamAV updater downloads definitions on its own network and writes to the signatures volume. The worker mounts that volume read-only. Files remain pending until the worker obtains a confirmed antivirus result and completes mandatory model inspection. Check both services after startup or a signature update failure.
 
-Sign in through the frontend and check `GET /api/security/models/health` with an account that has `incidents.read`. DLP and document/RAG are mandatory. V4 is advisory. Phishing and behavioral services are external dependencies and will appear unconfigured in this deployment.
+Sign in through the frontend and check `GET /api/security/models/health` with an account that has `incidents.read`. DLP and document/RAG are mandatory. V4, Phishing and Behavioral are advisory. Verify each model reports ready and the expected version. An ordinary container status does not establish successful inference.
+
+Threat Intelligence uses its own restricted role, internal authenticated `/check` and `/refresh` routes, and a dedicated egress network for the fixed HTTPS feed endpoints. Feed credentials are optional for staging boot. Supply approved `URLHAUS_AUTH_KEY` and `THREATFOX_AUTH_KEY` before refreshing. Lookups do not fetch indicator URLs. New lookup records omit the indicator value. Historical records require a separate retention review. Threat Intelligence is a standalone service and does not change chat or model decisions. External SIEM delivery requires a separately approved sink and verification.

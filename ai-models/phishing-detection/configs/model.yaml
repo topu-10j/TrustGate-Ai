@@ -1,0 +1,10 @@
+model_id: phishing
+model_version: phishing-mlp-1.0.0
+schema_version: "1.0"
+input_dim: 86
+hidden_dims: [64, 32]
+dropout_rate: 0.15
+l2_weight: 0.0005
+init: he_normal
+default_threshold: 0.50
+artifact_dir: artifacts

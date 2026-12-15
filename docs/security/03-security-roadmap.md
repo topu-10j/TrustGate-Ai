@@ -15,8 +15,8 @@ Current checkpoint baseline is f4600d7159f48b7cc847c9fd41b203506dc09b1a. Earlier
 | 9 | Isolate model credentials from the scanner subprocess | COMPLETE | Reviewed the existing OS/runtime environment allowlist. |
 | 10 | Require explicit opt-in for legacy model analysis | COMPLETE | Legacy adapter and its entry points were excluded entirely. |
 | 11 | Verify the scanner does not invoke legacy analysis by default | COMPLETE | Reviewed the deterministic CLI call path and ran it through Node. |
-| 12 | Supply a compatible Phishing service and evidence | DELEGATED | Member 04 owns the release pin, private deployment and live verification. Existing local service evidence remains historical. |
-| 13 | Supply a compatible Behavioral service and evidence | DELEGATED | Member 04 owns deployment and live backend feature handoff. Existing local service evidence remains historical. |
+| 12 | Supply a compatible Phishing service and evidence | COMPLETE | The final disposable stack passed pinned private HTTPS inference, credential rejection, and advisory outage and recovery. |
+| 13 | Supply a compatible Behavioral service and evidence | COMPLETE | The final disposable stack passed private HTTPS inference and a live backend-derived Behavioral stage. |
 | 14 | Supply a compatible mandatory DLP service | COMPLETE | Member 04 service passed the approved staging Contract 1.0, Unicode-span and mandatory-outage checks. |
 | 15 | Supply a compatible Document/RAG service | COMPLETE | Member 04 service passed the approved staging Contract 1.0 checks. |
 | 16 | Verify the V4 release digest and live endpoint | COMPLETE | Matched the approved deployment pin and passed local HTTP inference. Private staging inference was previously verified. Production remains covered by task 34. |
@@ -42,3 +42,5 @@ Current checkpoint baseline is f4600d7159f48b7cc847c9fd41b203506dc09b1a. Earlier
 | 36 | Obtain formal privacy and compliance review | NOT IMPLEMENTED | Formal acceptance requires an assigned qualified reviewer and deployment, retention and restore evidence. |
 
 Threat Intelligence and SIEM are DELEGATED to Member 04. Local audit and incident streams are existing application capabilities. [Application verification](./APPLICATION_SECURITY_TEST_REPORT.md)
+
+Final integration verified all five private model APIs in a disposable deployment, including verified TLS, distinct service keys, and DLP and Phishing outage recovery. Production infrastructure acceptance and rotation remain open. Threat Intelligence now has a verified standalone synthetic lookup, with external refresh and backend workflow integration outstanding. External SIEM remains blocked. [Final acceptance](../FINAL_ACCEPTANCE_TEST_REPORT.md)
