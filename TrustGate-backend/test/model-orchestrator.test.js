@@ -218,3 +218,102 @@ test("enterprise checks approved excerpts and revalidates their scope before clo
   assert.equal((await chat()).status, 200);
   assert.deepEqual(sent, ["********* facts."]);
 });
+
+test("enterprise applies mandatory model decisions before returning citations or saving history", async t => {
+  let outcome = "clear";
+  let inspectedStage = "retrieval";
+  let searches = 0;
+  const generated = [];
+  const saved = [];
+  const stages = [];
+  const orchestrator = createModelOrchestrator({ endpoints, async fetchImpl(_url, args) {
+    const req = JSON.parse(args.body);
+    stages.push(req.stage);
+    if (req.stage === inspectedStage && req.model_id === "dlp") {
+      if (outcome === "review") return answer(req, { risk_score: 73 });
+      if (outcome === "outage") return new Response(null, { status: 503 });
+    }
+    if (req.stage === "retrieval" && req.model_id === "document_rag" && outcome === "document-threat") {
+      return answer(req, { risk_score: 95, findings: [{ threat_type: "RAG_POISONING", confidence: .95 }] });
+    }
+    return answer(req);
+  } });
+  const base = await listenForFetch(t, createServer({
+    organization: "fixture", cloudVaultOrganizations: ["fixture"], accountSource: "postgres",
+    authenticate: async email => ({ email, role: "employee" }), orchestrator,
+    modelActivity: { async record() {}, async features() { return features; } },
+    scanPrompt: async text => ({
+      decision: outcome === "scanner-block" ? "BLOCK" : "ALLOW", masked_prompt: text, threats: []
+    }),
+    knowledge: {
+      async isChatPaused() { return false; },
+      async recordPromptBlock() {},
+      async recordIncident() {},
+      async search() {
+        searches++;
+        return [{ id: "manual", title: "Manual", body: "The office opens at nine." }];
+      },
+      async sourcesReadable() { return outcome !== "revoked"; }
+    },
+    history: { async save(turn) { saved.push(turn); return "history-fixture"; } },
+    async generateGrounded({ sources }) { generated.push(sources); return sources[0].text; }
+  }));
+  const login = await fetch(base + "/api/auth/login", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email: "employee@example.invalid", password: "synthetic" }) });
+  const Cookie = login.headers.get("set-cookie").split(";")[0];
+  const chat = (message = "When does the office open?") => fetch(base + "/api/chat", {
+    method: "POST", headers: { Cookie, "Content-Type": "application/json" }, body: JSON.stringify({ message })
+  });
+
+  for (const stage of ["input", "retrieval", "output"]) {
+    outcome = "review";
+    inspectedStage = stage;
+    const previousSearches = searches;
+    const previousGenerations = generated.length;
+    const res = await chat();
+    assert.equal(res.status, 409, stage);
+    const body = await res.json();
+    assert.equal(body.code, "MODEL_REVIEW_REQUIRED");
+    assert.equal(body.security.stages.at(-1).stage, stage);
+    assert.equal(body.security.stages.at(-1).reason, "MANDATORY_REVIEW");
+    assert.equal(body.sources, undefined);
+    assert.equal(searches - previousSearches, stage === "input" ? 0 : 1);
+    assert.equal(generated.length - previousGenerations, stage === "output" ? 1 : 0);
+    assert.equal(saved.length, 0);
+  }
+
+  inspectedStage = "retrieval";
+  for (const [fixture, status, code] of [
+    ["outage", 503, "MODEL_INSPECTION_UNAVAILABLE"],
+    ["document-threat", 403, "MODEL_BLOCKED"],
+    ["revoked", 403, "ACCESS_DENIED"],
+    ["scanner-block", 403, "PROMPT_BLOCKED"]
+  ]) {
+    outcome = fixture;
+    const previousGenerations = generated.length;
+    const res = await chat();
+    assert.equal(res.status, status, fixture);
+    assert.equal((await res.json()).code, code);
+    assert.equal(generated.length, previousGenerations);
+    assert.equal(saved.length, 0);
+  }
+
+  outcome = "clear";
+  stages.length = 0;
+  const res = await chat("When does the office open? \u{1F552}");
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.deepEqual(body.sources, [{ id: "manual", title: "Manual" }]);
+  assert.equal(body.answer, "The office opens at nine.");
+  assert.deepEqual([...new Set(stages)], ["behavior", "input", "retrieval", "output"]);
+  assert.equal(saved.length, 1);
+  assert.equal(saved[0].email, "employee@example.invalid");
+  assert.deepEqual(saved[0].vaultIds, ["manual"]);
+
+  stages.length = 0;
+  const multilingual = await chat("When does the office open? \u0985\u09AB\u09BF\u09B8");
+  assert.equal(multilingual.status, 400);
+  assert.equal((await multilingual.json()).code, "LANGUAGE_NOT_SUPPORTED");
+  assert.deepEqual(stages, []);
+  assert.equal(saved.length, 1);
+});
