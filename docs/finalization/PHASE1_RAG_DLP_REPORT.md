@@ -1,6 +1,6 @@
 # Phase 1 Enterprise RAG and DLP report
 
-**Disposition.** Check #27 remains open. The four Windows artifact failures are resolved. The DLP audit found insufficient representative data for a candidate release, and live acceptance is blocked by the unavailable Docker Linux engine.
+**Disposition.** Live Check #27 failed with the approved DLP release. The four Windows artifact failures are resolved. The DLP audit found insufficient representative data for a candidate release.
 
 ## Root cause
 
@@ -74,7 +74,7 @@ The 100% binary classifier sensitivity means none of the synthetic positive rows
 
 Candidate release is stopped. A representative corpus needs approved, redacted or independently authored complete enterprise turns with query, document title and retrieved chunks, answer, and Vault intake text. It needs stable source/document/thread group IDs and revision lineage, stage and language labels, expected action, precise code-point sensitive spans or documented whole-document confidentiality, and hard negatives such as privacy policy and credential guidance without secrets. Coverage needs sufficient positives across PII, CREDENTIAL, FINANCIAL, and CONFIDENTIAL, including placement and context variations, with evaluator review of labels. Establish separate train, calibration and frozen acceptance groups with source-level deduplication, and agree on minimum per-class recall, masking precision, benign clear rates, and subgroup performance before comparing candidates. No candidate version, checksum or comparison result exists.
 
-## Validation
+## Validation before Docker became available
 
 | Check | PASS | FAIL | BLOCKED | Result |
 | --- | ---: | ---: | ---: | --- |
@@ -88,7 +88,39 @@ Candidate release is stopped. A representative corpus needs approved, redacted o
 | Isolated Docker and live PostgreSQL acceptance | 0 | 0 | 1 | `docker --context desktop-linux version` could not connect to `npipe:////./pipe/dockerDesktopLinuxEngine`. No Compose stack was started. |
 | **Total** | **408** | **0** | **1** | Includes the previously verified advisory Python suites and six-sample replay. |
 
-The fixture's HTTP 200 proves the server can return authorized citations after successful inspection. The replay reproduces the model issue independently. Full Check #27 acceptance with the live model stack remains blocked.
+The fixture's HTTP 200 verifies the server's response with successful fixture inspections. The live run below supersedes the earlier Docker blocker.
+
+## Live Docker acceptance
+
+Docker Desktop Linux engine 29.10.1 ran the staging services from `1ccfef113cf153f52a77ca66efa3fcc0879d482f`. The isolated Compose project was `trustgate-phase1-1ccfef1-live`. It used project-local database, signature and embedding-cache volumes, separate private networks, a loopback HTTPS listener on port 18443, test-only TLS and credentials, and two synthetic tenants. The backend used PostgreSQL TLS verification, private authenticated model endpoints and keyword retrieval. An isolated frontend certificate mount was corrected after initial Nginx startup failed. No existing volumes were deleted or reset.
+
+PostgreSQL and backend health checks passed. The frontend served authenticated HTTPS, the Vault worker ran its polling cycle, and the ClamAV updater loaded its signature databases. The authenticated model health endpoint returned HTTP 200 and reported all five models ready.
+
+| Service | Version |
+| --- | --- |
+| Injection/Jailbreak | `member01-tfidf-v4` |
+| Phishing | `phishing-mlp-1.0.0` |
+| Behavioral | `behavioral-resmlp-1.0.0` |
+| DLP | `dlp-release-v1` |
+| Document/RAG | `document-release-v1` |
+
+| Acceptance check | Result | Sanitized live evidence |
+| --- | --- | --- |
+| Service readiness | PASS | PostgreSQL and backend healthy. Admin model health returned 200 with all five models ready. |
+| Authenticated Vault upload | PASS | Admin login 200. Synthetic office-hours DOCX upload 201 with `pending_scan`. Employee Vault management request 403 `ACCESS_DENIED`. |
+| Antivirus | PASS | ClamAV in the worker container returned exit 0 on the exact uploaded DOCX bytes. |
+| Mandatory document inspection | PASS | Authenticated HTTPS model probes on the benign document text both returned 200. DLP risk 29 with one whole-text `SENSITIVE_DATA` span [0,70), confidence 0.2945. Document/RAG risk 13 with zero findings. Worker reported one deferred document, and PostgreSQL recorded a retry marker. |
+| Benign indexing | FAIL | The document remained `pending_scan` with zero indexed chunks. The DLP finding requires review at the document stage. |
+| Check #27 | FAIL | Employee login 200. “When does the office open?” returned 409 `MODEL_REVIEW_REQUIRED`. The trail reached behavior and input. Input ended in `REVIEW / MANDATORY_REVIEW` from ready DLP risk 67 with zero findings. Retrieval and output were never reached, and the response provided no citations or history ID. |
+| History after denied requests | PASS | Unauthenticated read 401 `SESSION_REQUIRED`. Employee and admin reads 200 with zero entries. |
+| Cross-tenant access | PASS | Synthetic second-tenant admin login 200. Its Vault list 200 contained zero documents and download of the default tenant's document returned 404. Its history was empty. A query parameter on a default-tenant session did not switch its Vault scope. |
+| Pending document access restriction | PASS | Default-tenant admin changed the pending document to confidential with 200. Employee download returned 404 `NOT_FOUND`. |
+| DLP outage and recovery | PASS | Stopping only the isolated DLP service produced 503 `MODEL_INSPECTION_UNAVAILABLE`, input `REVIEW / MANDATORY_UNAVAILABLE`. After healthy restart the same query again returned 409 with DLP risk 67. No denied response saved a turn. |
+| Successful retrieval and citations | BLOCKED | Input review prevented retrieval, and the upload never reached clean/indexed status. |
+| Ownership of a saved grounded turn | BLOCKED | No grounded turn was produced. Fixture coverage remains in the automated backend suite. |
+| Revocation of a previously retrievable source | BLOCKED | The access restriction above applies to a pending upload. A clean indexed source is required to exercise revocation during grounded retrieval. |
+
+Live checks totaled **8 PASS, 2 FAIL, 3 BLOCKED**. The post-run automated regressions passed **159 backend and 73 frontend tests**. The live result preserves the distinction between an available model requiring review (409) and a mandatory model outage (503).
 
 ## Remaining Phase 1 work
 
