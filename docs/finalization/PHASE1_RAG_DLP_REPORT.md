@@ -1,6 +1,6 @@
 # Phase 1 Enterprise RAG and DLP report
 
-**Disposition:** Check #27 remains open. The branch delivers a reproduction and security regression coverage. The evidence does not support clearing uncertain content with the current model.
+**Disposition.** Check #27 remains open. The four Windows artifact failures are resolved. The DLP audit found insufficient representative data for a candidate release, and live acceptance is blocked by the unavailable Docker Linux engine.
 
 ## Root cause
 
@@ -31,8 +31,48 @@ The orchestrator validates correlation, model version, response shape and span b
 
 ## Files changed
 
+- `.gitattributes` enforces LF for the byte-pinned Injection/Jailbreak manifests, models and checksum sidecars. DLP and Document/RAG joblib artifacts are explicitly binary.
+- `security-engine/dlp/audit_release.py` measures normalized split overlap, release classifier and operational DLP metrics, and exact synthetic masking spans. It loads the pinned artifact and emits aggregate results only.
 - `TrustGate-backend/test/model-orchestrator.test.js` adds the Check #27 reproduction and control cases for grounded HTTP 200 with citations, source permission revocation, required DLP outage, scanner denial and a Document/RAG block. The HTTP test uses model and storage fixtures.
 - `docs/finalization/PHASE1_RAG_DLP_REPORT.md` records the replay, test results and remaining acceptance work.
+
+## Windows artifact remediation
+
+The Windows checkout has `core.autocrlf=true`. The committed v1–v3 model blobs had LF and matched their manifest pins. The checked-out files had CRLF and different SHA-256 digests. Converting those working bytes to LF exactly reproduced the committed blobs. V2 and v3 checksum sidecars had the same conversion issue. The fix applied path-specific checkout rules and restored working files from the existing Git blobs after verifying equality modulo line endings. All four previously failing tests now pass. No artifact content, pins or integrity checks were changed.
+
+| Version | SHA-256 of committed model artifact |
+| --- | --- |
+| member01-tfidf-v1 | `de812cd29a7eeb79f6ce873d54f129df29fb8e14766d101a6f04af36adf6d78e` |
+| member01-tfidf-v2 | `93c93f0092c737f8d0d1c47f4bf0f446bc1c6f39e8416f7f349f3660ac1da2a3` |
+| member01-tfidf-v3 | `50e85140942dac297a354ce5a2188c6f577ab4ef05de5056637b9ba8c855dbf9` |
+| member01-tfidf-v4 | `a16bbb8850010bb2c9343d818cb9456d6cedcf97f9275262653552ec6e898f88` |
+| dlp-release-v1 | `86b68bfd2b76b2d05e4c257e829e95626269a282fce43b2f4621e59ec3325c0c` |
+| document-release-v1 | `a80d4ff7aa753e76468bf4f5326a770aaf423d08268447a9cdecc7a9c1df8e57` |
+
+## DLP data and release audit
+
+Run from `security-engine` using its pinned inference dependencies.
+
+```text
+python -B -m dlp.audit_release 86b68bfd2b76b2d05e4c257e829e95626269a282fce43b2f4621e59ec3325c0c
+```
+
+The corpus contains 3,000 training, 500 validation, and 600 test rows, balanced across five labels. NFKC, case and punctuation/whitespace normalization leaves 2,110, 369 and 459 unique texts respectively. Train and validation share templates by design and contain 18 overlapping normalized texts. The test generator uses different templates and the audit found zero normalized overlap with either split. This checks whole strings. The rows lack document, source and lineage IDs, so it cannot establish source independence or rule out similar examples. The generator is English and uses repeated patterns and generated values. A separate three-row CSV supplies two positive rows and one negative. The frozen multilingual masking holdout was built for deterministic scanner evaluation, with narrow positive types and no source-grouped Enterprise RAG turns.
+
+| Metric on the 600-row synthetic test set | dlp-release-v1 | Candidate |
+| --- | --- | --- |
+| Five-class accuracy | 481/600 (80.17%) | No candidate trained |
+| Non-SAFE sensitivity from ML labels | 480/480 (100%) | — |
+| SAFE specificity from ML labels | 86/120 (71.67%) | — |
+| Recall by class | CONFIDENTIAL 100%, CREDENTIAL 100%, FINANCIAL 62.50%, PII 66.67%, SAFE 71.67% | — |
+| Raw SAFE probability Brier score | 0.105834 | — |
+| Benign chat at DLP alone | 86/120 review, 34/120 mask, 0/120 clear | — |
+| Benign Vault document at DLP alone | 120/120 review | — |
+| Exact API span quality | 363/401 annotated spans matched exactly, 192 extra spans, 192 whole-input findings | — |
+
+The 100% binary classifier sensitivity means none of the synthetic positive rows won the SAFE class. Financial and PII predictions can still be wrong, and the API missed 38 exact span boundaries. A full-input mask can overlap a missed exact span, so that count measures localization rather than data disclosure. The Brier score characterizes the current raw model on this artificial distribution. Treating the score as calibrated on production RAG traffic would require separate evidence. The release audit checks exact API spans and risk for synthetic email, credential and payment-card data after a Unicode code point.
+
+Candidate release is stopped. A representative corpus needs approved, redacted or independently authored complete enterprise turns with query, document title and retrieved chunks, answer, and Vault intake text. It needs stable source/document/thread group IDs and revision lineage, stage and language labels, expected action, precise code-point sensitive spans or documented whole-document confidentiality, and hard negatives such as privacy policy and credential guidance without secrets. Coverage needs sufficient positives across PII, CREDENTIAL, FINANCIAL, and CONFIDENTIAL, including placement and context variations, with evaluator review of labels. Establish separate train, calibration and frozen acceptance groups with source-level deduplication, and agree on minimum per-class recall, masking precision, benign clear rates, and subgroup performance before comparing candidates. No candidate version, checksum or comparison result exists.
 
 ## Validation
 
@@ -40,13 +80,13 @@ The orchestrator validates correlation, model version, response shape and span b
 | --- | ---: | ---: | ---: | --- |
 | Backend Node suite | 159 | 0 | 0 | Full suite exited 0. The final owner and multilingual assertions were additionally rerun in the targeted test, which passed. |
 | Frontend Node suite | 73 | 0 | 0 | `npm.cmd test` exited 0. |
-| Python security and Injection/Jailbreak suites | 144 | 4 | 0 | All four failures load legacy, v2 or v3 artifacts. Their checked-out bytes use CRLF while the committed model bytes use LF and the loaders verify byte-level pins. |
+| Python security and Injection/Jailbreak suites | 148 | 0 | 0 | All four legacy artifact failures passed after fixing checkout line endings. |
 | Python Phishing suite | 6 | 0 | 0 | Passed after supplying test dependencies in an isolated temporary environment. |
 | Python Behavioral suite | 6 | 0 | 0 | Passed after supplying test dependencies in an isolated temporary environment. |
 | Shared contracts | 14 | 0 | 0 | `contracts/check_contracts.py` reported 14/14 with pinned contract dependencies. |
-| DLP artifact replay | 1 | 0 | 0 | Six samples scored with the pinned inference dependencies. |
-| Isolated Docker and live PostgreSQL acceptance | 0 | 0 | 1 | Docker Desktop's Linux engine pipe was unavailable. No Compose stack was started. |
-| **Total** | **403** | **4** | **1** | Includes one artifact replay and one blocked integration run. |
+| DLP artifact replay and release audit | 2 | 0 | 0 | Six samples replayed in the previous round. The release audit scores 600 synthetic rows and checks three exact-span fixtures. |
+| Isolated Docker and live PostgreSQL acceptance | 0 | 0 | 1 | `docker --context desktop-linux version` could not connect to `npipe:////./pipe/dockerDesktopLinuxEngine`. No Compose stack was started. |
+| **Total** | **408** | **0** | **1** | Includes the previously verified advisory Python suites and six-sample replay. |
 
 The fixture's HTTP 200 proves the server can return authorized citations after successful inspection. The replay reproduces the model issue independently. Full Check #27 acceptance with the live model stack remains blocked.
 
@@ -54,4 +94,4 @@ The fixture's HTTP 200 proves the server can return authorized citations after s
 
 Fit and validate a versioned calibration or replacement model on an approved representative corpus spanning prompts, chunks, outputs, and Vault documents. Use an independent holdout to compare benign completion, sensitive-data recall by class, masking precision, whole-span behavior, and multilingual handling. The project readiness report already records weak sensitive-data recall, which makes a blanket relaxation unsafe. Approve and explicitly pin the candidate before repeating Check #27 against disposable PostgreSQL and model services. Verify successful citations, sensitive and hostile controls, source revocation, tenant isolation and fail-closed outage behavior in that run.
 
-This branch changes test and report files only. Data, credentials, deployment volumes, thresholds and approved artifacts were preserved.
+This branch changes checkout rules, tests, read-only audit tooling and the report. Data, credentials, deployment volumes, thresholds and approved artifact bytes were preserved.
