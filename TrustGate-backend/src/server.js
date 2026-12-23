@@ -462,7 +462,7 @@ export function createServer({
     }
     await useAudit(() => audit.record({ role, decision: "allowed", reasonCode: "ACCESS_ALLOWED" }));
     let answer;
-    if (orchestrator && sessionStore) await revalidateSession(session);
+    if (sessionStore) await revalidateSession(session);
     try {
       answer = await generateGeneral({ question: input.masked_prompt.trim() });
       // Reject rather than releasing any unscanned tail of a long answer.
