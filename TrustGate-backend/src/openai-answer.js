@@ -1,4 +1,5 @@
 import { generateAnswer as localAnswer } from "./answer.js";
+import { readProviderJson } from "./provider-response.js";
 
 const endpoint = "https://api.openai.com/v1/responses";
 const demoIds = new Set(["office-hours", "project-deadline", "confidential-budget"]);
@@ -22,12 +23,15 @@ export function createOpenAIProviders({
     } catch {
       throw new Error("Could not reach OpenAI.");
     }
-    if (!res.ok) throw new Error("OpenAI did not return an answer.");
-    const body = await res.json().catch(() => null);
+    if (!res.ok) {
+      await res.body?.cancel().catch(() => {});
+      throw new Error("OpenAI did not return an answer.");
+    }
+    const body = await readProviderJson(res).catch(() => null);
     const answer = Array.isArray(body?.output) ? body.output
-      .filter((item) => item.type === "message" && item.role === "assistant")
+      .filter((item) => item?.type === "message" && item.role === "assistant")
       .flatMap((item) => Array.isArray(item.content) ? item.content : [])
-      .filter((item) => item.type === "output_text" && typeof item.text === "string")
+      .filter((item) => item?.type === "output_text" && typeof item.text === "string")
       .map((item) => item.text).join(" ").trim() : "";
     if (body?.status !== "completed" || !answer) throw new Error("OpenAI did not return an answer.");
     return answer;

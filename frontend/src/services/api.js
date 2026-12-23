@@ -59,7 +59,10 @@ export const sendChat = async (message, modeOrSignal, maybeSignal) => {
   const signal = typeof modeOrSignal === "string" ? maybeSignal : modeOrSignal;
   const payload = mode ? { message, mode } : { message };
   const data = await request("POST", "/api/chat", { data: payload, signal });
-  if (typeof data?.answer !== "string") throw new ApiError("TrustGate returned no chat answer.");
+  if (typeof data?.answer !== "string" || !data.answer.trim()) throw new ApiError("TrustGate returned no chat answer.");
+  if (mode === "general" && (data.source !== null || !Array.isArray(data.sources) || data.sources.length)) {
+    throw new ApiError("TrustGate returned an invalid General Chat response.");
+  }
   return data;
 };
 
