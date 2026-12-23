@@ -2,5 +2,6 @@ security-engine/member01_model/artifacts*/model.json text eol=lf
 security-engine/member01_model/artifacts*/model.sha256 text eol=lf
 security-engine/member01_model/artifacts*/metadata.json text eol=lf
 security-engine/dlp/models/*.joblib binary
+security-engine/dlp/data/enterprise_synthetic_v1.psv text eol=lf
 ai-models/behavioral-threat-detection/artifacts/model_meta.json text eol=lf
 ai-models/phishing-detection/artifacts/model_meta.json text eol=lf
