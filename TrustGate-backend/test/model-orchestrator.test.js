@@ -180,13 +180,17 @@ test("Vault completes all windows of a large document when each inspection meets
   assert.deepEqual(inspected, Array.from({ length: 60 }, (_, index) => text.slice(index * 800, index * 800 + 1000)));
 });
 
-test("enterprise checks approved excerpts and revalidates their scope before cloud egress", async t => {
+test("enterprise blocks unavailable or suspicious excerpts and revalidates scope before cloud egress", async t => {
   let storeAvailable = false;
   let readable = true;
+  let documentFinding = false;
   const sent = [];
   const orchestrator = createModelOrchestrator({ endpoints, async fetchImpl(_url, args) {
     const req = JSON.parse(args.body);
     if (req.model_id === "document_rag" && !storeAvailable) return new Response(null, { status: 503 });
+    if (req.model_id === "document_rag" && documentFinding) {
+      return answer(req, { risk_score: 95, findings: [{ threat_type: "RAG_POISONING", confidence: .95 }] });
+    }
     if (req.stage === "retrieval" && req.model_id === "dlp") {
       return answer(req, { findings: [{ threat_type: "SENSITIVE_DATA", confidence: 1, start: 7, end: 16 }] });
     }
@@ -198,6 +202,7 @@ test("enterprise checks approved excerpts and revalidates their scope before clo
     scanPrompt: async text => ({ decision: "ALLOW", masked_prompt: text, threats: [] }),
     knowledge: {
       async isChatPaused() { return false; },
+      async recordIncident() {},
       async search() { return [{ id: "fixture", title: "Manual", body: "Synthetic facts." }]; },
       async sourcesReadable() { return readable; }
     },
@@ -208,9 +213,20 @@ test("enterprise checks approved excerpts and revalidates their scope before clo
   const Cookie = login.headers.get("set-cookie").split(";")[0];
   const chat = () => fetch(base + "/api/chat", { method: "POST", headers: { Cookie, "Content-Type": "application/json" },
     body: JSON.stringify({ message: "What does the manual say?" }) });
-  assert.equal((await chat()).status, 503);
+  const unavailable = await chat();
+  assert.equal(unavailable.status, 503);
+  assert.equal((await unavailable.json()).code, "MODEL_INSPECTION_UNAVAILABLE");
   assert.deepEqual(sent, []);
   storeAvailable = true;
+  documentFinding = true;
+  const blocked = await chat();
+  assert.equal(blocked.status, 403);
+  const blockedBody = await blocked.json();
+  assert.equal(blockedBody.code, "MODEL_BLOCKED");
+  assert.equal(blockedBody.security.stages.at(-1).reason, "DOCUMENT_THREAT");
+  assert.equal(blockedBody.sources, undefined);
+  assert.deepEqual(sent, []);
+  documentFinding = false;
   readable = false;
   assert.equal((await chat()).status, 403);
   assert.deepEqual(sent, []);

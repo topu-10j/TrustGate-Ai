@@ -3,3 +3,4 @@ security-engine/member01_model/artifacts_v4/model.sha256 text eol=lf
 ai-models/behavioral-threat-detection/artifacts/model_meta.json text eol=lf
 ai-models/phishing-detection/artifacts/model_meta.json text eol=lf
 security-engine/member01_model/artifacts_v4/metadata.json text eol=lf
+docs/security/holdout/phase3-synthetic.psv text eol=lf
