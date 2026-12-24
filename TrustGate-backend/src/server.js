@@ -11,7 +11,7 @@ import { hashPassword, normalizeEmail, validCredentials } from "./local-accounts
 import { strongPasswordPolicy, validNewPassword, passwordPolicyMessage } from "./password-policy.js";
 import { AccessAdminError } from "./postgres-access-admin.js";
 import { readVaultUpload, validateDocumentMetadata, VaultInputError } from "./vault-upload.js";
-import { citedDocuments, fallbackGroundedAnswer, followUpQuery, groundedSources, shouldBlockChatScan } from "./grounded-chat.js";
+import { citedDocuments, fallbackGroundedAnswer, followUpQuery, groundedSources, shouldBlockChatScan, shouldWithholdDocument } from "./grounded-chat.js";
 import { streamAlerts } from "./alert-stream.js";
 import { normalizedScopes } from "./document-scopes.js";
 import { summarizeInspection } from "./model-orchestrator.js";
@@ -590,7 +590,7 @@ export function createServer({
         const checkedMatches = [];
         for (const match of matches) {
           const scanned = await scanOrThrow(match.title + "\n" + match.content);
-          if (shouldBlockChatScan(scanned)) throw new ApiError(403, "PROMPT_BLOCKED", "The source was blocked by the security scanner.");
+          if (shouldWithholdDocument(scanned)) throw new ApiError(403, "PROMPT_BLOCKED", "The source was blocked by the security scanner.");
           const text = await inspectModels("retrieval", { text: usableMasked(scanned) }, trail, session);
           const separator = text.indexOf("\n");
           if (separator < 0) throw new ApiError(503, "SCANNER_UNAVAILABLE", "The source scan did not return a usable result.");

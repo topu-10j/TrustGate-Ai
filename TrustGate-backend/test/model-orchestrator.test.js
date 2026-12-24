@@ -180,6 +180,33 @@ test("Vault completes all windows of a large document when each inspection meets
   assert.deepEqual(inspected, Array.from({ length: 60 }, (_, index) => text.slice(index * 800, index * 800 + 1000)));
 });
 
+test("Vault defers deterministic instruction warnings and scanner outages after mandatory clearance", async () => {
+  const checked = [], scanned = [], released = [], deferred = [];
+  const counts = await processVaultQueue({
+    async pending() { return ["warning", "scanner-outage", "clean", "model-outage"].map(id => ({ id })); },
+    async finishScan({ id }) { released.push(id); return "clean"; },
+    async deferScan({ id }) { deferred.push(id); return true; }
+  }, async ({ id }) => ({ rejected: false, text: id }), {
+    orchestrator: {
+      async inspect(stage, { text }) {
+        checked.push([stage, text]);
+        return text === "model-outage" ? { decision: "REVIEW", reason: "MANDATORY_UNAVAILABLE" } : { decision: "ALLOW" };
+      }
+    },
+    async scanInstructions(text) {
+      scanned.push(text);
+      if (text === "scanner-outage") throw new Error("Unavailable");
+      return { decision: text === "warning" ? "WARN" : "ALLOW",
+        threats: text === "warning" ? ["SUSPICIOUS_INSTRUCTION"] : [] };
+    }
+  });
+  assert.deepEqual(counts, { clean: 1, rejected: 0, unchanged: 0, deferred: 3 });
+  assert.deepEqual(checked, ["warning", "scanner-outage", "clean", "model-outage"].map(id => ["document", id]));
+  assert.deepEqual(scanned, ["warning", "scanner-outage", "clean"]);
+  assert.deepEqual(released, ["clean"]);
+  assert.deepEqual(deferred, ["warning", "scanner-outage", "model-outage"]);
+});
+
 test("enterprise blocks unavailable or suspicious excerpts and revalidates scope before cloud egress", async t => {
   let storeAvailable = false;
   let readable = true;

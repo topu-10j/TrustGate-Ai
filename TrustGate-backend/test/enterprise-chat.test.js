@@ -7,6 +7,21 @@ import { followUpQuery } from "../src/grounded-chat.js";
 const allowed = (text) => ({ decision: "ALLOW", threats: [], masked_prompt: text });
 const source = { id: "fixture", title: "Handbook", body: "Orientation is Tuesday." };
 
+test("retrieval withholds a source carrying a contextual instruction warning", async t => {
+  const fixture = await setup(t, {
+    scan: text => text.startsWith("Handbook\n")
+      ? { decision: "WARN", threats: ["SUSPICIOUS_INSTRUCTION"], masked_prompt: text }
+      : allowed(text)
+  });
+  const response = await fixture.chat("When is orientation?");
+  assert.equal(response.status, 200);
+  const body = await response.json();
+  assert.deepEqual(body.sources, []);
+  assert.equal(body.source, null);
+  assert.equal(body.historyId ?? null, null);
+  assert.deepEqual(fixture.calls.provider, []);
+});
+
 async function setup(t, overrides = {}) {
   const calls = { search: [], provider: [], general: [], scans: [], audit: [], incidents: [] };
   const server = createServer({
