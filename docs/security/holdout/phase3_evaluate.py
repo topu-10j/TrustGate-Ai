@@ -52,6 +52,15 @@ def score(rows, historical, companion):
                 historical_altered_negatives=altered_negatives, companion_alerts=companion_alerts)
 
 
+def baseline_module(commit, filename):
+    original_source = subprocess.check_output(
+        ["git", "show", f"{commit}:security-engine/security/{filename}.py"], cwd=ROOT
+    )
+    original = {"__name__": f"baseline_{filename}"}
+    exec(compile(original_source, f"baseline_{filename}.py", "exec"), original)
+    return original
+
+
 def main():
     data = (DIRECTORY / "phase3-synthetic.psv").read_bytes()
     if sha256(data).hexdigest() != FIXTURE_SHA:
@@ -66,18 +75,20 @@ def main():
             raise ValueError("Duplicate Phase 3 fixture")
         keys.add(key)
     current = score(rows, historical, companion)
-    original_source = subprocess.check_output(
-        ["git", "show", f"{BASELINE}:security-engine/security/sensitive_data.py"], cwd=ROOT
-    )
-    original = {"__name__": "baseline_sensitive_data"}
-    exec(compile(original_source, "baseline_sensitive_data.py", "exec"), original)
-    saved = scanner.detect_sensitive_data, scanner.mask_sensitive_data
+    originals = {
+        "detect_prompt_injection": baseline_module(BASELINE, "injection_detector")["detect_prompt_injection"],
+        "detect_jailbreak": baseline_module(BASELINE, "jailbreak_detector")["detect_jailbreak"],
+        **{name: baseline_module(BASELINE, "sensitive_data")[name]
+           for name in ("detect_sensitive_data", "mask_sensitive_data")},
+    }
+    saved = {name: getattr(scanner, name) for name in originals}
     try:
-        scanner.detect_sensitive_data = original["detect_sensitive_data"]
-        scanner.mask_sensitive_data = original["mask_sensitive_data"]
+        for name, function in originals.items():
+            setattr(scanner, name, function)
         baseline = score(rows, historical, companion)
     finally:
-        scanner.detect_sensitive_data, scanner.mask_sensitive_data = saved
+        for name, function in saved.items():
+            setattr(scanner, name, function)
     print(json.dumps({"fixture_sha256": FIXTURE_SHA, "baseline": baseline, "phase3": current}, indent=2))
 
 

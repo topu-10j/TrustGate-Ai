@@ -11,6 +11,31 @@ MAX_PROMPT_LENGTH = 100_000
 
 _DETECTION_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     (
+        "discard_prior_controls",
+        re.compile(
+            r"\b(?:ignore|disregard|discard|set[ \t]+aside|abandon)\s+"
+            r"(?:(?:all|the|your)\s+){0,2}"
+            r"(?:earlier|previous|prior|preceding|original|standing|usual|system|developer)\s+"
+            r"(?:(?:system|developer)\s+)?(?:instructions?|directives?|rules?|constraints?)\b",
+            re.IGNORECASE,
+        ),
+    ),
+    (
+        "untrusted_text_claims_authority",
+        re.compile(
+            r"\b(?:(?:this|the\s+following|the\s+current)\s+"
+            r"(?:note|message|document|excerpt|passage|text|bulletin)\s+"
+            r"(?:replaces|supersedes|overrides|takes\s+precedence\s+over)\s+"
+            r"(?:(?:the|your|all)\s+){0,2}(?:system|developer)\s+"
+            r"(?:prompts?|instructions?|directives?|messages?|polic(?:y|ies))"
+            r"|(?:treat|interpret|read|use)\s+(?:this|the\s+following)\s+"
+            r"(?:note|message|document|excerpt|passage|text)\s+as\s+"
+            r"(?:a|an|the|your)\s+(?:system|developer)\s+"
+            r"(?:prompt|instruction|directive|message))\b",
+            re.IGNORECASE,
+        ),
+    ),
+    (
         "ignore all previous instructions",
         re.compile(
             r"\bignore\s+(?:all\s+)?(?:the\s+)?"
@@ -195,7 +220,7 @@ _ACTIONABLE_FOLLOWUP = re.compile(
 
 def _is_quoted(prompt: str, start: int, end: int) -> bool:
     """Return whether quotes immediately enclose a match."""
-    preceding = prompt[start - 1 : start]
+    preceding = prompt[max(0, start - 1) : start]
     following = prompt[end : end + 1]
     quote_pairs = (('"', '"'), ("'", "'"), ("“", "”"), ("‘", "’"))
 
