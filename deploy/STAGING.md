@@ -43,3 +43,40 @@ The ClamAV updater downloads definitions on its own network and writes to the si
 Sign in through the frontend and check `GET /api/security/models/health` with an account that has `incidents.read`. DLP and document/RAG are mandatory. V4, Phishing and Behavioral are advisory. Verify each model reports ready and the expected version. An ordinary container status does not establish successful inference.
 
 Threat Intelligence uses its own restricted role, internal authenticated `/check` and `/refresh` routes, and a dedicated egress network for the fixed HTTPS feed endpoints. Feed credentials are optional for staging boot. Supply approved `URLHAUS_AUTH_KEY` and `THREATFOX_AUTH_KEY` before refreshing. Lookups do not fetch indicator URLs. New lookup records omit the indicator value. Historical records require a separate retention review. Threat Intelligence is a standalone service and does not change chat or model decisions. External SIEM delivery requires a separately approved sink and verification.
+
+## Credential rotation
+
+- **Model API keys:** Generate a new 32–512 printable ASCII key without spaces, place it in `deploy/model-secrets/<service>/<service>-api-key` with restricted host permissions (`0600`), and recreate the corresponding model service plus `backend` and `vault-worker` (immutable single-file bind mounts require container restart/recreate to reflect inode replacement). Verify `GET /api/security/models/health` reports `ready` for the rotated service.
+- **PostgreSQL role passwords:** Rotate passwords with `\password <role>` in an administrator `psql` session (never inside SQL history), update the untracked secret environment source, and recreate only the affected service (`backend`/`vault-worker` for `trustgate_app`, `threat-intel` for `trustgate_threat_intel`, `postgres` for `trustgate_admin`).
+- **TLS certificates:** Replace `tls.crt`/`tls.key` (and `ca.pem` if the CA rotates) with SANs matching the service alias (`postgres`, `<service>.model.internal`, or `localhost`). Recreate the affected service so its tmpfs key copy is refreshed. Keep host keys mode `0600`.
+- **Rate-limit / MFA keys:** `TRUSTGATE_RATE_LIMIT_KEY` can be rotated across all backend replicas simultaneously (active 1-minute buckets reset). Rotating `TRUSTGATE_MFA_KEY` requires a planned re-encryption migration for enrolled `trustgate_mfa` secrets; never replace it casually on a live database.
+
+## Backup, restore, and rollback
+
+> **Never run `docker compose down -v` on a staging or production project.**
+
+- **Backup (logical, encrypted off-host):**
+  ```sh
+  docker compose -f docker-compose.staging.yml exec -T postgres sh -c 'PGPASSWORD="$POSTGRES_PASSWORD" exec pg_dump -Fc -U trustgate_admin trustgate' > trustgate-backup.dump
+  ```
+  Encrypt `trustgate-backup.dump` immediately using approved KMS/age/GPG tooling, restrict access, store off-host, and apply an approved rolling retention window (e.g., 30 days after compliance review).
+- **Restore (isolated target first):**
+  1. Start a clean PostgreSQL container on a separate volume and project name, bootstrap roles (`deploy/postgres/bootstrap.sql`), and restore with `pg_restore --clean --if-exists --no-owner`.
+  2. Reapply `deploy/postgres/grants.sql` and `security-engine/threat-intel/schema.sql`, and reset distinct role passwords.
+  3. Run `npm run postgres:retention -- --dry-run` (and `--apply` if approved) and reconcile archived-document purges against the deletion audit ledger before exposing traffic.
+- **Rollback:**
+  Stop application services (`docker compose -f docker-compose.staging.yml stop backend vault-worker frontend`), roll back image tags or Git checkout to the prior approved release, verify migration compatibility (do not downgrade schema blindly), reapply grants if needed, and restart (`up -d --wait`). Keep persistent volumes (`pgdata`, `clamav_signatures`, `embedding_cache`) intact.
+
+## Production approval gates (external dependencies)
+
+The following require real target infrastructure or external security/compliance sign-off before production launch:
+
+1. CA-signed public TLS certificate and DNS/load-balancer termination for the frontend origin.
+2. External secrets manager / KMS injection (replacing local bind-mounted files and `.env` templates).
+3. Approved external SIEM sink, transport authentication, and payload-redaction acceptance.
+4. Approved `URLHAUS_AUTH_KEY` / `THREATFOX_AUTH_KEY` credentials and backend Threat Intelligence workflow integration (if desired).
+5. Approved General Chat LLM provider credentials and privacy/DPA sign-off.
+6. Encrypted automated off-host backup scheduling, restore drill sign-off, and formal data-retention compliance review.
+7. Centralized log aggregation, alerting thresholds, and on-call incident escalation (see `docs/security/07-incident-response-playbook.md`).
+8. Host-level firewall/egress controls, container image signing/SBOM attestation, and vulnerability scanning gates (CI Trivy).
+
