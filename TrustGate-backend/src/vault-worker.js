@@ -68,12 +68,15 @@ async function scanFile(file, execute, env, processOptions, platform) {
   try {
     const { stdout } = await execute(env.TRUSTGATE_CLAMSCAN || "clamscan",
       ["--no-summary", "--alert-exceeds-max", file], options);
-    if (stdout.split(/\r?\n/).some(line => line.trim() === `${file}: OK`)) return true;
+    const lines = stdout.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+    const hasDetection = lines.some(line => line.startsWith(`${file}: `) && line.endsWith(" FOUND"));
+    if (!hasDetection && lines.some(line => line === `${file}: OK`)) return true;
   } catch (error) {
     if (error.code === 1 && !error.killed && !error.signal) {
       const prefix = `${file}: `;
-      const incomplete = error.stdout?.split(/\r?\n/).some(line =>
-        line.startsWith(prefix) && /^Heuristics\.Limits\.Exceeded(?:\.\S+)? FOUND$/.test(line.slice(prefix.length).trim())
+      const lines = (error.stdout ?? "").split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+      const incomplete = lines.some(line =>
+        line.startsWith(prefix) && /^Heuristics\.Limits\.Exceeded(?:\.\S+)? FOUND$/.test(line.slice(prefix.length))
       );
       if (!incomplete) return false;
     }
