@@ -1,4 +1,5 @@
 import { generateAnswer as localAnswer } from "./answer.js";
+import { readProviderJson } from "./provider-response.js";
 
 export const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite";
 const endpoint = "https://generativelanguage.googleapis.com/v1beta/interactions";
@@ -59,10 +60,13 @@ function createGeminiTextClient({
     } catch {
       throw new Error("Could not reach Gemini.");
     }
-    if (!response.ok) throw providerError(response.status);
+    if (!response.ok) {
+      await response.body?.cancel().catch(() => {});
+      throw providerError(response.status);
+    }
     let body;
     try {
-      body = await response.json();
+      body = await readProviderJson(response);
     } catch {
       throw providerError();
     }

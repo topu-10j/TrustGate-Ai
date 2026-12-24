@@ -5,6 +5,7 @@ import { deploymentConfig } from "./deployment.js";
 import { createPostgresRateLimiter, httpOptions, trustedProxyAddresses } from "./api-security.js";
 import { verifyRuntimePrivileges, withMigrationLock } from "./database-hardening.js";
 import { configuredModelOrchestrator } from "./model-orchestrator.js";
+import { configuredGeneralChatProvider } from "./general-chat-provider.js";
 
 const port = Number(process.env.PORT ?? 3000);
 if (!Number.isInteger(port) || port < 1 || port > 65535) {
@@ -36,6 +37,16 @@ if ((geminiMode || openaiMode || integrated) && !postgresMode) {
 if ((loginMode && postgresMode) || (geminiMode && openaiMode)) {
   console.error("Choose one login mode and one answer provider.");
   process.exit(1);
+}
+if (!migrate) {
+  try {
+    options.generateGeneral = configuredGeneralChatProvider(process.env, {
+      integrated: integrated && postgresMode, legacyProvider: geminiMode || openaiMode
+    });
+  } catch (error) {
+    console.error(error.message);
+    process.exit(1);
+  }
 }
 let pool;
 const tenantPools = [];
