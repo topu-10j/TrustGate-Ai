@@ -124,3 +124,9 @@ Independent of the projections, the rebuilt network-disabled backend verified th
 | **Total** | **382** | **6** | **4** |
 
 **Release recommendation.** Keep PR #22 in draft. Preserve the current approved artifacts and mandatory thresholds. This work does not support a Document/RAG model release or close Check #27. Obtain independently authored and adjudicated source-level inputs that include indirect suggestions and realistic benign quotations. Evaluate a separate artifact on frozen source groups and demonstrate the real grounded provider flow, including clean source citation, revocation, and history permission changes, before release.
+
+## Resumed Phase 3.1 verification
+
+Preserved WIP commit `ac85ee4` and reviewed the unfinished deterministic Vault pass. The pass completed mandatory model windows before supplementary scanning, but only checked listed instruction threats. An explicit scanner BLOCK without threat metadata could therefore reach indexing. Vault now uses the same withholding predicate as retrieval and defers that case. The regression checks an explicit BLOCK, instruction WARN, scanner error, mandatory model outage, and clean clearance.
+
+The resumed run passed all 163 Python security tests and 46 targeted backend tests covering Enterprise Chat, model orchestration, Vault scheduling and backend security fixes. The frozen cohort again produced 15 passes and three misses (I03, D03 and R03), with zero benign false positives and all six original instruction examples detected. Resumed totals are 224 PASS and 3 FAIL, with the four release blockers listed above still open. Earlier Docker, contract and full-suite evidence above was retained without rerunning the infrastructure audit.

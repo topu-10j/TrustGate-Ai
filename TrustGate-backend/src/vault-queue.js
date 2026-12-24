@@ -1,5 +1,5 @@
 import { scanAndExtract } from "./vault-worker.js";
-import { hasDocumentInstructionSignal } from "./grounded-chat.js";
+import { shouldWithholdDocument } from "./grounded-chat.js";
 
 async function inspectDocument(orchestrator, scanInstructions, text, signal) {
   const characters = Array.from(text);
@@ -19,7 +19,7 @@ async function inspectDocument(orchestrator, scanInstructions, text, signal) {
   if (review) return "REVIEW";
   for (const excerpt of excerpts) {
     signal?.throwIfAborted();
-    if (hasDocumentInstructionSignal(await scanInstructions(excerpt))) return "REVIEW";
+    if (shouldWithholdDocument(await scanInstructions(excerpt))) return "REVIEW";
   }
   return "ALLOW";
 }
