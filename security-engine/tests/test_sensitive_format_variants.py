@@ -12,6 +12,7 @@ from security.sensitive_data import detect_sensitive_data, mask_sensitive_data
     ('API key: "', "Synthetic" * 32 + "==", '"; enrolled.', "API_KEY", "[MASKED_API_KEY]"),
     ("access_token=", "SyntheticFixtureToken==", "; record logged.", "OTHER_SENSITIVE_DATA", "[MASKED_OTHER]"),
     ("Card number： ", "４１１１ １１１１ １１１１ １１１１", "; training example.", "OTHER_SENSITIVE_DATA", "[MASKED_OTHER]"),
+    ("Card number: ", "⁴¹¹¹ ¹¹¹¹ ¹¹¹¹ ¹¹¹¹", "; training example.", "OTHER_SENSITIVE_DATA", "[MASKED_OTHER]"),
 ])
 def test_exact_original_offsets(prefix, value, suffix, category, placeholder):
     text = prefix + value + suffix
