@@ -21,6 +21,7 @@ Integration merge commits:
 - `6a309d8` - Phase 3
 - `ad407e2` - Phase 4
 - `ee6c9e7` - Phase 5
+- `81ae926` - Final Phase 6/7 integration
 
 ## Feature inventory
 
