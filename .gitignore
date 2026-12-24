@@ -20,3 +20,7 @@ deploy/model-certs/
 deploy/model-secrets/
 deploy/model-trust/
 deploy/db-certs/
+/ci-reports/
+/ci-images/
+/ci-cache/
+*.egg-info/
