@@ -1,4 +1,4 @@
-const migrationVersion = 30;
+const migrationVersion = 31;
 
 export async function verifyRuntimePrivileges(pool) {
   const { rows: [role] } = await pool.query(`
