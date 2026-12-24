@@ -4,7 +4,7 @@ from __future__ import annotations
 import hmac
 import os
 from fastapi import FastAPI, HTTPException, Header
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 from typing import Optional
 
 from service import check_indicator, feed_health, refresh_all
@@ -22,6 +22,7 @@ def verify_key(x_api_key: Optional[str] = Header(default=None)):
 
 
 class IndicatorQuery(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     value: str = Field(min_length=1, max_length=2048)
 
 
