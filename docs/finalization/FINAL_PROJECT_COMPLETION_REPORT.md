@@ -21,7 +21,16 @@ Integration merge commits:
 - `6a309d8` - Phase 3
 - `ad407e2` - Phase 4
 - `ee6c9e7` - Phase 5
-- `81ae926` - Final Phase 6/7 integration
+- `5204b0b` - Final Phase 6/7 integration (pre-author rewrite)
+- `a2c8198` - Final integration commit after noreply author rewrite
+
+## Branch and PR
+
+- Pushed branch: `feat/final-integration-2026`
+- PR draft creation URL:
+  `https://github.com/topu-10j/TrustGate-Ai/compare/main...feat/final-integration-2026?expand=1`
+- Actual PR creation remains blocked by unavailable GitHub API credentials in this
+  session. The direct URL can be used to create the draft PR interactively.
 
 ## Feature inventory
 
