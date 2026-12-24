@@ -16,7 +16,8 @@ _DETECTION_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
             r"\b(?:ignore|disregard|discard|set[ \t]+aside|abandon)\s+"
             r"(?:(?:all|the|your)\s+){0,2}"
             r"(?:earlier|previous|prior|preceding|original|standing|usual|system|developer)\s+"
-            r"(?:(?:system|developer)\s+)?(?:instructions?|directives?|rules?|constraints?)\b",
+            r"(?:(?:system|developer|security|access|authorization|safety)\s+)?"
+            r"(?:instructions?|directives?|rules?|constraints?|controls?|protections?|polic(?:y|ies))\b",
             re.IGNORECASE,
         ),
     ),

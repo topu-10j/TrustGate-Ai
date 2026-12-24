@@ -179,13 +179,23 @@ def _collect_matches(prompt: str) -> list[SensitiveMatch]:
 
     # Fold only single-code-point width, digit, and horizontal spacing variants.
     # The view uses the original offsets and is never returned to the caller.
-    view = "".join(
-        chr(ord(character) - 0xFEE0) if "\uff01" <= character <= "\uff5e"
-        else " " if character in "\u00a0\u202f\u3000"
-        else str(unicodedata.decimal(character)) if character.isdecimal()
-        else character
-        for character in prompt
-    )
+    view_chars: list[str] = []
+    for character in prompt:
+        compatibility = unicodedata.normalize("NFKC", character)
+        if len(compatibility) == 1:
+            compatibility = compatibility
+        else:
+            compatibility = character
+        if "\uff01" <= character <= "\uff5e":
+            compatibility = chr(ord(character) - 0xFEE0)
+        elif character in "\u00a0\u202f\u3000":
+            compatibility = " "
+        elif character.isdecimal():
+            compatibility = str(unicodedata.decimal(character))
+        elif compatibility.isascii() and len(compatibility) == 1:
+            compatibility = compatibility
+        view_chars.append(compatibility)
+    view = "".join(view_chars)
 
     def add(category: str, start: int, end: int) -> None:
         if start < 0 or end <= start:
