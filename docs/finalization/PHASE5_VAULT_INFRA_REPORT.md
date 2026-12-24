@@ -3,8 +3,8 @@
 - **Branch:** `feat/phase5-vault-infrastructure`
 - **Base commit (`origin/main`):** `169d9c9`
 - **Worktree:** `.phase5-worktree` (isolated; existing worktrees, branches, containers, and volumes left untouched)
-- **Implementation commit SHA:** Recorded in PR / final delivery update
-- **Draft PR URL:** Recorded after opening draft PR targeting `main`
+- **Implementation commit SHA:** `951a0b95e86a81e688b3e5a6ea134562facc0ba6`
+- **Draft PR URL:** https://github.com/topu-10j/TrustGate-Ai/pull/24
 
 ---
 
@@ -135,4 +135,5 @@
 
 - **Branch:** `feat/phase5-vault-infrastructure`
 - **Target:** `main` (DRAFT PR — do **not** merge; Phase 6 not started)
-- **Commit SHA / PR URL:** Supplied upon push and PR creation (reported in the completion message).
+- **Implementation Commit SHA:** `951a0b95e86a81e688b3e5a6ea134562facc0ba6`
+- **Draft PR URL:** https://github.com/topu-10j/TrustGate-Ai/pull/24
