@@ -1,0 +1,9 @@
+title = "TrustGate synthetic fixture allowlist"
+
+[allowlist]
+description = "Narrow exceptions for explicitly synthetic data and private-key detector fixtures"
+paths = [
+  '''(?i)(^|/)security-engine/dlp/data/dlp_(train|val)\.jsonl$''',
+  '''(?i)(^|/)security-engine/tests/test_security\.py$''',
+  '''(?i)(^|/)security-engine/dlp/train_dlp\.py$'''
+]

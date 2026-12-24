@@ -10,7 +10,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /opt/model
 RUN addgroup --system app && adduser --system --ingroup app app
-RUN pip install --no-cache-dir \
+RUN apt-get update && apt-get upgrade -y && apt-get clean && rm -rf /var/lib/apt/lists/* \
+ && pip install --no-cache-dir \
     'fastapi>=0.115.0' \
     'jsonschema>=4.23.0' \
     'numpy>=2.0.0' \

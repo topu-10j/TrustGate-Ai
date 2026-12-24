@@ -92,6 +92,23 @@ The three reported Python build-tool findings were removed from the runtime.
 The remaining 53 findings are reported by Trivy with no fixed package version.
 No CRITICAL finding was reported. The strict security gate remains active.
 
+## GitHub CI remediation
+
+The hosted container failures were confirmed to be Trivy policy failures rather
+than Docker build or image-start failures. The frontend image is now 0 findings
+after upgrading Axios and moving to the pinned Nginx 1.29 Alpine runtime with
+an `apk upgrade --no-cache` step.
+
+The backend uses a Node 24 Trixie slim runtime and a separate Python 3.12
+multi-stage venv. It now installs `pypdf 7.2.0` and production-only Node
+dependencies without shipping npm tooling. The remaining backend critical
+finding is a Debian `libxml2` CVE with no fixed package version in the current
+Trixie repositories.
+
+Gitleaks failures were synthetic-fixture findings. The repository now has a
+narrow path allowlist for the DLP synthetic JSONL datasets and private-key
+detector test fixture. Local snapshot Gitleaks reports zero leaks.
+
 ## External blockers
 
 - Real approved DLP replacement or accepted operational DLP policy.

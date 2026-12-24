@@ -43,8 +43,10 @@ def main():
                 "-e", "GIT_CONFIG_COUNT=1", "-e", "GIT_CONFIG_KEY_0=safe.directory",
                 "-e", "GIT_CONFIG_VALUE_0=/repo",
                 "--mount", f"type=bind,source={source.as_posix()},target=/repo,readonly",
+                "--mount", f"type=bind,source={(ROOT / '.gitleaks.toml').as_posix()},target=/config/gitleaks.toml,readonly",
                 TOOLS["gitleaks"], "git" if args.mode == "history" else "dir", "/repo",
                 "--redact=100", "--no-banner", "--report-format=json", "--report-path=/reports/" + report.name,
+                "--config=/config/gitleaks.toml",
             ])
         else:
             mount_source = snapshot if args.mode == "dependencies" else args.image_tar.resolve().parent
