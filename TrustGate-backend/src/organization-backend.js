@@ -12,6 +12,8 @@ import { clientAddress, requestGroup, securityHeaders } from "./api-security.js"
 import { createModelActivity } from "./postgres-model-activity.js";
 import { retentionPolicy } from "./retention.js";
 import { strongPasswordPolicy } from "./password-policy.js";
+import { connector, createIndicatorLookup } from "./security-connectors.js";
+import { migrateSiem } from "./postgres-siem.js";
 
 export async function organizationBackend(pool, { organization, network, integrated, embed, migrate = false, orchestrator,
   passwordPolicy = strongPasswordPolicy }) {
@@ -28,9 +30,20 @@ export async function organizationBackend(pool, { organization, network, integra
   const accessAdmin = await createPostgresAccessAdmin(pool, flags);
   const mfa = await createPostgresMfa(pool, flags);
   const modelActivity = migrate || orchestrator ? await createModelActivity(pool, { migrate }) : undefined;
+  if (migrate && integrated) {
+    await pool.query(`
+      ALTER TABLE trustgate_incidents DROP CONSTRAINT IF EXISTS trustgate_incidents_type_check;
+      ALTER TABLE trustgate_incidents ADD CONSTRAINT trustgate_incidents_type_check
+        CHECK (type IN ('PROMPT_BLOCKED','FILE_REJECTED','CHAT_COOLDOWN','THREAT_INDICATOR_MATCH'));
+    `);
+    await migrateSiem(pool);
+  }
+  const intelligenceEndpoint = !migrate && connector(process.env, "TRUSTGATE_THREAT_INTEL");
+  if (!migrate) connector(process.env, "TRUSTGATE_SIEM");
   if (migrate) await recordMigration(pool);
   return {
     organization, sessionStore, audit, vault, knowledge, history, accessAdmin, mfa, modelActivity, orchestrator,
+    indicatorLookup: intelligenceEndpoint ? createIndicatorLookup(intelligenceEndpoint) : undefined,
     authenticate: createPostgresAuthenticator(pool, flags), accountSource: "postgres"
   };
 }
