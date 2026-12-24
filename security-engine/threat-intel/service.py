@@ -85,7 +85,7 @@ def fetch_urlhaus() -> list[dict]:
     auth_key = os.environ.get("URLHAUS_AUTH_KEY", "")
     if not auth_key:
         log.warning("URLhaus skipped: URLHAUS_AUTH_KEY not set")
-        return []
+        raise RuntimeError("Feed credentials unavailable")
     indicators = []
     try:
         req = urllib.request.Request(
@@ -108,7 +108,7 @@ def fetch_urlhaus() -> list[dict]:
                 })
     except Exception as exc:
         log.error("URLhaus fetch failed: %s", type(exc).__name__)
-        return []
+        raise RuntimeError("Feed fetch unavailable") from None
     log.info("URLhaus: %d indicators fetched", len(indicators))
     return indicators
 
@@ -118,7 +118,7 @@ def fetch_threatfox() -> list[dict]:
     auth_key = os.environ.get("THREATFOX_AUTH_KEY", "")
     if not auth_key:
         log.warning("ThreatFox skipped: THREATFOX_AUTH_KEY not set")
-        return []
+        raise RuntimeError("Feed credentials unavailable")
     indicators = []
     try:
         payload = json.dumps({"query": "get_iocs", "days": 1}).encode()
@@ -147,7 +147,7 @@ def fetch_threatfox() -> list[dict]:
             })
     except Exception as exc:
         log.error("ThreatFox fetch failed: %s", type(exc).__name__)
-        return []
+        raise RuntimeError("Feed fetch unavailable") from None
     log.info("ThreatFox: %d indicators fetched", len(indicators))
     return indicators
 
