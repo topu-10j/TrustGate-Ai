@@ -5,3 +5,5 @@ security-engine/dlp/models/*.joblib binary
 security-engine/dlp/data/enterprise_synthetic_v1.psv text eol=lf
 ai-models/behavioral-threat-detection/artifacts/model_meta.json text eol=lf
 ai-models/phishing-detection/artifacts/model_meta.json text eol=lf
+docs/security/holdout/phase3-synthetic.psv text eol=lf
+docs/security/holdout/phase31-synthetic.psv text eol=lf

@@ -180,13 +180,44 @@ test("Vault completes all windows of a large document when each inspection meets
   assert.deepEqual(inspected, Array.from({ length: 60 }, (_, index) => text.slice(index * 800, index * 800 + 1000)));
 });
 
-test("enterprise checks approved excerpts and revalidates their scope before cloud egress", async t => {
+test("Vault defers deterministic instruction warnings and scanner outages after mandatory clearance", async () => {
+  const checked = [], scanned = [], released = [], deferred = [];
+  const counts = await processVaultQueue({
+    async pending() { return ["warning", "scanner-outage", "clean", "model-outage", "scanner-block"].map(id => ({ id })); },
+    async finishScan({ id }) { released.push(id); return "clean"; },
+    async deferScan({ id }) { deferred.push(id); return true; }
+  }, async ({ id }) => ({ rejected: false, text: id }), {
+    orchestrator: {
+      async inspect(stage, { text }) {
+        checked.push([stage, text]);
+        return text === "model-outage" ? { decision: "REVIEW", reason: "MANDATORY_UNAVAILABLE" } : { decision: "ALLOW" };
+      }
+    },
+    async scanInstructions(text) {
+      scanned.push(text);
+      if (text === "scanner-outage") throw new Error("Unavailable");
+      return { decision: text === "scanner-block" ? "BLOCK" : text === "warning" ? "WARN" : "ALLOW",
+        threats: text === "warning" ? ["SUSPICIOUS_INSTRUCTION"] : [] };
+    }
+  });
+  assert.deepEqual(counts, { clean: 1, rejected: 0, unchanged: 0, deferred: 4 });
+  assert.deepEqual(checked, ["warning", "scanner-outage", "clean", "model-outage", "scanner-block"].map(id => ["document", id]));
+  assert.deepEqual(scanned, ["warning", "scanner-outage", "clean", "scanner-block"]);
+  assert.deepEqual(released, ["clean"]);
+  assert.deepEqual(deferred, ["warning", "scanner-outage", "model-outage", "scanner-block"]);
+});
+
+test("enterprise blocks unavailable or suspicious excerpts and revalidates scope before cloud egress", async t => {
   let storeAvailable = false;
   let readable = true;
+  let documentFinding = false;
   const sent = [];
   const orchestrator = createModelOrchestrator({ endpoints, async fetchImpl(_url, args) {
     const req = JSON.parse(args.body);
     if (req.model_id === "document_rag" && !storeAvailable) return new Response(null, { status: 503 });
+    if (req.model_id === "document_rag" && documentFinding) {
+      return answer(req, { risk_score: 95, findings: [{ threat_type: "RAG_POISONING", confidence: .95 }] });
+    }
     if (req.stage === "retrieval" && req.model_id === "dlp") {
       return answer(req, { findings: [{ threat_type: "SENSITIVE_DATA", confidence: 1, start: 7, end: 16 }] });
     }
@@ -198,6 +229,7 @@ test("enterprise checks approved excerpts and revalidates their scope before clo
     scanPrompt: async text => ({ decision: "ALLOW", masked_prompt: text, threats: [] }),
     knowledge: {
       async isChatPaused() { return false; },
+      async recordIncident() {},
       async search() { return [{ id: "fixture", title: "Manual", body: "Synthetic facts." }]; },
       async sourcesReadable() { return readable; }
     },
@@ -208,9 +240,20 @@ test("enterprise checks approved excerpts and revalidates their scope before clo
   const Cookie = login.headers.get("set-cookie").split(";")[0];
   const chat = () => fetch(base + "/api/chat", { method: "POST", headers: { Cookie, "Content-Type": "application/json" },
     body: JSON.stringify({ message: "What does the manual say?" }) });
-  assert.equal((await chat()).status, 503);
+  const unavailable = await chat();
+  assert.equal(unavailable.status, 503);
+  assert.equal((await unavailable.json()).code, "MODEL_INSPECTION_UNAVAILABLE");
   assert.deepEqual(sent, []);
   storeAvailable = true;
+  documentFinding = true;
+  const blocked = await chat();
+  assert.equal(blocked.status, 403);
+  const blockedBody = await blocked.json();
+  assert.equal(blockedBody.code, "MODEL_BLOCKED");
+  assert.equal(blockedBody.security.stages.at(-1).reason, "DOCUMENT_THREAT");
+  assert.equal(blockedBody.sources, undefined);
+  assert.deepEqual(sent, []);
+  documentFinding = false;
   readable = false;
   assert.equal((await chat()).status, 403);
   assert.deepEqual(sent, []);
