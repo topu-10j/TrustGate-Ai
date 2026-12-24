@@ -1,6 +1,7 @@
 FROM python:3.12-slim
 
 WORKDIR /app
+RUN addgroup --system app && adduser --system --ingroup app app
 
 RUN pip install --no-cache-dir \
     'fastapi>=0.115.0' \
@@ -9,6 +10,8 @@ RUN pip install --no-cache-dir \
     'psycopg2-binary>=2.9.9'
 
 COPY service.py api.py schema.sql ./
+RUN chown -R app:app /app
+USER app
 
 EXPOSE 8080
 
