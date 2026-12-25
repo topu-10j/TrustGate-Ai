@@ -1,11 +1,9 @@
-FROM node:22-trixie-slim
+FROM node:22-alpine3.23@sha256:6868d4695b947ee120bffaa463fecd68cde370d7bfec92955e7c8ac576b4f475
 
 ARG WITH_EMBEDDINGS=0
 
-RUN apt-get update \
- && apt-get upgrade -y \
- && apt-get install -y --no-install-recommends python3 python3-venv clamav \
- && rm -rf /var/lib/apt/lists/*
+RUN apk upgrade --no-cache \
+ && apk add --no-cache python3 py3-pip clamav clamav-scanner
 
 WORKDIR /app
 
