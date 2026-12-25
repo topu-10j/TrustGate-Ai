@@ -298,7 +298,7 @@ services:
         install -o app -g app -m 0600 /run/model-source/tls.key /run/model-tls/tls.key
         install -o app -g app -m 0600 /run/model-source/tls.crt /run/model-tls/tls.crt
         install -o app -g app -m 0600 /run/model-source/api-key /run/model-secrets/api-key
-        exec runuser -u app -- python scripts/run_api.py
+        exec su-exec app:app python scripts/run_api.py
     restart: unless-stopped
     logging: *default-logging
     security_opt: ["no-new-privileges:true"]
@@ -345,7 +345,7 @@ services:
         install -o app -g app -m 0600 /run/model-source/tls.key /run/model-tls/tls.key
         install -o app -g app -m 0600 /run/model-source/tls.crt /run/model-tls/tls.crt
         install -o app -g app -m 0600 /run/model-source/api-key /run/model-secrets/api-key
-        exec runuser -u app -- python scripts/run_api.py
+        exec su-exec app:app python scripts/run_api.py
     restart: unless-stopped
     logging: *default-logging
     security_opt: ["no-new-privileges:true"]
