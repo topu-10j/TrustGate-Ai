@@ -82,6 +82,15 @@ _BANGLADESHI_PHONE_PATTERN = re.compile(
     r"(?<!\d)(?:\+?8801|01)[3-9]\d{8}(?!\d)"
 )
 
+# Recognize the same Bangladesh mobile numbering plan with separators between
+# groups. The surrounding label is intentionally irrelevant: a valid phone
+# number in a project, ticket, or invoice field must not disappear because a
+# nearby identifier label was mistaken for a phone-context exclusion.
+_FORMATTED_BANGLADESHI_PHONE_PATTERN = re.compile(
+    r"(?<!\d)(?:\+?880[\s().-]*1[3-9]|01[3-9])"
+    r"(?:[\s().-]*\d){8}(?!\d)"
+)
+
 # Grouped variants require an explicit contact field. Preserve the established
 # behavior for contiguous Bangladesh numbers outside a labelled field.
 _LABELLED_PHONE_PATTERN = re.compile(
@@ -236,6 +245,9 @@ def _collect_matches(prompt: str) -> list[SensitiveMatch]:
         add("EMAIL", match.start(), match.end())
 
     for match in _BANGLADESHI_PHONE_PATTERN.finditer(view):
+        add("PHONE", match.start(), match.end())
+
+    for match in _FORMATTED_BANGLADESHI_PHONE_PATTERN.finditer(view):
         add("PHONE", match.start(), match.end())
 
     for match in _LABELLED_PHONE_PATTERN.finditer(view):
