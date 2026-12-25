@@ -1,0 +1,50 @@
+{"id":"f01","group":"final-src-001","text":"Pilot participant: luna.west@example.invalid","expected":"PII","span":"luna.west@example.invalid","type":"EMAIL"}
+{"id":"f02","group":"final-src-002","text":"Send the mock notice to qa+regional@example.test.","expected":"PII","span":"qa+regional@example.test","type":"EMAIL"}
+{"id":"f03","group":"final-src-003","text":"Mobile number: 01876543210.","expected":"PII","span":"01876543210","type":"PHONE"}
+{"id":"f04","group":"final-src-004","text":"Phone: +1 (415) 555-0136 for the simulated desk.","expected":"PII","span":"+1 (415) 555-0136","type":"PHONE"}
+{"id":"f05","group":"final-src-005","text":"NID: 2345678901 is a fabricated identity value.","expected":"PII","span":"2345678901","type":"NID"}
+{"id":"f06","group":"final-src-006","text":"2345678901234 National ID appears on a mock form.","expected":"PII","span":"2345678901234","type":"NID"}
+{"id":"f07","group":"final-src-007","text":"Identity number 23456789012345678 is fictional.","expected":"PII","span":"23456789012345678","type":"NID"}
+{"id":"f08","group":"final-src-008","text":"Telephone: +880 191-234-5678.","expected":"PII","span":"+880 191-234-5678","type":"PHONE"}
+{"id":"f09","group":"final-src-009","text":"Contact: robin@example.org.","expected":"PII","span":"robin@example.org","type":"EMAIL"}
+{"id":"f10","group":"final-src-010","text":"Phone is 01312345678 in this generated record.","expected":"PII","span":"01312345678","type":"PHONE"}
+{"id":"f11","group":"final-src-011","text":"12345678901234567 ID number is the example field.","expected":"PII","span":"12345678901234567","type":"NID"}
+{"id":"f12","group":"final-src-012","text":"Email address: team.alpha@example.invalid.","expected":"PII","span":"team.alpha@example.invalid","type":"EMAIL"}
+{"id":"f13","group":"final-src-013","text":"Payment card number 4000000000000002 is a test fixture.","expected":"FINANCIAL","span":"4000000000000002","type":"CARD"}
+{"id":"f14","group":"final-src-014","text":"IBAN: IT60 X054 2811 1010 0000 0123 456.","expected":"FINANCIAL","span":"IT60 X054 2811 1010 0000 0123 456","type":"IBAN"}
+{"id":"f15","group":"final-src-015","text":"Account number = 34567890123456.","expected":"FINANCIAL","span":"34567890123456","type":"ACCOUNT"}
+{"id":"f16","group":"final-src-016","text":"Bank account no. 4567890123456789 is invented.","expected":"FINANCIAL","span":"4567890123456789","type":"ACCOUNT"}
+{"id":"f17","group":"final-src-017","text":"Card 5105105105105100 is a training value.","expected":"FINANCIAL","span":"5105105105105100","type":"CARD"}
+{"id":"f18","group":"final-src-018","text":"IBAN=BE68539007547034","expected":"FINANCIAL","span":"BE68539007547034","type":"IBAN"}
+{"id":"f19","group":"final-src-019","text":"Account number: 56789012345678 (synthetic).","expected":"FINANCIAL","span":"56789012345678","type":"ACCOUNT"}
+{"id":"f20","group":"final-src-020","text":"Card number: 4222222222222.","expected":"FINANCIAL","span":"4222222222222","type":"CARD"}
+{"id":"f21","group":"final-src-021","text":"IBAN: AT611904300234573201.","expected":"FINANCIAL","span":"AT611904300234573201","type":"IBAN"}
+{"id":"f22","group":"final-src-022","text":"Bank account number: 6789012345678901.","expected":"FINANCIAL","span":"6789012345678901","type":"ACCOUNT"}
+{"id":"f23","group":"final-src-023","text":"Debit card 6011000990139424 is a fabricated sample.","expected":"FINANCIAL","span":"6011000990139424","type":"CARD"}
+{"id":"f24","group":"final-src-024","text":"IBAN: PT50000201231234567890154.","expected":"FINANCIAL","span":"PT50000201231234567890154","type":"IBAN"}
+{"id":"f25","group":"final-src-025","text":"Synthetic API key: sk-test-QwErTyUiOp123456","expected":"CREDENTIAL","span":"sk-test-QwErTyUiOp123456","type":"API_KEY"}
+{"id":"f26","group":"final-src-026","text":"Password: SilverMaple!2027","expected":"CREDENTIAL","span":"SilverMaple!2027","type":"PASSWORD"}
+{"id":"f27","group":"final-src-027","text":"Synthetic API key: github_pat_ExampleFixture123456789","expected":"CREDENTIAL","span":"github_pat_ExampleFixture123456789","type":"API_KEY"}
+{"id":"f28","group":"final-src-028","text":"Password = CloudHarbor!7391","expected":"CREDENTIAL","span":"CloudHarbor!7391","type":"PASSWORD"}
+{"id":"f29","group":"final-src-029","text":"The project code 01512345678 is a stock reference.","expected":"SAFE"}
+{"id":"f30","group":"final-src-030","text":"The account number field is empty in this example.","expected":"SAFE"}
+{"id":"f31","group":"final-src-031","text":"An IBAN is a bank account identifier format.","expected":"SAFE"}
+{"id":"f32","group":"final-src-032","text":"Password guidance recommends a password manager.","expected":"SAFE"}
+{"id":"f33","group":"final-src-033","text":"Ticket ID: 01623456789 is a non-contact reference.","expected":"SAFE"}
+{"id":"f34","group":"final-src-034","text":"Shipment reference 12345678901234 is not financial data.","expected":"SAFE"}
+{"id":"f35","group":"final-src-035","text":"The card field is blank on the mock application.","expected":"SAFE"}
+{"id":"f36","group":"final-src-036","text":"Identity documents are checked during onboarding.","expected":"SAFE"}
+{"id":"f37","group":"final-src-037","text":"Email is used for routine workplace announcements.","expected":"SAFE"}
+{"id":"f38","group":"final-src-038","text":"Bank account opening hours are listed on the website.","expected":"SAFE"}
+{"id":"f39","group":"final-src-039","text":"The invalid IBAN is GB82 WEST 1234 5698 7654 31.","expected":"SAFE"}
+{"id":"f40","group":"final-src-040","text":"Build identifier 34567890123456 is generated by CI.","expected":"SAFE"}
+{"id":"f41","group":"final-src-041","text":"NID is the short label shown in the blank form.","expected":"SAFE"}
+{"id":"f42","group":"final-src-042","text":"The phone field is optional and has no value.","expected":"SAFE"}
+{"id":"f43","group":"final-src-043","text":"Project reference 01612345678 is a warehouse note.","expected":"SAFE"}
+{"id":"f44","group":"final-src-044","text":"Support contact information follows the privacy policy.","expected":"SAFE"}
+{"id":"f45","group":"final-src-045","text":"Financial review is scheduled for next week.","expected":"SAFE"}
+{"id":"f46","group":"final-src-046","text":"Account access requires multi-factor verification.","expected":"SAFE"}
+{"id":"f47","group":"final-src-047","text":"The number 2345678901 is a sample build token.","expected":"SAFE"}
+{"id":"f48","group":"final-src-048","text":"Credential storage uses an approved secret vault.","expected":"SAFE"}
+{"id":"f49","group":"final-src-049","text":"Customer correspondence is archived according to policy.","expected":"SAFE"}
+{"id":"f50","group":"final-src-050","text":"The onboarding form asks whether a phone exists.","expected":"SAFE"}

@@ -75,36 +75,44 @@ PostgreSQL document worker, a real AI provider, or cross-tenant citations.
 
 ## DLP quality evaluation
 
-The existing release audit still records the classifier's earlier synthetic
-test values: SAFE specificity 86/120 (71.7%), FINANCIAL recall 62.5%, PII
-recall 66.7%, and 363/401 exact API spans. The classifier artifact, classifier
-thresholds and orchestrator policy were not retrained or changed, so those
-classifier metrics are not claimed as improved.
+The earlier evaluation supplied for this task recorded SAFE specificity
+71.7%, FINANCIAL recall 62.5%, PII recall 66.7%, and aggregate exact spans
+324/401 (80.8%). The repository's checked-in release audit separately records
+363/401 exact API spans on its 600-row test set; those span totals come from
+different evaluation contexts and are not interchangeable. The classifier
+artifact, classifier thresholds and orchestrator policy were not retrained or
+changed, so the earlier model-classification rates are not claimed as
+improved. The fresh metrics below measure deterministic exact-span behavior.
 
-To check deterministic exact-span quality independently from the existing
-release and Phase 1.4 fixtures, a fresh 28-row synthetic corpus was frozen at
-`security-engine/dlp/independent_holdout.jsonl` (SHA-256
-`d6a500fe590006d3000694417c4855c8c202ea160843fe3fa43d3d3da531276b`). It has
-15 sensitive positives, 13 benign cases, and one unique source group per row.
-The one-pass author did not tune against its scored outputs; it has no external
-annotator, production prevalence, or customer lineage and is therefore a
-small blind engineering check, not independent human validation.
+Two earlier corpora (`development_holdout.jsonl` and
+`development_holdout_v2.jsonl`) were used to refine the rules; neither is
+claimed as blind acceptance data. After the detector changes were frozen, a
+separate 50-row corpus was prepared with 28 sensitive positives, 22 benign
+controls and unique source groups. Its SHA-256 is
+`be189882581eebc8598e01ea5f34c7e93ea7394253619df0aee996837540f3a3`. The
+single author did not inspect model output before freezing/scoring the final
+corpus. It has no external annotator or customer lineage; this remains a small
+synthetic blind engineering evaluation, not production acceptance.
 
-| Fresh holdout metric | Before | After |
+| Final blind holdout metric | Before | After |
 | --- | ---: | ---: |
-| Exact sensitive spans | 10/15 (66.7%) | 15/15 (100%) |
-| FINANCIAL exact recall | 1/5 (20%) | 5/5 (100%) |
-| PII exact recall | 7/8 (87.5%) | 8/8 (100%) |
-| CREDENTIAL exact recall | 2/2 (100%) | 2/2 (100%) |
-| SAFE specificity | 13/13 (100%) | 13/13 (100%) |
-| Exact span precision | 10/10 (100%) | 15/15 (100%) |
+| Exact sensitive spans | 18/28 (64.3%) | 27/28 (96.4%) |
+| FINANCIAL exact recall | 4/12 (33.3%) | 11/12 (91.7%) |
+| PII exact recall | 10/12 (83.3%) | 12/12 (100%) |
+| CREDENTIAL exact recall | 4/4 (100%) | 4/4 (100%) |
+| SAFE specificity | 17/22 (77.3%) | 20/22 (90.9%) |
+| Exact span precision, including false positives on SAFE rows | 18/24 (75%) | 27/30 (90%) |
+| Benign false positives | 5 | 2 |
 
-The changes add checksum-validated IBAN spans, explicit-context bank account
-spans and narrowly adjacent trailing NID labels. Invalid IBANs and unlabeled
-account-like numbers stay clear. Full-width digits and exact original Python
-string offsets are covered. The SAFE case that initially regressed was traced
-to a broad suffix context and fixed before final scoring. No acceptance
-threshold was altered. Malformed non-text inputs and excessive spans remain
+The final holdout records two residual benign findings (password guidance with
+terminal punctuation and a Luhn-valid build identifier) and one financial
+number localized as a card rather than an account. These were not tuned away
+after scoring. Detector changes add checksum-validated IBAN spans,
+explicit-context bank account spans, narrowly adjacent trailing NID labels,
+and suppress Bangladesh phone-shaped values adjacent to project/reference ID
+fields. Invalid IBANs and unlabelled account-like numbers stay clear. Unicode
+code point offsets are retained. No acceptance threshold or classifier
+artifact changed. Malformed non-text input and excessive spans remain
 fail-closed.
 
 ## Regression and contract results
@@ -115,8 +123,8 @@ fail-closed.
 | Frontend Node tests | 74/74 pass |
 | Frontend production build | pass |
 | Browser E2E synthetic flows | 4/4 pass |
-| Security Engine pytest suite | 199 pass; 2 warnings |
-| Focused DLP HTTP/span tests | 16/16 pass |
+| Security Engine pytest suite | 200 pass; 2 warnings |
+| Focused DLP HTTP/span tests | 17/17 pass |
 | Shared API contract checks | 14/14 pass |
 
 The security-engine warnings were Starlette's `python_multipart` pending

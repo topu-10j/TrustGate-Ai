@@ -155,6 +155,7 @@ class DlpInferenceApiTests(unittest.TestCase):
     def test_financial_account_and_valid_iban_have_exact_spans(self):
         cases = (
             ("Synthetic account number: 12345678901234", "12345678901234", "ACCOUNT"),
+            ("Synthetic bank account no. 12345678901234", "12345678901234", "ACCOUNT"),
             ("Synthetic IBAN: DE89 3704 0044 0532 0130 00", "DE89 3704 0044 0532 0130 00", "IBAN"),
         )
         for text, value, kind in cases:
@@ -167,6 +168,9 @@ class DlpInferenceApiTests(unittest.TestCase):
     def test_invalid_iban_and_unlabelled_account_like_number_are_clear(self):
         self.assertEqual(detect_spans("Synthetic IBAN: DE89 3704 0044 0532 0130 01"), [])
         self.assertEqual(detect_spans("Build reference 12345678901234"), [])
+
+    def test_phone_shaped_project_reference_is_not_masked(self):
+        self.assertEqual(detect_spans("Project code 01712345678 is a warehouse reference."), [])
 
     def test_nid_context_before_and_after_unicode_normalized_value(self):
         value = "１２３４５６７８９０"

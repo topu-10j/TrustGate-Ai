@@ -10,7 +10,7 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-CORPUS = ROOT / "independent_holdout.jsonl"
+CORPUS = ROOT / "development_holdout.jsonl"
 TYPE_TO_CLASS = {
     "CARD": "FINANCIAL", "IBAN": "FINANCIAL", "ACCOUNT": "FINANCIAL",
     "EMAIL": "PII", "PHONE": "PII", "NID": "PII",
@@ -28,9 +28,10 @@ def load_detector(path):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--module", type=Path, default=ROOT / "dlp_spans.py")
+    parser.add_argument("--corpus", type=Path, default=CORPUS)
     args = parser.parse_args()
     detector = load_detector(args.module)
-    rows = [json.loads(line) for line in CORPUS.read_text(encoding="utf-8").splitlines()]
+    rows = [json.loads(line) for line in args.corpus.read_text(encoding="utf-8").splitlines()]
     if len({row["id"] for row in rows}) != len(rows) or len({row["group"] for row in rows}) != len(rows):
         raise SystemExit("holdout IDs and groups must be unique")
 
@@ -40,6 +41,7 @@ def main():
     misses = []
     for row in rows:
         findings = detector.detect_spans(row["text"])
+        returned_total += len(findings)
         expected = row["expected"]
         if expected == "SAFE":
             safe_total += 1
@@ -50,7 +52,6 @@ def main():
         counts[expected]["positive"] += 1
         expected_span = (row["text"].index(row["span"]), row["text"].index(row["span"]) + len(row["span"]), row["type"])
         returned = [(item["start"], item["end"], item["type"]) for item in findings]
-        returned_total += len(returned)
         exact_total += 1
         matched = expected_span in returned
         exact_matches += matched

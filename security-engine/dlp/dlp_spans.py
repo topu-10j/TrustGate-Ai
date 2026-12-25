@@ -17,7 +17,7 @@ PASSWORD_RX = re.compile(r"(?i)\b(?:%s)\b[ \t]{0,8}(?P<link>%s)?[ \t]{0,8}(?P<va
 NID_CONTEXT = re.compile(r"(?i)\b(?:%s)\b" % "|".join(re.escape(w) for w in LEX["nid_words"]))
 IBAN_CONTEXT = re.compile(r"(?i)\biban\b")
 ACCOUNT_RX = re.compile(
-    r"(?i)\b(?:bank[ \t]+)?account[ \t]+(?:number|no\.?)\b"
+    r"(?i)\b(?:bank[ \t]+)?account[ \t]+(?:number\b|no\.?(?=[ \t:]))"
     r"[ \t]{0,8}[:=#]?[ \t]{0,8}(?P<number>\d{8,20})(?!\d)"
 )
 
@@ -59,6 +59,15 @@ def _check_phone(m, _text):
     digits = sum(char.isdigit() for char in m.group("number"))
     return 8 <= digits <= 15
 
+def _check_bangladeshi_phone(m, text):
+    context = text[max(0, m.start() - 36):m.start()]
+    reference_field = re.search(
+        r"(?i)\b(?:project|work|order|build|ticket|invoice|shipment)"
+        r"[ \t]+(?:code|id|number|reference)[ \t]*[:=#-]?[ \t]*$",
+        context,
+    )
+    return not reference_field
+
 STOP_WORDS = {"required", "incorrect", "invalid", "expired", "wrong", "correct", "missing", "changed", "protected", "reset"}
 
 def _check_password(m, text):
@@ -78,7 +87,7 @@ PATTERNS = [
         r"[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,})"
         r"(?![A-Za-z0-9_-])"), 0, None),
     ("EMAIL", re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", re.I), 0, None),
-    ("PHONE", re.compile(r"(?<!\d)(?:\+?88)?01[3-9]\d{8}(?!\d)"), 0, None),
+    ("PHONE", re.compile(r"(?<!\d)(?:\+?88)?01[3-9]\d{8}(?!\d)"), 0, _check_bangladeshi_phone),
     ("PHONE", re.compile(
         r"(?i)\b(?:phone|mobile|telephone|tel|contact number)\b[ \t]{0,8}"
         r"(?:is[ \t]{0,8})?[:=]?[ \t]{0,8}"
