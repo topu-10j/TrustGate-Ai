@@ -1,4 +1,4 @@
-FROM python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76
+FROM python:3.12-alpine3.23
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -9,9 +9,9 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONPATH=/opt/model/src
 
 WORKDIR /opt/model
+RUN apk upgrade --no-cache
 RUN addgroup --system app && adduser --system --ingroup app app
-RUN apt-get update && apt-get upgrade -y && apt-get clean && rm -rf /var/lib/apt/lists/* \
- && pip install --no-cache-dir \
+RUN pip install --no-cache-dir \
     'fastapi>=0.115.0' \
     'jsonschema>=4.23.0' \
     'numpy>=2.0.0' \

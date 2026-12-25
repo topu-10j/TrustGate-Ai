@@ -1,7 +1,7 @@
-FROM python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76
+FROM python:3.12-alpine3.23
 
 WORKDIR /app
-RUN apt-get update && apt-get upgrade -y && apt-get clean && rm -rf /var/lib/apt/lists/*
+RUN apk upgrade --no-cache
 
 RUN pip install --no-cache-dir \
     'fastapi>=0.115.0' \

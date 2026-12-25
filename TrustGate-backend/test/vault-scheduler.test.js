@@ -447,7 +447,7 @@ test("ClamAV scan limits defer the document while a confirmed detection is rejec
         if (verdict === "TrustGate.Test") {
             assert.deepEqual(await work, { rejected: true, text: "" });
         } else {
-            await assert.rejects(work, /Nothing was released/);
+            await assert.rejects(work, { code: "VAULT_SCANNER_FAILURE" });
         }
     }
 });
@@ -465,7 +465,7 @@ test("Python exit 2 only rejects a file when the extractor declares it unreadabl
         if (stdout) {
             assert.deepEqual(await work, { rejected: true, text: "" });
         } else {
-            await assert.rejects(work, /remains pending/);
+            await assert.rejects(work, { code: "VAULT_EXTRACTION_FAILURE" });
         }
     }
 });

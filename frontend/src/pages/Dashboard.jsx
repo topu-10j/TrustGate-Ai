@@ -91,7 +91,7 @@ function AdminIncidents() {
       })}</tbody>
     </table></div>
     {!busy && !items.length && !error && <p className="py-5 text-center text-xs text-muted">No incidents currently reported.</p>}
-    <IncidentConfirmModal pendingAction={pendingAction} busy={actionBusy} onCancel={() => setPendingAction(null)} onConfirm={setStatus}/>
+    <IncidentConfirmModal pendingAction={pendingAction} busy={actionBusy} error={error} onCancel={() => { setPendingAction(null); setError(""); }} onConfirm={setStatus}/>
   </section>;
 }
 
@@ -139,7 +139,7 @@ export default function Dashboard() {
   return <div>
     <PageHeader title="Security Overview" description="Overview of backend audit events and security incidents." action={<div className="flex items-center gap-2"><div className="flex items-center gap-2 rounded-xl border border-ui bg-[var(--panel)] px-3 py-2 text-xs text-muted"><span className={`h-2 w-2 rounded-full ${stats ? "bg-emerald-400" : "bg-amber-400"}`}/>{available ? "Backend statistics" : pending ? "Loading audit data…" : "Admin audit view"}</div><button type="button" onClick={refresh} disabled={!canRefresh||pending} aria-label="Refresh dashboard" className="panel-soft rounded-xl p-2 text-muted disabled:opacity-40"><RefreshCw size={14} className={pending?"animate-spin":""}/></button></div>}/>
     {error && <p role="alert" className="mb-4 rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-xs text-red-400">{error} <Link to="/chat" className="underline">Open Secure Chat</Link></p>}
-    {!available && !pending && !error && <p className="mb-4 text-xs text-muted"><Link to="/chat" className="accent-text underline">Sign in with an Admin account</Link> to view audit statistics.</p>}
+    {!available && !pending && !error && <p className="mb-4 text-xs text-muted">Admin or audit permissions are required to view audit statistics. <Link to="/documents" className="accent-text underline">View accessible documents</Link></p>}
     <AdminIncidents/>
     <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       <StatCard label="Total Requests" value={metric(stats, "total_requests", "total")} note="Latest audit decisions · View logs" icon={Activity} tone="blue" to={available?"/logs":undefined}/>
