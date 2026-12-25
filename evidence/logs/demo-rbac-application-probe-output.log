@@ -1,0 +1,8 @@
+application-integration	Run python scripts/ci/application_probe.py	2026-12-25T19:32:43.1742020Z PASS Unauthenticated and underprivileged incident and SSE requests are denied
+application-integration	Run python scripts/ci/application_probe.py	2026-12-25T19:32:43.5660447Z PASS Cross-tenant workspace read is denied; switch invalidates the source session
+application-integration	Run python scripts/ci/application_probe.py	2026-12-25T19:32:43.5858497Z PASS Scoped document retrieval and retained history respect current membership
+application-integration	Run python scripts/ci/application_probe.py	2026-12-25T19:32:43.6003564Z PASS Persisted security incident is delivered over authorized SSE and acknowledged
+application-integration	Run python scripts/ci/application_probe.py	2026-12-25T19:32:43.6085648Z PASS Persisted block events trigger a chat cooldown and incident
+application-integration	Run python scripts/ci/application_probe.py	2026-12-25T19:32:43.6193336Z PASS PostgreSQL rate limiter denies the first request above its account budget
+application-integration	Run python scripts/ci/application_probe.py	2026-12-25T19:32:44.5694776Z PASS Recovery code is consumed once, enrollment revokes old session, and logout invalidates the new session
+application-integration	Run python scripts/ci/application_probe.py	2026-12-25T19:32:44.5695581Z {"passed":7,"failed":0}

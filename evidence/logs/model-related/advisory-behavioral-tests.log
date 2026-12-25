@@ -1,0 +1,197 @@
+advisory-models (behavioral-threat-detection)	Set up job	2026-12-25T19:32:23.4213097Z Current runner version: '2.338.2'
+advisory-models (behavioral-threat-detection)	Set up job	2026-12-25T19:32:23.4235618Z ##[group]Runner Image Provisioner
+advisory-models (behavioral-threat-detection)	Set up job	2026-12-25T19:32:23.4236419Z Hosted Compute Agent
+advisory-models (behavioral-threat-detection)	Set up job	2026-12-25T19:32:23.4236916Z Version: 20261111.635
+advisory-models (behavioral-threat-detection)	Set up job	2026-12-25T19:32:23.4237591Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+advisory-models (behavioral-threat-detection)	Set up job	2026-12-25T19:32:23.4238490Z Build Date: 2026-11-11T01:49:01Z
+advisory-models (behavioral-threat-detection)	Set up job	2026-12-25T19:32:23.4239058Z Worker ID: {01fa57b6-537e-4fac-92f3-0ad046965a12}
+advisory-models (behavioral-threat-detection)	Set up job	2026-12-25T19:32:23.4239786Z Region: westus2
+advisory-models (behavioral-threat-detection)	Set up job	2026-12-25T19:32:23.4240253Z Cloud: Azure
+advisory-models (behavioral-threat-detection)	Set up job	2026-12-25T19:32:23.4240751Z ##[endgroup]
+advisory-models (behavioral-threat-detection)	Set up job	2026-12-25T19:32:23.4241924Z ##[group]Operating System
+advisory-models (behavioral-threat-detection)	Set up job	2026-12-25T19:32:23.4242431Z Ubuntu
+advisory-models (behavioral-threat-detection)	Set up job	2026-12-25T19:32:23.4242984Z 24.04.5
+advisory-models (behavioral-threat-detection)	Set up job	2026-12-25T19:32:23.4243423Z LTS
+advisory-models (behavioral-threat-detection)	Set up job	2026-12-25T19:32:23.4243886Z ##[endgroup]
+advisory-models (behavioral-threat-detection)	Set up job	2026-12-25T19:32:23.4244375Z ##[group]Runner Image
+advisory-models (behavioral-threat-detection)	Set up job	2026-12-25T19:32:23.4244881Z Image: ubuntu-24.04
+advisory-models (behavioral-threat-detection)	Set up job	2026-12-25T19:32:23.4245471Z Version: 20261129.29.1
+advisory-models (behavioral-threat-detection)	Set up job	2026-12-25T19:32:23.4246337Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+advisory-models (behavioral-threat-detection)	Set up job	2026-12-25T19:32:23.4247931Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+advisory-models (behavioral-threat-detection)	Set up job	2026-12-25T19:32:23.4248762Z ##[endgroup]
+advisory-models (behavioral-threat-detection)	Set up job	2026-12-25T19:32:23.4250100Z ##[group]GITHUB_TOKEN Permissions
+advisory-models (behavioral-threat-detection)	Set up job	2026-12-25T19:32:23.4251687Z Contents: read
+advisory-models (behavioral-threat-detection)	Set up job	2026-12-25T19:32:23.4252286Z Metadata: read
+advisory-models (behavioral-threat-detection)	Set up job	2026-12-25T19:32:23.4252793Z ##[endgroup]
+advisory-models (behavioral-threat-detection)	Set up job	2026-12-25T19:32:23.4254918Z Secret source: Actions
+advisory-models (behavioral-threat-detection)	Set up job	2026-12-25T19:32:23.4255718Z Cache mode: write
+advisory-models (behavioral-threat-detection)	Set up job	2026-12-25T19:32:23.4256505Z Prepare workflow directory
+advisory-models (behavioral-threat-detection)	Set up job	2026-12-25T19:32:23.4575537Z Prepare all required actions
+advisory-models (behavioral-threat-detection)	Set up job	2026-12-25T19:32:23.4654892Z Getting action download info
+advisory-models (behavioral-threat-detection)	Set up job	2026-12-25T19:32:23.8580559Z Download action repository 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+advisory-models (behavioral-threat-detection)	Set up job	2026-12-25T19:32:24.0010345Z Download action repository 'actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+advisory-models (behavioral-threat-detection)	Set up job	2026-12-25T19:32:24.2073329Z Complete job name: advisory-models (behavioral-threat-detection)
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.2822563Z ##[group]Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.2823386Z with:
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.2823744Z   persist-credentials: false
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.2824175Z   repository: topu-10j/TrustGate-Ai
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.2827115Z   token: ***
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.2827476Z   ssh-strict: true
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.2827970Z   ssh-user: git
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.2828313Z   clean: true
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.2828674Z   sparse-checkout-cone-mode: true
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.2829088Z   fetch-depth: 1
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.2829433Z   fetch-tags: false
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.2829790Z   show-progress: true
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.2830151Z   lfs: false
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.2830480Z   submodules: false
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.2830838Z   set-safe-directory: true
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.2831237Z   allow-unsafe-pr-checkout: false
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.2831786Z ##[endgroup]
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.7696949Z Syncing repository: topu-10j/TrustGate-Ai
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.7698789Z ##[group]Getting Git version info
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.7699480Z Working directory is '/home/runner/work/TrustGate-Ai/TrustGate-Ai'
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.7700387Z [command]/usr/bin/git version
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.7781608Z git version 2.56.1
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.7798493Z ##[endgroup]
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.7810526Z Temporarily overriding HOME='/home/runner/work/_temp/2420f793-7efa-4a5f-b3dd-fac1241cce4b' before making global git config changes
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.7812144Z Adding repository directory to the temporary git global config as a safe directory
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.7814599Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/TrustGate-Ai/TrustGate-Ai
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.7877532Z Deleting the contents of '/home/runner/work/TrustGate-Ai/TrustGate-Ai'
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.7884106Z ##[group]Initializing the repository
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.7885895Z [command]/usr/bin/git init /home/runner/work/TrustGate-Ai/TrustGate-Ai
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.8737353Z hint: Using 'master' as the name for the initial branch. This default branch name
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.8738889Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.8739645Z hint: to use in all of your new repositories, which will suppress this warning,
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.8740267Z hint: call:
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.8740763Z hint:
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.8741375Z hint: 	git config --global init.defaultBranch <name>
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.8741876Z hint:
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.8742335Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.8743349Z hint: 'development'. The just-created branch can be renamed via this command:
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.8744219Z hint:
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.8744747Z hint: 	git branch -m <name>
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.8745389Z hint:
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.8746251Z hint: Disable this message with "git config set advice.defaultBranchName false"
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.8747525Z Initialized empty Git repository in /home/runner/work/TrustGate-Ai/TrustGate-Ai/.git/
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.8753775Z [command]/usr/bin/git remote add origin https://github.com/topu-10j/TrustGate-Ai
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.8811959Z ##[endgroup]
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.8812611Z ##[group]Disabling automatic garbage collection
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.8815472Z [command]/usr/bin/git config --local gc.auto 0
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.8852496Z ##[endgroup]
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.8853130Z ##[group]Setting up auth
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.8858315Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.8897235Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.9239341Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.9276833Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.9490088Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.9529301Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.9740327Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.9784977Z ##[endgroup]
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.9796043Z ##[group]Fetching the repository
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.9798298Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +b0929878bdea391c26c515c455b3862b8254140d:refs/remotes/origin/fix/infra-pg-model-remediation
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.3952440Z From https://github.com/topu-10j/TrustGate-Ai
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.3954915Z  * [new ref]         b0929878bdea391c26c515c455b3862b8254140d -> origin/fix/infra-pg-model-remediation
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.3960118Z ##[endgroup]
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.3961853Z ##[group]Determining the checkout info
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.3963669Z ##[endgroup]
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.3965735Z [command]/usr/bin/git sparse-checkout disable
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.4028689Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.4073087Z ##[group]Checking out the ref
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.4075327Z [command]/usr/bin/git checkout --progress --force -B fix/infra-pg-model-remediation refs/remotes/origin/fix/infra-pg-model-remediation
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.5010859Z Switched to a new branch 'fix/infra-pg-model-remediation'
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.5019314Z branch 'fix/infra-pg-model-remediation' set up to track 'origin/fix/infra-pg-model-remediation'.
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.5026131Z ##[endgroup]
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.5073034Z [command]/usr/bin/git log -1 --format=%H
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.5102251Z b0929878bdea391c26c515c455b3862b8254140d
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.5111967Z ##[group]Removing auth
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.5115177Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.5150032Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.5353749Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.5385086Z http.https://github.com/.extraheader
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.5392629Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.5431996Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.5633586Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.5669483Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+advisory-models (behavioral-threat-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.5870566Z ##[endgroup]
+advisory-models (behavioral-threat-detection)	Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065	2026-12-25T19:32:25.6166757Z ##[group]Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+advisory-models (behavioral-threat-detection)	Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065	2026-12-25T19:32:25.6168224Z with:
+advisory-models (behavioral-threat-detection)	Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065	2026-12-25T19:32:25.6168854Z   python-version: 3.12
+advisory-models (behavioral-threat-detection)	Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065	2026-12-25T19:32:25.6169589Z   check-latest: false
+advisory-models (behavioral-threat-detection)	Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065	2026-12-25T19:32:25.6176579Z   token: ***
+advisory-models (behavioral-threat-detection)	Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065	2026-12-25T19:32:25.6177260Z   update-environment: true
+advisory-models (behavioral-threat-detection)	Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065	2026-12-25T19:32:25.6178155Z   allow-prereleases: false
+advisory-models (behavioral-threat-detection)	Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065	2026-12-25T19:32:25.6178920Z   freethreaded: false
+advisory-models (behavioral-threat-detection)	Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065	2026-12-25T19:32:25.6179609Z ##[endgroup]
+advisory-models (behavioral-threat-detection)	Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065	2026-12-25T19:32:25.7316499Z ##[group]Installed versions
+advisory-models (behavioral-threat-detection)	Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065	2026-12-25T19:32:25.7710705Z (node:2146) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+advisory-models (behavioral-threat-detection)	Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065	2026-12-25T19:32:25.7713648Z (Use `node --trace-deprecation ...` to show where the warning was created)
+advisory-models (behavioral-threat-detection)	Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065	2026-12-25T19:32:25.7715522Z Successfully set up CPython (3.12.16)
+advisory-models (behavioral-threat-detection)	Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065	2026-12-25T19:32:25.7717437Z ##[endgroup]
+advisory-models (behavioral-threat-detection)	Run python -m pip install uv==0.12.1	2026-12-25T19:32:25.8003723Z ##[group]Run python -m pip install uv==0.12.1
+advisory-models (behavioral-threat-detection)	Run python -m pip install uv==0.12.1	2026-12-25T19:32:25.8005450Z python -m pip install uv==0.12.1
+advisory-models (behavioral-threat-detection)	Run python -m pip install uv==0.12.1	2026-12-25T19:32:25.8110618Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+advisory-models (behavioral-threat-detection)	Run python -m pip install uv==0.12.1	2026-12-25T19:32:25.8111742Z env:
+advisory-models (behavioral-threat-detection)	Run python -m pip install uv==0.12.1	2026-12-25T19:32:25.8112532Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+advisory-models (behavioral-threat-detection)	Run python -m pip install uv==0.12.1	2026-12-25T19:32:25.8113850Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+advisory-models (behavioral-threat-detection)	Run python -m pip install uv==0.12.1	2026-12-25T19:32:25.8115200Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+advisory-models (behavioral-threat-detection)	Run python -m pip install uv==0.12.1	2026-12-25T19:32:25.8116391Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+advisory-models (behavioral-threat-detection)	Run python -m pip install uv==0.12.1	2026-12-25T19:32:25.8117604Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+advisory-models (behavioral-threat-detection)	Run python -m pip install uv==0.12.1	2026-12-25T19:32:25.8119050Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+advisory-models (behavioral-threat-detection)	Run python -m pip install uv==0.12.1	2026-12-25T19:32:25.8120071Z ##[endgroup]
+advisory-models (behavioral-threat-detection)	Run python -m pip install uv==0.12.1	2026-12-25T19:32:28.5977620Z Collecting uv==0.12.1
+advisory-models (behavioral-threat-detection)	Run python -m pip install uv==0.12.1	2026-12-25T19:32:28.6467244Z   Downloading uv-0.12.1-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (11 kB)
+advisory-models (behavioral-threat-detection)	Run python -m pip install uv==0.12.1	2026-12-25T19:32:28.6582818Z Downloading uv-0.12.1-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (22.4 MB)
+advisory-models (behavioral-threat-detection)	Run python -m pip install uv==0.12.1	2026-12-25T19:32:28.9987219Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 22.4/22.4 MB 69.6 MB/s  0:00:00
+advisory-models (behavioral-threat-detection)	Run python -m pip install uv==0.12.1	2026-12-25T19:32:29.2720199Z Installing collected packages: uv
+advisory-models (behavioral-threat-detection)	Run python -m pip install uv==0.12.1	2026-12-25T19:32:29.5547511Z Successfully installed uv-0.12.1
+advisory-models (behavioral-threat-detection)	Run python -m pip install uv==0.12.1	2026-12-25T19:32:29.5554077Z 
+advisory-models (behavioral-threat-detection)	Run python -m pip install uv==0.12.1	2026-12-25T19:32:29.5554457Z [notice] A new release of pip is available: 26.3 -> 26.3.1
+advisory-models (behavioral-threat-detection)	Run python -m pip install uv==0.12.1	2026-12-25T19:32:29.5555048Z [notice] To update, run: pip install --upgrade pip
+advisory-models (behavioral-threat-detection)	Run uv run --frozen --group dev python -B -m pytest -q tests	2026-12-25T19:32:29.6080545Z ##[group]Run uv run --frozen --group dev python -B -m pytest -q tests
+advisory-models (behavioral-threat-detection)	Run uv run --frozen --group dev python -B -m pytest -q tests	2026-12-25T19:32:29.6081004Z uv run --frozen --group dev python -B -m pytest -q tests
+advisory-models (behavioral-threat-detection)	Run uv run --frozen --group dev python -B -m pytest -q tests	2026-12-25T19:32:29.6121039Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+advisory-models (behavioral-threat-detection)	Run uv run --frozen --group dev python -B -m pytest -q tests	2026-12-25T19:32:29.6121331Z env:
+advisory-models (behavioral-threat-detection)	Run uv run --frozen --group dev python -B -m pytest -q tests	2026-12-25T19:32:29.6121565Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+advisory-models (behavioral-threat-detection)	Run uv run --frozen --group dev python -B -m pytest -q tests	2026-12-25T19:32:29.6122102Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+advisory-models (behavioral-threat-detection)	Run uv run --frozen --group dev python -B -m pytest -q tests	2026-12-25T19:32:29.6122476Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+advisory-models (behavioral-threat-detection)	Run uv run --frozen --group dev python -B -m pytest -q tests	2026-12-25T19:32:29.6122798Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+advisory-models (behavioral-threat-detection)	Run uv run --frozen --group dev python -B -m pytest -q tests	2026-12-25T19:32:29.6123099Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+advisory-models (behavioral-threat-detection)	Run uv run --frozen --group dev python -B -m pytest -q tests	2026-12-25T19:32:29.6123412Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+advisory-models (behavioral-threat-detection)	Run uv run --frozen --group dev python -B -m pytest -q tests	2026-12-25T19:32:29.6123678Z ##[endgroup]
+advisory-models (behavioral-threat-detection)	Run uv run --frozen --group dev python -B -m pytest -q tests	2026-12-25T19:32:29.6692952Z Using CPython 3.12.16 interpreter at: /opt/hostedtoolcache/Python/3.12.16/x64/bin/python3
+advisory-models (behavioral-threat-detection)	Run uv run --frozen --group dev python -B -m pytest -q tests	2026-12-25T19:32:29.6693648Z Creating virtual environment at: .venv
+advisory-models (behavioral-threat-detection)	Run uv run --frozen --group dev python -B -m pytest -q tests	2026-12-25T19:32:29.6763951Z    Building trustgate-behavioral-detection @ file:///home/runner/work/TrustGate-Ai/TrustGate-Ai/ai-models/behavioral-threat-detection
+advisory-models (behavioral-threat-detection)	Run uv run --frozen --group dev python -B -m pytest -q tests	2026-12-25T19:32:29.7418276Z Downloading pydantic-core (2.2MiB)
+advisory-models (behavioral-threat-detection)	Run uv run --frozen --group dev python -B -m pytest -q tests	2026-12-25T19:32:29.7419729Z Downloading pygments (1.2MiB)
+advisory-models (behavioral-threat-detection)	Run uv run --frozen --group dev python -B -m pytest -q tests	2026-12-25T19:32:29.7545218Z Downloading numpy (15.0MiB)
+advisory-models (behavioral-threat-detection)	Run uv run --frozen --group dev python -B -m pytest -q tests	2026-12-25T19:32:29.9513673Z  Downloaded pydantic-core
+advisory-models (behavioral-threat-detection)	Run uv run --frozen --group dev python -B -m pytest -q tests	2026-12-25T19:32:29.9746061Z  Downloaded pygments
+advisory-models (behavioral-threat-detection)	Run uv run --frozen --group dev python -B -m pytest -q tests	2026-12-25T19:32:30.1372544Z  Downloaded numpy
+advisory-models (behavioral-threat-detection)	Run uv run --frozen --group dev python -B -m pytest -q tests	2026-12-25T19:32:30.7261003Z       Built trustgate-behavioral-detection @ file:///home/runner/work/TrustGate-Ai/TrustGate-Ai/ai-models/behavioral-threat-detection
+advisory-models (behavioral-threat-detection)	Run uv run --frozen --group dev python -B -m pytest -q tests	2026-12-25T19:32:30.7731218Z Installed 30 packages in 45ms
+advisory-models (behavioral-threat-detection)	Run uv run --frozen --group dev python -B -m pytest -q tests	2026-12-25T19:32:32.7919189Z ......                                                                   [100%]
+advisory-models (behavioral-threat-detection)	Run uv run --frozen --group dev python -B -m pytest -q tests	2026-12-25T19:32:32.7919978Z =============================== warnings summary ===============================
+advisory-models (behavioral-threat-detection)	Run uv run --frozen --group dev python -B -m pytest -q tests	2026-12-25T19:32:32.7920490Z .venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+advisory-models (behavioral-threat-detection)	Run uv run --frozen --group dev python -B -m pytest -q tests	2026-12-25T19:32:32.7921923Z   /home/runner/work/TrustGate-Ai/TrustGate-Ai/ai-models/behavioral-threat-detection/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+advisory-models (behavioral-threat-detection)	Run uv run --frozen --group dev python -B -m pytest -q tests	2026-12-25T19:32:32.7922880Z     from starlette.testclient import TestClient as TestClient  # noqa
+advisory-models (behavioral-threat-detection)	Run uv run --frozen --group dev python -B -m pytest -q tests	2026-12-25T19:32:32.7923131Z 
+advisory-models (behavioral-threat-detection)	Run uv run --frozen --group dev python -B -m pytest -q tests	2026-12-25T19:32:32.7923323Z -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+advisory-models (behavioral-threat-detection)	Run uv run --frozen --group dev python -B -m pytest -q tests	2026-12-25T19:32:32.7923663Z 6 passed, 1 warning in 1.03s
+advisory-models (behavioral-threat-detection)	Post Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065	2026-12-25T19:32:32.8818900Z Post job cleanup.
+advisory-models (behavioral-threat-detection)	Post Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065	2026-12-25T19:32:32.9820172Z (node:2246) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+advisory-models (behavioral-threat-detection)	Post Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065	2026-12-25T19:32:32.9820924Z (Use `node --trace-deprecation ...` to show where the warning was created)
+advisory-models (behavioral-threat-detection)	Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:32.9972168Z Post job cleanup.
+advisory-models (behavioral-threat-detection)	Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:33.0746290Z [command]/usr/bin/git version
+advisory-models (behavioral-threat-detection)	Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:33.0783585Z git version 2.56.1
+advisory-models (behavioral-threat-detection)	Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:33.0814645Z Temporarily overriding HOME='/home/runner/work/_temp/12f98288-50ce-42ea-8680-e9e657d40a22' before making global git config changes
+advisory-models (behavioral-threat-detection)	Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:33.0815717Z Adding repository directory to the temporary git global config as a safe directory
+advisory-models (behavioral-threat-detection)	Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:33.0819380Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/TrustGate-Ai/TrustGate-Ai
+advisory-models (behavioral-threat-detection)	Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:33.0856118Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+advisory-models (behavioral-threat-detection)	Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:33.0887961Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+advisory-models (behavioral-threat-detection)	Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:33.1126836Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+advisory-models (behavioral-threat-detection)	Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:33.1177024Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+advisory-models (behavioral-threat-detection)	Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:33.1425332Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+advisory-models (behavioral-threat-detection)	Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:33.1457342Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+advisory-models (behavioral-threat-detection)	Complete job	2026-12-25T19:32:33.1819158Z Cleaning up orphan processes
+advisory-models (behavioral-threat-detection)	Complete job	2026-12-25T19:32:33.2138257Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11d5960a326750d5838078e36cf38b85af677262, actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

@@ -1,0 +1,381 @@
+python-contracts	Set up job	2026-12-25T19:32:23.7207271Z Current runner version: '2.338.2'
+python-contracts	Set up job	2026-12-25T19:32:23.7229350Z ##[group]Runner Image Provisioner
+python-contracts	Set up job	2026-12-25T19:32:23.7230135Z Hosted Compute Agent
+python-contracts	Set up job	2026-12-25T19:32:23.7230663Z Version: 20261111.635
+python-contracts	Set up job	2026-12-25T19:32:23.7231248Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+python-contracts	Set up job	2026-12-25T19:32:23.7231919Z Build Date: 2026-11-11T01:49:01Z
+python-contracts	Set up job	2026-12-25T19:32:23.7232499Z Worker ID: {59bedafe-9a2e-4bf9-a25a-c04ffd2e8a7b}
+python-contracts	Set up job	2026-12-25T19:32:23.7233108Z Region: westus2
+python-contracts	Set up job	2026-12-25T19:32:23.7233636Z Cloud: Azure
+python-contracts	Set up job	2026-12-25T19:32:23.7234149Z ##[endgroup]
+python-contracts	Set up job	2026-12-25T19:32:23.7235328Z ##[group]Operating System
+python-contracts	Set up job	2026-12-25T19:32:23.7235866Z Ubuntu
+python-contracts	Set up job	2026-12-25T19:32:23.7236306Z 24.04.5
+python-contracts	Set up job	2026-12-25T19:32:23.7236806Z LTS
+python-contracts	Set up job	2026-12-25T19:32:23.7237291Z ##[endgroup]
+python-contracts	Set up job	2026-12-25T19:32:23.7237794Z ##[group]Runner Image
+python-contracts	Set up job	2026-12-25T19:32:23.7238472Z Image: ubuntu-24.04
+python-contracts	Set up job	2026-12-25T19:32:23.7238972Z Version: 20261129.29.1
+python-contracts	Set up job	2026-12-25T19:32:23.7239893Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+python-contracts	Set up job	2026-12-25T19:32:23.7241390Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+python-contracts	Set up job	2026-12-25T19:32:23.7242229Z ##[endgroup]
+python-contracts	Set up job	2026-12-25T19:32:23.7243503Z ##[group]GITHUB_TOKEN Permissions
+python-contracts	Set up job	2026-12-25T19:32:23.7245073Z Contents: read
+python-contracts	Set up job	2026-12-25T19:32:23.7245590Z Metadata: read
+python-contracts	Set up job	2026-12-25T19:32:23.7246138Z ##[endgroup]
+python-contracts	Set up job	2026-12-25T19:32:23.7247884Z Secret source: Actions
+python-contracts	Set up job	2026-12-25T19:32:23.7248923Z Cache mode: write
+python-contracts	Set up job	2026-12-25T19:32:23.7249521Z Prepare workflow directory
+python-contracts	Set up job	2026-12-25T19:32:23.7562201Z Prepare all required actions
+python-contracts	Set up job	2026-12-25T19:32:23.7641473Z Getting action download info
+python-contracts	Set up job	2026-12-25T19:32:24.1634562Z Download action repository 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+python-contracts	Set up job	2026-12-25T19:32:24.3425096Z Download action repository 'actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+python-contracts	Set up job	2026-12-25T19:32:24.5879957Z Complete job name: python-contracts
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.6672416Z ##[group]Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.6673328Z with:
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.6673714Z   persist-credentials: false
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.6674191Z   repository: topu-10j/TrustGate-Ai
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.6677603Z   token: ***
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.6677992Z   ssh-strict: true
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.6678565Z   ssh-user: git
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.6678945Z   clean: true
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.6679329Z   sparse-checkout-cone-mode: true
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.6679782Z   fetch-depth: 1
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.6680166Z   fetch-tags: false
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.6680552Z   show-progress: true
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.6680955Z   lfs: false
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.6681321Z   submodules: false
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.6681717Z   set-safe-directory: true
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.6682154Z   allow-unsafe-pr-checkout: false
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.6682784Z ##[endgroup]
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.8629725Z Syncing repository: topu-10j/TrustGate-Ai
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.8631753Z ##[group]Getting Git version info
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.8632771Z Working directory is '/home/runner/work/TrustGate-Ai/TrustGate-Ai'
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.8633700Z [command]/usr/bin/git version
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.8692861Z git version 2.56.1
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.8712135Z ##[endgroup]
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.8726053Z Temporarily overriding HOME='/home/runner/work/_temp/69554227-fa36-41bd-acb6-734b85dd8122' before making global git config changes
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.8728117Z Adding repository directory to the temporary git global config as a safe directory
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.8730873Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/TrustGate-Ai/TrustGate-Ai
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.8780291Z Deleting the contents of '/home/runner/work/TrustGate-Ai/TrustGate-Ai'
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.8789563Z ##[group]Initializing the repository
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.8790739Z [command]/usr/bin/git init /home/runner/work/TrustGate-Ai/TrustGate-Ai
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.8871247Z hint: Using 'master' as the name for the initial branch. This default branch name
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.8872702Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.8873529Z hint: to use in all of your new repositories, which will suppress this warning,
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.8874180Z hint: call:
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.8874525Z hint:
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.8875068Z hint: 	git config --global init.defaultBranch <name>
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.8875909Z hint:
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.8876699Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.8878010Z hint: 'development'. The just-created branch can be renamed via this command:
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.8879199Z hint:
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.8879767Z hint: 	git branch -m <name>
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.8880415Z hint:
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.8881278Z hint: Disable this message with "git config set advice.defaultBranchName false"
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.8882780Z Initialized empty Git repository in /home/runner/work/TrustGate-Ai/TrustGate-Ai/.git/
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.8885681Z [command]/usr/bin/git remote add origin https://github.com/topu-10j/TrustGate-Ai
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.8940496Z ##[endgroup]
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.8941834Z ##[group]Disabling automatic garbage collection
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.8943700Z [command]/usr/bin/git config --local gc.auto 0
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.8981840Z ##[endgroup]
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.8982975Z ##[group]Setting up auth
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.8988059Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.9029223Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.9369733Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.9407552Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.9640980Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.9680434Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.9885072Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.9926179Z ##[endgroup]
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.9927256Z ##[group]Fetching the repository
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.9935847Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +b0929878bdea391c26c515c455b3862b8254140d:refs/remotes/origin/fix/infra-pg-model-remediation
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.3697587Z From https://github.com/topu-10j/TrustGate-Ai
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.3698876Z  * [new ref]         b0929878bdea391c26c515c455b3862b8254140d -> origin/fix/infra-pg-model-remediation
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.3701561Z ##[endgroup]
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.3702368Z ##[group]Determining the checkout info
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.3703670Z ##[endgroup]
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.3708710Z [command]/usr/bin/git sparse-checkout disable
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.3833345Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.3870899Z ##[group]Checking out the ref
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.3871919Z [command]/usr/bin/git checkout --progress --force -B fix/infra-pg-model-remediation refs/remotes/origin/fix/infra-pg-model-remediation
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.4364025Z Switched to a new branch 'fix/infra-pg-model-remediation'
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.4367245Z branch 'fix/infra-pg-model-remediation' set up to track 'origin/fix/infra-pg-model-remediation'.
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.4375677Z ##[endgroup]
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.4419634Z [command]/usr/bin/git log -1 --format=%H
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.4449375Z b0929878bdea391c26c515c455b3862b8254140d
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.4457467Z ##[group]Removing auth
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.4460997Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.4496660Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.4725515Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.4755883Z http.https://github.com/.extraheader
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.4763218Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.4800335Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.5000447Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.5035455Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+python-contracts	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.5231310Z ##[endgroup]
+python-contracts	Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065	2026-12-25T19:32:25.5502706Z ##[group]Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+python-contracts	Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065	2026-12-25T19:32:25.5503745Z with:
+python-contracts	Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065	2026-12-25T19:32:25.5504177Z   python-version: 3.12
+python-contracts	Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065	2026-12-25T19:32:25.5504703Z   check-latest: false
+python-contracts	Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065	2026-12-25T19:32:25.5511897Z   token: ***
+python-contracts	Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065	2026-12-25T19:32:25.5512406Z   update-environment: true
+python-contracts	Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065	2026-12-25T19:32:25.5512986Z   allow-prereleases: false
+python-contracts	Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065	2026-12-25T19:32:25.5513540Z   freethreaded: false
+python-contracts	Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065	2026-12-25T19:32:25.5514026Z ##[endgroup]
+python-contracts	Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065	2026-12-25T19:32:25.6690656Z ##[group]Installed versions
+python-contracts	Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065	2026-12-25T19:32:25.6769518Z (node:2129) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+python-contracts	Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065	2026-12-25T19:32:25.6772317Z (Use `node --trace-deprecation ...` to show where the warning was created)
+python-contracts	Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065	2026-12-25T19:32:25.6773486Z Successfully set up CPython (3.12.16)
+python-contracts	Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065	2026-12-25T19:32:25.6774723Z ##[endgroup]
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:25.6988110Z ##[group]Run python -m pip install --require-hashes -r scripts/ci/requirements.lock
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:25.6991023Z python -m pip install --require-hashes -r scripts/ci/requirements.lock
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:25.7162263Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:25.7164110Z env:
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:25.7165808Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:25.7168495Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:25.7170726Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:25.7172782Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:25.7174292Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:25.7175764Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:25.7177352Z ##[endgroup]
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:29.0217021Z Collecting annotated-doc==0.0.7 (from -r scripts/ci/requirements.lock (line 3))
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:29.0769456Z   Downloading annotated_doc-0.0.7-py3-none-any.whl (5.3 kB)
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:29.1158815Z Collecting annotated-types==0.8.0 (from -r scripts/ci/requirements.lock (line 7))
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:29.1230273Z   Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:29.1454028Z Collecting anyio==4.16.0 (from -r scripts/ci/requirements.lock (line 13))
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:29.1525042Z   Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:29.1849108Z Collecting attrs==26.1.0 (from -r scripts/ci/requirements.lock (line 20))
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:29.1924236Z   Downloading attrs-26.1.0-py3-none-any.whl (67 kB)
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:29.2383835Z Collecting certifi==2026.11.20 (from -r scripts/ci/requirements.lock (line 26))
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:29.2455808Z   Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:29.3833394Z Collecting charset-normalizer==3.5.3 (from -r scripts/ci/requirements.lock (line 30))
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:29.3904495Z   Downloading charset_normalizer-3.5.3-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (257 kB)
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:29.4199324Z Collecting click==8.5.1 (from -r scripts/ci/requirements.lock (line 204))
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:29.4280882Z   Downloading click-8.5.1-py3-none-any.whl (126 kB)
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:29.4740741Z Collecting cloudpickle==3.1.3 (from -r scripts/ci/requirements.lock (line 210))
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:29.4810660Z   Downloading cloudpickle-3.1.3-py3-none-any.whl (22 kB)
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:29.5006988Z Collecting colorama==0.4.6 (from -r scripts/ci/requirements.lock (line 214))
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:29.5080090Z   Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:29.5227148Z Collecting defusedxml==0.7.1 (from -r scripts/ci/requirements.lock (line 218))
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:29.5295081Z   Downloading defusedxml-0.7.1-py2.py3-none-any.whl (25 kB)
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:29.5429121Z Collecting et-xmlfile==2.0.0 (from -r scripts/ci/requirements.lock (line 222))
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:29.5496368Z   Downloading et_xmlfile-2.0.0-py3-none-any.whl (18 kB)
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:29.5845025Z Collecting fastapi==0.162.5 (from -r scripts/ci/requirements.lock (line 226))
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:29.5922337Z   Downloading fastapi-0.162.5-py3-none-any.whl (151 kB)
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:29.6107596Z Collecting h11==0.16.0 (from -r scripts/ci/requirements.lock (line 230))
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:29.6178593Z   Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:29.6331997Z Collecting idna==3.22 (from -r scripts/ci/requirements.lock (line 236))
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:29.6414587Z   Downloading idna-3.22-py3-none-any.whl (70 kB)
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:29.6562223Z Collecting iniconfig==2.3.1 (from -r scripts/ci/requirements.lock (line 243))
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:29.6631893Z   Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:29.6973172Z Collecting joblib==1.6.0 (from -r scripts/ci/requirements.lock (line 247))
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:29.7040314Z   Downloading joblib-1.6.0-py3-none-any.whl (306 kB)
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:29.7409943Z Collecting jsonschema==4.23.0 (from -r scripts/ci/requirements.lock (line 253))
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:29.7478109Z   Downloading jsonschema-4.23.0-py3-none-any.whl (88 kB)
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:29.7729490Z Collecting jsonschema-path==0.3.4 (from -r scripts/ci/requirements.lock (line 260))
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:29.7819573Z   Downloading jsonschema_path-0.3.4-py3-none-any.whl (14 kB)
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:29.7972483Z Collecting jsonschema-specifications==2025.9.1 (from -r scripts/ci/requirements.lock (line 264))
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:29.8061708Z   Downloading jsonschema_specifications-2025.9.1-py3-none-any.whl (18 kB)
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:29.8381769Z Collecting lazy-object-proxy==1.13.1 (from -r scripts/ci/requirements.lock (line 270))
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:29.8456096Z   Downloading lazy_object_proxy-1.13.1-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (72 kB)
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:29.9977598Z Collecting numpy==2.2.6 (from -r scripts/ci/requirements.lock (line 336))
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:30.0052602Z   Downloading numpy-2.2.6-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (16.5 MB)
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:30.2959878Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 16.5/16.5 MB 59.5 MB/s  0:00:00
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:30.3299032Z Collecting openapi-schema-validator==0.6.3 (from -r scripts/ci/requirements.lock (line 396))
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:30.3369181Z   Downloading openapi_schema_validator-0.6.3-py3-none-any.whl (8.8 kB)
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:30.3527263Z Collecting openapi-spec-validator==0.7.2 (from -r scripts/ci/requirements.lock (line 400))
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:30.3611734Z   Downloading openapi_spec_validator-0.7.2-py3-none-any.whl (39 kB)
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:30.3885226Z Collecting openpyxl==3.1.5 (from -r scripts/ci/requirements.lock (line 404))
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:30.3953680Z   Downloading openpyxl-3.1.5-py2.py3-none-any.whl (250 kB)
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:30.4143396Z Collecting opentelemetry-api==1.46.2 (from -r scripts/ci/requirements.lock (line 408))
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:30.4213007Z   Downloading opentelemetry_api-1.46.2-py3-none-any.whl (66 kB)
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:30.4365213Z Collecting packaging==26.4 (from -r scripts/ci/requirements.lock (line 412))
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:30.4435262Z   Downloading packaging-26.4-py3-none-any.whl (140 kB)
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:30.4571256Z Collecting pathable==0.4.4 (from -r scripts/ci/requirements.lock (line 416))
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:30.4640583Z   Downloading pathable-0.4.4-py3-none-any.whl (9.6 kB)
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:30.4786058Z Collecting pluggy==1.7.0 (from -r scripts/ci/requirements.lock (line 420))
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:30.4857935Z   Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:30.5330689Z Collecting psycopg2-binary==2.9.13 (from -r scripts/ci/requirements.lock (line 424))
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:30.5399539Z   Downloading psycopg2_binary-2.9.13-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (4.3 MB)
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:30.5810354Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.3/4.3 MB 103.5 MB/s  0:00:00
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:30.6823547Z Collecting pydantic==2.14.4 (from -r scripts/ci/requirements.lock (line 493))
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:30.6893879Z   Downloading pydantic-2.14.4-py3-none-any.whl (494 kB)
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:31.2447979Z Collecting pydantic-core==2.50.5 (from -r scripts/ci/requirements.lock (line 499))
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:31.2540634Z   Downloading pydantic_core-2.50.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (2.3 MB)
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:31.2783936Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.3/2.3 MB 90.6 MB/s  0:00:00
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:31.2975284Z Collecting pygments==2.21.1 (from -r scripts/ci/requirements.lock (line 643))
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:31.3048859Z   Downloading pygments-2.21.1-py3-none-any.whl (1.3 MB)
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:31.3204216Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 76.9 MB/s  0:00:00
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:31.3404695Z Collecting pypdf==7.2.0 (from -r scripts/ci/requirements.lock (line 647))
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:31.3492464Z   Downloading pypdf-7.2.0-py3-none-any.whl (428 kB)
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:31.3890252Z Collecting pytest==9.0.2 (from -r scripts/ci/requirements.lock (line 650))
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:31.3969100Z   Downloading pytest-9.0.2-py3-none-any.whl (374 kB)
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:31.4345379Z Collecting pyyaml==6.0.3 (from -r scripts/ci/requirements.lock (line 654))
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:31.4436275Z   Downloading pyyaml-6.0.3-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (807 kB)
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:31.5622250Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 807.9/807.9 kB 4.7 MB/s  0:00:00
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:31.9163797Z Collecting referencing==0.36.2 (from -r scripts/ci/requirements.lock (line 731))
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:31.9241030Z   Downloading referencing-0.36.2-py3-none-any.whl (26 kB)
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:31.9643321Z Collecting requests==2.34.2 (from -r scripts/ci/requirements.lock (line 738))
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:31.9713038Z   Downloading requests-2.34.2-py3-none-any.whl (73 kB)
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:31.9860068Z Collecting rfc3339-validator==0.1.4 (from -r scripts/ci/requirements.lock (line 742))
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:31.9928085Z   Downloading rfc3339_validator-0.1.4-py2.py3-none-any.whl (3.5 kB)
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:32.3329199Z Collecting rpds-py==2026.9.1 (from -r scripts/ci/requirements.lock (line 746))
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:32.3419822Z   Downloading rpds_py-2026.9.1-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (371 kB)
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:32.4226403Z Collecting scikit-learn==1.7.2 (from -r scripts/ci/requirements.lock (line 878))
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:32.4324727Z   Downloading scikit_learn-1.7.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (9.5 MB)
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:32.5376684Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 9.5/9.5 MB 96.8 MB/s  0:00:00
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:32.6545182Z Collecting scipy==1.15.3 (from -r scripts/ci/requirements.lock (line 911))
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:32.6619085Z   Downloading scipy-1.15.3-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (37.3 MB)
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:33.0979227Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 37.3/37.3 MB 85.5 MB/s  0:00:00
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:33.1460151Z Collecting six==1.17.0 (from -r scripts/ci/requirements.lock (line 961))
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:33.1527854Z   Downloading six-1.17.0-py2.py3-none-any.whl (11 kB)
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:33.2002455Z Collecting starlette==1.7.0 (from -r scripts/ci/requirements.lock (line 965))
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:33.2076927Z   Downloading starlette-1.7.0-py3-none-any.whl (78 kB)
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:33.2215774Z Collecting threadpoolctl==3.8.0 (from -r scripts/ci/requirements.lock (line 971))
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:33.2284542Z   Downloading threadpoolctl-3.8.0-py3-none-any.whl (32 kB)
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:33.2444784Z Collecting typing-extensions==4.16.0 (from -r scripts/ci/requirements.lock (line 977))
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:33.2516565Z   Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:33.2642448Z Collecting typing-inspection==0.4.5 (from -r scripts/ci/requirements.lock (line 990))
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:33.2712249Z   Downloading typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:33.2887636Z Collecting urllib3==2.8.1 (from -r scripts/ci/requirements.lock (line 996))
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:33.2972777Z   Downloading urllib3-2.8.1-py3-none-any.whl (137 kB)
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:33.3271883Z Collecting uvicorn==0.54.0 (from -r scripts/ci/requirements.lock (line 1000))
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:33.3346459Z   Downloading uvicorn-0.54.0-py3-none-any.whl (87 kB)
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:33.6295652Z Installing collected packages: urllib3, typing-extensions, threadpoolctl, six, rpds-py, pyyaml, pypdf, pygments, psycopg2-binary, pluggy, pathable, packaging, numpy, lazy-object-proxy, iniconfig, idna, h11, et-xmlfile, defusedxml, colorama, cloudpickle, click, charset-normalizer, certifi, attrs, annotated-types, annotated-doc, uvicorn, typing-inspection, scipy, rfc3339-validator, requests, referencing, pytest, pydantic-core, opentelemetry-api, openpyxl, joblib, anyio, starlette, scikit-learn, pydantic, jsonschema-specifications, jsonschema-path, jsonschema, fastapi, openapi-schema-validator, openapi-spec-validator
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:42.9367401Z 
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:42.9398796Z Successfully installed annotated-doc-0.0.7 annotated-types-0.8.0 anyio-4.16.0 attrs-26.1.0 certifi-2026.11.20 charset-normalizer-3.5.3 click-8.5.1 cloudpickle-3.1.3 colorama-0.4.6 defusedxml-0.7.1 et-xmlfile-2.0.0 fastapi-0.162.5 h11-0.16.0 idna-3.22 iniconfig-2.3.1 joblib-1.6.0 jsonschema-4.23.0 jsonschema-path-0.3.4 jsonschema-specifications-2025.9.1 lazy-object-proxy-1.13.1 numpy-2.2.6 openapi-schema-validator-0.6.3 openapi-spec-validator-0.7.2 openpyxl-3.1.5 opentelemetry-api-1.46.2 packaging-26.4 pathable-0.4.4 pluggy-1.7.0 psycopg2-binary-2.9.13 pydantic-2.14.4 pydantic-core-2.50.5 pygments-2.21.1 pypdf-7.2.0 pytest-9.0.2 pyyaml-6.0.3 referencing-0.36.2 requests-2.34.2 rfc3339-validator-0.1.4 rpds-py-2026.9.1 scikit-learn-1.7.2 scipy-1.15.3 six-1.17.0 starlette-1.7.0 threadpoolctl-3.8.0 typing-extensions-4.16.0 typing-inspection-0.4.5 urllib3-2.8.1 uvicorn-0.54.0
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:42.9406165Z 
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:42.9406391Z [notice] A new release of pip is available: 26.3 -> 26.3.1
+python-contracts	Run python -m pip install --require-hashes -r scripts/ci/requirements.lock	2026-12-25T19:32:42.9406769Z [notice] To update, run: pip install --upgrade pip
+python-contracts	Run python scripts/ci/verify_artifacts.py	2026-12-25T19:32:43.1090424Z ##[group]Run python scripts/ci/verify_artifacts.py
+python-contracts	Run python scripts/ci/verify_artifacts.py	2026-12-25T19:32:43.1090770Z python scripts/ci/verify_artifacts.py
+python-contracts	Run python scripts/ci/verify_artifacts.py	2026-12-25T19:32:43.1131423Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+python-contracts	Run python scripts/ci/verify_artifacts.py	2026-12-25T19:32:43.1131727Z env:
+python-contracts	Run python scripts/ci/verify_artifacts.py	2026-12-25T19:32:43.1131952Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+python-contracts	Run python scripts/ci/verify_artifacts.py	2026-12-25T19:32:43.1132295Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+python-contracts	Run python scripts/ci/verify_artifacts.py	2026-12-25T19:32:43.1132631Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+python-contracts	Run python scripts/ci/verify_artifacts.py	2026-12-25T19:32:43.1132947Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+python-contracts	Run python scripts/ci/verify_artifacts.py	2026-12-25T19:32:43.1133255Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+python-contracts	Run python scripts/ci/verify_artifacts.py	2026-12-25T19:32:43.1133553Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+python-contracts	Run python scripts/ci/verify_artifacts.py	2026-12-25T19:32:43.1133816Z ##[endgroup]
+python-contracts	Run python scripts/ci/verify_artifacts.py	2026-12-25T19:32:43.1447095Z PASS 17 approved artifact checksums
+python-contracts	Run python scripts/ci/check_contracts.py	2026-12-25T19:32:43.1512064Z ##[group]Run python scripts/ci/check_contracts.py
+python-contracts	Run python scripts/ci/check_contracts.py	2026-12-25T19:32:43.1512534Z python scripts/ci/check_contracts.py
+python-contracts	Run python scripts/ci/check_contracts.py	2026-12-25T19:32:43.1552158Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+python-contracts	Run python scripts/ci/check_contracts.py	2026-12-25T19:32:43.1552441Z env:
+python-contracts	Run python scripts/ci/check_contracts.py	2026-12-25T19:32:43.1552663Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+python-contracts	Run python scripts/ci/check_contracts.py	2026-12-25T19:32:43.1553003Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+python-contracts	Run python scripts/ci/check_contracts.py	2026-12-25T19:32:43.1553340Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+python-contracts	Run python scripts/ci/check_contracts.py	2026-12-25T19:32:43.1553650Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+python-contracts	Run python scripts/ci/check_contracts.py	2026-12-25T19:32:43.1553952Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+python-contracts	Run python scripts/ci/check_contracts.py	2026-12-25T19:32:43.1554252Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+python-contracts	Run python scripts/ci/check_contracts.py	2026-12-25T19:32:43.1554517Z ##[endgroup]
+python-contracts	Run python scripts/ci/check_contracts.py	2026-12-25T19:32:44.0783530Z PASS OpenAPI schema validation
+python-contracts	Run python scripts/ci/check_contracts.py	2026-12-25T19:32:44.0784090Z PASS workflow YAML and action pin checks
+python-contracts	Run python scripts/ci/check_contracts.py	2026-12-25T19:32:44.0784462Z PASS scanner and recovery image pins
+python-contracts	Run python -B scripts/ci/test_checks.py	2026-12-25T19:32:44.1077905Z ##[group]Run python -B scripts/ci/test_checks.py
+python-contracts	Run python -B scripts/ci/test_checks.py	2026-12-25T19:32:44.1078252Z python -B scripts/ci/test_checks.py
+python-contracts	Run python -B scripts/ci/test_checks.py	2026-12-25T19:32:44.1115813Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+python-contracts	Run python -B scripts/ci/test_checks.py	2026-12-25T19:32:44.1116091Z env:
+python-contracts	Run python -B scripts/ci/test_checks.py	2026-12-25T19:32:44.1116314Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+python-contracts	Run python -B scripts/ci/test_checks.py	2026-12-25T19:32:44.1116654Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+python-contracts	Run python -B scripts/ci/test_checks.py	2026-12-25T19:32:44.1116996Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+python-contracts	Run python -B scripts/ci/test_checks.py	2026-12-25T19:32:44.1117311Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+python-contracts	Run python -B scripts/ci/test_checks.py	2026-12-25T19:32:44.1117614Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+python-contracts	Run python -B scripts/ci/test_checks.py	2026-12-25T19:32:44.1117921Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+python-contracts	Run python -B scripts/ci/test_checks.py	2026-12-25T19:32:44.1118182Z ##[endgroup]
+python-contracts	Run python -B scripts/ci/test_checks.py	2026-12-25T19:32:44.2910007Z ...
+python-contracts	Run python -B scripts/ci/test_checks.py	2026-12-25T19:32:44.2910297Z ----------------------------------------------------------------------
+python-contracts	Run python -B scripts/ci/test_checks.py	2026-12-25T19:32:44.2910620Z Ran 3 tests in 0.053s
+python-contracts	Run python -B scripts/ci/test_checks.py	2026-12-25T19:32:44.2910805Z 
+python-contracts	Run python -B scripts/ci/test_checks.py	2026-12-25T19:32:44.2910880Z OK
+python-contracts	Run python contracts/check_contracts.py	2026-12-25T19:32:44.3011263Z ##[group]Run python contracts/check_contracts.py
+python-contracts	Run python contracts/check_contracts.py	2026-12-25T19:32:44.3011585Z python contracts/check_contracts.py
+python-contracts	Run python contracts/check_contracts.py	2026-12-25T19:32:44.3048288Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+python-contracts	Run python contracts/check_contracts.py	2026-12-25T19:32:44.3048760Z env:
+python-contracts	Run python contracts/check_contracts.py	2026-12-25T19:32:44.3048983Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+python-contracts	Run python contracts/check_contracts.py	2026-12-25T19:32:44.3049317Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+python-contracts	Run python contracts/check_contracts.py	2026-12-25T19:32:44.3049655Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+python-contracts	Run python contracts/check_contracts.py	2026-12-25T19:32:44.3049967Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+python-contracts	Run python contracts/check_contracts.py	2026-12-25T19:32:44.3050273Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+python-contracts	Run python contracts/check_contracts.py	2026-12-25T19:32:44.3050587Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+python-contracts	Run python contracts/check_contracts.py	2026-12-25T19:32:44.3050862Z ##[endgroup]
+python-contracts	Run python contracts/check_contracts.py	2026-12-25T19:32:44.4154834Z PASS: injection_jailbreak valid contract
+python-contracts	Run python contracts/check_contracts.py	2026-12-25T19:32:44.4155294Z PASS: phishing valid contract
+python-contracts	Run python contracts/check_contracts.py	2026-12-25T19:32:44.4155666Z PASS: behavioral valid contract
+python-contracts	Run python contracts/check_contracts.py	2026-12-25T19:32:44.4156053Z PASS: dlp valid contract
+python-contracts	Run python contracts/check_contracts.py	2026-12-25T19:32:44.4156325Z PASS: document_rag valid contract
+python-contracts	Run python contracts/check_contracts.py	2026-12-25T19:32:44.4156634Z PASS: valid DLP span
+python-contracts	Run python contracts/check_contracts.py	2026-12-25T19:32:44.4156907Z PASS: Invalid risk score
+python-contracts	Run python contracts/check_contracts.py	2026-12-25T19:32:44.4157207Z PASS: Request ID mismatch
+python-contracts	Run python contracts/check_contracts.py	2026-12-25T19:32:44.4157522Z PASS: Out-of-range DLP span
+python-contracts	Run python contracts/check_contracts.py	2026-12-25T19:32:44.4157832Z PASS: Missing DLP span
+python-contracts	Run python contracts/check_contracts.py	2026-12-25T19:32:44.4158136Z PASS: Wrong model threat type
+python-contracts	Run python contracts/check_contracts.py	2026-12-25T19:32:44.4158622Z PASS: Unexpected sensitive field
+python-contracts	Run python contracts/check_contracts.py	2026-12-25T19:32:44.4158944Z PASS: Wrong model stage
+python-contracts	Run python contracts/check_contracts.py	2026-12-25T19:32:44.4159245Z PASS: Behavioral text rejected
+python-contracts	Run python contracts/check_contracts.py	2026-12-25T19:32:44.4159591Z SUCCESS: 14/14 contract checks passed
+python-contracts	Run python -B -m pytest -q tests member01_model/test_inference.py	2026-12-25T19:32:44.4315069Z ##[group]Run python -B -m pytest -q tests member01_model/test_inference.py
+python-contracts	Run python -B -m pytest -q tests member01_model/test_inference.py	2026-12-25T19:32:44.4315502Z python -B -m pytest -q tests member01_model/test_inference.py
+python-contracts	Run python -B -m pytest -q tests member01_model/test_inference.py	2026-12-25T19:32:44.4352426Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+python-contracts	Run python -B -m pytest -q tests member01_model/test_inference.py	2026-12-25T19:32:44.4352875Z env:
+python-contracts	Run python -B -m pytest -q tests member01_model/test_inference.py	2026-12-25T19:32:44.4353099Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+python-contracts	Run python -B -m pytest -q tests member01_model/test_inference.py	2026-12-25T19:32:44.4353443Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+python-contracts	Run python -B -m pytest -q tests member01_model/test_inference.py	2026-12-25T19:32:44.4353783Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+python-contracts	Run python -B -m pytest -q tests member01_model/test_inference.py	2026-12-25T19:32:44.4354087Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+python-contracts	Run python -B -m pytest -q tests member01_model/test_inference.py	2026-12-25T19:32:44.4354390Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+python-contracts	Run python -B -m pytest -q tests member01_model/test_inference.py	2026-12-25T19:32:44.4354687Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+python-contracts	Run python -B -m pytest -q tests member01_model/test_inference.py	2026-12-25T19:32:44.4354943Z ##[endgroup]
+python-contracts	Run python -B -m pytest -q tests member01_model/test_inference.py	2026-12-25T19:32:45.9719984Z ................................................................. [ 33%]
+python-contracts	Run python -B -m pytest -q tests member01_model/test_inference.py	2026-12-25T19:32:46.0984710Z ........................................................................ [ 70%]
+python-contracts	Run python -B -m pytest -q tests member01_model/test_inference.py	2026-12-25T19:32:48.1614728Z ........................................................                 [100%]
+python-contracts	Run python -B -m pytest -q tests member01_model/test_inference.py	2026-12-25T19:32:48.1615385Z =============================== warnings summary ===============================
+python-contracts	Run python -B -m pytest -q tests member01_model/test_inference.py	2026-12-25T19:32:48.1616133Z ../../../../../../opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/fastapi/telemetry/_api.py:10
+python-contracts	Run python -B -m pytest -q tests member01_model/test_inference.py	2026-12-25T19:32:48.1617639Z   /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/fastapi/telemetry/_api.py:10: DeprecationWarning: The opentelemetry._logs module is deprecated since version 1.46.0 and will be removed in a future release. Use opentelemetry.logs instead.
+python-contracts	Run python -B -m pytest -q tests member01_model/test_inference.py	2026-12-25T19:32:48.1619316Z     from opentelemetry._logs import Logger, LoggerProvider, SeverityNumber
+python-contracts	Run python -B -m pytest -q tests member01_model/test_inference.py	2026-12-25T19:32:48.1619688Z 
+python-contracts	Run python -B -m pytest -q tests member01_model/test_inference.py	2026-12-25T19:32:48.1620092Z tests/test_vault_extractor.py::test_rejects_corrupt_and_duplicate_zip_docx
+python-contracts	Run python -B -m pytest -q tests member01_model/test_inference.py	2026-12-25T19:32:48.1620906Z   /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/zipfile/__init__.py:1650: UserWarning: Duplicate name: 'word/document.xml'
+python-contracts	Run python -B -m pytest -q tests member01_model/test_inference.py	2026-12-25T19:32:48.1621674Z     return self._open_to_write(zinfo, force_zip64=force_zip64)
+python-contracts	Run python -B -m pytest -q tests member01_model/test_inference.py	2026-12-25T19:32:48.1621981Z 
+python-contracts	Run python -B -m pytest -q tests member01_model/test_inference.py	2026-12-25T19:32:48.1622261Z -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+python-contracts	Run python -B -m pytest -q tests member01_model/test_inference.py	2026-12-25T19:32:48.1622774Z 193 passed, 2 warnings, 7 subtests passed in 2.93s
+python-contracts	Integrated Threat Intelligence tests when present	2026-12-25T19:32:48.2331161Z ##[group]Run if test -f security-engine/threat-intel/test_service.py; then
+python-contracts	Integrated Threat Intelligence tests when present	2026-12-25T19:32:48.2331609Z if test -f security-engine/threat-intel/test_service.py; then
+python-contracts	Integrated Threat Intelligence tests when present	2026-12-25T19:32:48.2332058Z   python -B -m unittest discover -s security-engine/threat-intel -p test_service.py
+python-contracts	Integrated Threat Intelligence tests when present	2026-12-25T19:32:48.2332412Z fi
+python-contracts	Integrated Threat Intelligence tests when present	2026-12-25T19:32:48.2369540Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+python-contracts	Integrated Threat Intelligence tests when present	2026-12-25T19:32:48.2369819Z env:
+python-contracts	Integrated Threat Intelligence tests when present	2026-12-25T19:32:48.2370040Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+python-contracts	Integrated Threat Intelligence tests when present	2026-12-25T19:32:48.2370380Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+python-contracts	Integrated Threat Intelligence tests when present	2026-12-25T19:32:48.2370714Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+python-contracts	Integrated Threat Intelligence tests when present	2026-12-25T19:32:48.2371020Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+python-contracts	Integrated Threat Intelligence tests when present	2026-12-25T19:32:48.2371336Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+python-contracts	Integrated Threat Intelligence tests when present	2026-12-25T19:32:48.2371640Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+python-contracts	Integrated Threat Intelligence tests when present	2026-12-25T19:32:48.2371944Z ##[endgroup]
+python-contracts	Integrated Threat Intelligence tests when present	2026-12-25T19:32:48.4118615Z 2026-12-25 19:32:48,411 ERROR trustgate.threat_intel URLhaus fetch failed: TimeoutError
+python-contracts	Integrated Threat Intelligence tests when present	2026-12-25T19:32:48.4127762Z ..2026-12-25 19:32:48,412 WARNING trustgate.threat_intel URLhaus skipped: URLHAUS_AUTH_KEY not set
+python-contracts	Integrated Threat Intelligence tests when present	2026-12-25T19:32:48.4128794Z 2026-12-25 19:32:48,412 WARNING trustgate.threat_intel ThreatFox skipped: THREATFOX_AUTH_KEY not set
+python-contracts	Integrated Threat Intelligence tests when present	2026-12-25T19:32:48.4129745Z .
+python-contracts	Integrated Threat Intelligence tests when present	2026-12-25T19:32:48.4130062Z ----------------------------------------------------------------------
+python-contracts	Integrated Threat Intelligence tests when present	2026-12-25T19:32:48.4130490Z Ran 3 tests in 0.002s
+python-contracts	Integrated Threat Intelligence tests when present	2026-12-25T19:32:48.4130678Z 
+python-contracts	Integrated Threat Intelligence tests when present	2026-12-25T19:32:48.4130773Z OK
+python-contracts	Post Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065	2026-12-25T19:32:48.4342831Z Post job cleanup.
+python-contracts	Post Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065	2026-12-25T19:32:48.5322082Z (node:2238) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+python-contracts	Post Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065	2026-12-25T19:32:48.5323028Z (Use `node --trace-deprecation ...` to show where the warning was created)
+python-contracts	Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:48.5525812Z Post job cleanup.
+python-contracts	Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:48.6310457Z [command]/usr/bin/git version
+python-contracts	Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:48.6345201Z git version 2.56.1
+python-contracts	Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:48.6375928Z Temporarily overriding HOME='/home/runner/work/_temp/85edb0c9-1112-43d5-b5ba-8379ea08f448' before making global git config changes
+python-contracts	Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:48.6376948Z Adding repository directory to the temporary git global config as a safe directory
+python-contracts	Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:48.6381375Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/TrustGate-Ai/TrustGate-Ai
+python-contracts	Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:48.6417378Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+python-contracts	Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:48.6474406Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+python-contracts	Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:48.6707756Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+python-contracts	Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:48.6741858Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+python-contracts	Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:48.6978031Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+python-contracts	Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:48.7015992Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+python-contracts	Complete job	2026-12-25T19:32:48.7451451Z Cleaning up orphan processes
+python-contracts	Complete job	2026-12-25T19:32:48.7788040Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11d5960a326750d5838078e36cf38b85af677262, actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

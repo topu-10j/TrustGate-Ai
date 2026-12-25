@@ -1,0 +1,198 @@
+application-integration	Set up job	2026-12-25T19:32:22.6302547Z Current runner version: '2.338.2'
+application-integration	Set up job	2026-12-25T19:32:22.6322586Z ##[group]Runner Image Provisioner
+application-integration	Set up job	2026-12-25T19:32:22.6323307Z Hosted Compute Agent
+application-integration	Set up job	2026-12-25T19:32:22.6323813Z Version: 20261111.635
+application-integration	Set up job	2026-12-25T19:32:22.6324271Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+application-integration	Set up job	2026-12-25T19:32:22.6324819Z Build Date: 2026-11-11T01:49:01Z
+application-integration	Set up job	2026-12-25T19:32:22.6325305Z Worker ID: {5a42989d-e657-43e5-9adb-63e7fab6bc47}
+application-integration	Set up job	2026-12-25T19:32:22.6325803Z Region: us-east-1
+application-integration	Set up job	2026-12-25T19:32:22.6326493Z Cloud: AWS
+application-integration	Set up job	2026-12-25T19:32:22.6326937Z ##[endgroup]
+application-integration	Set up job	2026-12-25T19:32:22.6327974Z ##[group]Operating System
+application-integration	Set up job	2026-12-25T19:32:22.6328414Z Ubuntu
+application-integration	Set up job	2026-12-25T19:32:22.6328778Z 24.04.5
+application-integration	Set up job	2026-12-25T19:32:22.6329186Z LTS
+application-integration	Set up job	2026-12-25T19:32:22.6329560Z ##[endgroup]
+application-integration	Set up job	2026-12-25T19:32:22.6329951Z ##[group]Runner Image
+application-integration	Set up job	2026-12-25T19:32:22.6330384Z Image: ubuntu-24.04
+application-integration	Set up job	2026-12-25T19:32:22.6330790Z Version: 20261129.29.1
+application-integration	Set up job	2026-12-25T19:32:22.6331586Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+application-integration	Set up job	2026-12-25T19:32:22.6332852Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+application-integration	Set up job	2026-12-25T19:32:22.6333540Z ##[endgroup]
+application-integration	Set up job	2026-12-25T19:32:22.6334639Z ##[group]GITHUB_TOKEN Permissions
+application-integration	Set up job	2026-12-25T19:32:22.6336568Z Contents: read
+application-integration	Set up job	2026-12-25T19:32:22.6337070Z Metadata: read
+application-integration	Set up job	2026-12-25T19:32:22.6337471Z ##[endgroup]
+application-integration	Set up job	2026-12-25T19:32:22.6338997Z Secret source: Actions
+application-integration	Set up job	2026-12-25T19:32:22.6339692Z Cache mode: write
+application-integration	Set up job	2026-12-25T19:32:22.6340343Z Prepare workflow directory
+application-integration	Set up job	2026-12-25T19:32:22.6611496Z Prepare all required actions
+application-integration	Set up job	2026-12-25T19:32:22.6662378Z Getting action download info
+application-integration	Set up job	2026-12-25T19:32:22.9433542Z Download action repository 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+application-integration	Set up job	2026-12-25T19:32:23.9558584Z Download action repository 'actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+application-integration	Set up job	2026-12-25T19:32:24.1399581Z Download action repository 'actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+application-integration	Set up job	2026-12-25T19:32:24.3778513Z Complete job name: application-integration
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.4499680Z ##[group]Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.4501090Z with:
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.4501808Z   persist-credentials: false
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.4502659Z   repository: topu-10j/TrustGate-Ai
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.4509276Z   token: ***
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.4509984Z   ssh-strict: true
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.4510704Z   ssh-user: git
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.4511383Z   clean: true
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.4512106Z   sparse-checkout-cone-mode: true
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.4512974Z   fetch-depth: 1
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.4513668Z   fetch-tags: false
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.4514385Z   show-progress: true
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.4515172Z   lfs: false
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.4515835Z   submodules: false
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.4516768Z   set-safe-directory: true
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.4517695Z   allow-unsafe-pr-checkout: false
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.4518780Z ##[endgroup]
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:26.6689611Z Syncing repository: topu-10j/TrustGate-Ai
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:26.6691115Z ##[group]Getting Git version info
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:26.6691768Z Working directory is '/home/runner/work/TrustGate-Ai/TrustGate-Ai'
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:26.6692475Z [command]/usr/bin/git version
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:26.8220686Z git version 2.56.1
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:26.8235708Z ##[endgroup]
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:26.8249467Z Temporarily overriding HOME='/home/runner/work/_temp/67026735-5256-4910-acbf-f38c216d48f6' before making global git config changes
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:26.8250334Z Adding repository directory to the temporary git global config as a safe directory
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:26.8252333Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/TrustGate-Ai/TrustGate-Ai
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:26.8607317Z Deleting the contents of '/home/runner/work/TrustGate-Ai/TrustGate-Ai'
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:26.8610569Z ##[group]Initializing the repository
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:26.8614490Z [command]/usr/bin/git init /home/runner/work/TrustGate-Ai/TrustGate-Ai
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:26.8764090Z hint: Using 'master' as the name for the initial branch. This default branch name
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:26.8764932Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:26.8765743Z hint: to use in all of your new repositories, which will suppress this warning,
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:26.8766531Z hint: call:
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:26.8766950Z hint:
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:26.8767428Z hint: 	git config --global init.defaultBranch <name>
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:26.8767917Z hint:
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:26.8768649Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:26.8769293Z hint: 'development'. The just-created branch can be renamed via this command:
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:26.8769832Z hint:
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:26.8770257Z hint: 	git branch -m <name>
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:26.8770681Z hint:
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:26.8771298Z hint: Disable this message with "git config set advice.defaultBranchName false"
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:26.8779290Z Initialized empty Git repository in /home/runner/work/TrustGate-Ai/TrustGate-Ai/.git/
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:26.8788263Z [command]/usr/bin/git remote add origin https://github.com/topu-10j/TrustGate-Ai
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:26.8837175Z ##[endgroup]
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:26.8837919Z ##[group]Disabling automatic garbage collection
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:26.8840085Z [command]/usr/bin/git config --local gc.auto 0
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:26.8863662Z ##[endgroup]
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:26.8864511Z ##[group]Setting up auth
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:26.8869045Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:26.8897256Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:27.1368616Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:27.1398340Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:27.1559104Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:27.1586833Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:27.1739381Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:27.1765332Z ##[endgroup]
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:27.1766758Z ##[group]Fetching the repository
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:27.1780256Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +b0929878bdea391c26c515c455b3862b8254140d:refs/remotes/origin/fix/infra-pg-model-remediation
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:27.5685826Z From https://github.com/topu-10j/TrustGate-Ai
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:27.5687049Z  * [new ref]         b0929878bdea391c26c515c455b3862b8254140d -> origin/fix/infra-pg-model-remediation
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:27.5689481Z ##[endgroup]
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:27.5690133Z ##[group]Determining the checkout info
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:27.5692724Z ##[endgroup]
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:27.5696692Z [command]/usr/bin/git sparse-checkout disable
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:27.5767297Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:27.5783157Z ##[group]Checking out the ref
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:27.5787909Z [command]/usr/bin/git checkout --progress --force -B fix/infra-pg-model-remediation refs/remotes/origin/fix/infra-pg-model-remediation
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:27.6231329Z Switched to a new branch 'fix/infra-pg-model-remediation'
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:27.6237825Z branch 'fix/infra-pg-model-remediation' set up to track 'origin/fix/infra-pg-model-remediation'.
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:27.6245643Z ##[endgroup]
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:27.6282035Z [command]/usr/bin/git log -1 --format=%H
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:27.6300714Z b0929878bdea391c26c515c455b3862b8254140d
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:27.6307288Z ##[group]Removing auth
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:27.6310324Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:27.6334044Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:27.6486717Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:27.6508455Z http.https://github.com/.extraheader
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:27.6513925Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:27.6536842Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:27.6683435Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:27.6705266Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+application-integration	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:27.6852259Z ##[endgroup]
+application-integration	Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020	2026-12-25T19:32:27.7044424Z ##[group]Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+application-integration	Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020	2026-12-25T19:32:27.7044829Z with:
+application-integration	Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020	2026-12-25T19:32:27.7045038Z   node-version: 22
+application-integration	Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020	2026-12-25T19:32:27.7045530Z   always-auth: false
+application-integration	Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020	2026-12-25T19:32:27.7045818Z   check-latest: false
+application-integration	Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020	2026-12-25T19:32:27.7047856Z   token: ***
+application-integration	Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020	2026-12-25T19:32:27.7048102Z ##[endgroup]
+application-integration	Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020	2026-12-25T19:32:28.0308501Z Found in cache @ /opt/hostedtoolcache/node/22.23.5/x64
+application-integration	Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020	2026-12-25T19:32:28.0311478Z (node:2220) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+application-integration	Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020	2026-12-25T19:32:28.0312284Z (Use `node --trace-deprecation ...` to show where the warning was created)
+application-integration	Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020	2026-12-25T19:32:28.0313697Z ##[group]Environment details
+application-integration	Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020	2026-12-25T19:32:31.1955980Z node: v22.23.5
+application-integration	Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020	2026-12-25T19:32:31.1957021Z npm: 10.9.9
+application-integration	Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020	2026-12-25T19:32:31.1957276Z yarn: 1.22.22
+application-integration	Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020	2026-12-25T19:32:31.1958020Z ##[endgroup]
+application-integration	Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065	2026-12-25T19:32:31.2100294Z ##[group]Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+application-integration	Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065	2026-12-25T19:32:31.2100685Z with:
+application-integration	Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065	2026-12-25T19:32:31.2100924Z   python-version: 3.12
+application-integration	Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065	2026-12-25T19:32:31.2101172Z   check-latest: false
+application-integration	Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065	2026-12-25T19:32:31.2102979Z   token: ***
+application-integration	Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065	2026-12-25T19:32:31.2103215Z   update-environment: true
+application-integration	Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065	2026-12-25T19:32:31.2103500Z   allow-prereleases: false
+application-integration	Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065	2026-12-25T19:32:31.2103754Z   freethreaded: false
+application-integration	Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065	2026-12-25T19:32:31.2103986Z ##[endgroup]
+application-integration	Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065	2026-12-25T19:32:31.3094900Z ##[group]Installed versions
+application-integration	Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065	2026-12-25T19:32:31.3900517Z (node:2251) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+application-integration	Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065	2026-12-25T19:32:31.3901698Z (Use `node --trace-deprecation ...` to show where the warning was created)
+application-integration	Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065	2026-12-25T19:32:31.3902416Z Successfully set up CPython (3.12.16)
+application-integration	Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065	2026-12-25T19:32:31.3903087Z ##[endgroup]
+application-integration	Run npm ci --no-audit --no-fund --prefix TrustGate-backend	2026-12-25T19:32:31.4081343Z ##[group]Run npm ci --no-audit --no-fund --prefix TrustGate-backend
+application-integration	Run npm ci --no-audit --no-fund --prefix TrustGate-backend	2026-12-25T19:32:31.4082020Z npm ci --no-audit --no-fund --prefix TrustGate-backend
+application-integration	Run npm ci --no-audit --no-fund --prefix TrustGate-backend	2026-12-25T19:32:31.8086790Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+application-integration	Run npm ci --no-audit --no-fund --prefix TrustGate-backend	2026-12-25T19:32:31.8087165Z env:
+application-integration	Run npm ci --no-audit --no-fund --prefix TrustGate-backend	2026-12-25T19:32:31.8087484Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+application-integration	Run npm ci --no-audit --no-fund --prefix TrustGate-backend	2026-12-25T19:32:31.8087899Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+application-integration	Run npm ci --no-audit --no-fund --prefix TrustGate-backend	2026-12-25T19:32:31.8088265Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+application-integration	Run npm ci --no-audit --no-fund --prefix TrustGate-backend	2026-12-25T19:32:31.8088611Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+application-integration	Run npm ci --no-audit --no-fund --prefix TrustGate-backend	2026-12-25T19:32:31.8088990Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+application-integration	Run npm ci --no-audit --no-fund --prefix TrustGate-backend	2026-12-25T19:32:31.8089327Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+application-integration	Run npm ci --no-audit --no-fund --prefix TrustGate-backend	2026-12-25T19:32:31.8089636Z ##[endgroup]
+application-integration	Run npm ci --no-audit --no-fund --prefix TrustGate-backend	2026-12-25T19:32:33.5071729Z 
+application-integration	Run npm ci --no-audit --no-fund --prefix TrustGate-backend	2026-12-25T19:32:33.5072877Z added 16 packages in 2s
+application-integration	Run python scripts/ci/application_probe.py	2026-12-25T19:32:33.5266920Z ##[group]Run python scripts/ci/application_probe.py
+application-integration	Run python scripts/ci/application_probe.py	2026-12-25T19:32:33.5267334Z python scripts/ci/application_probe.py
+application-integration	Run python scripts/ci/application_probe.py	2026-12-25T19:32:33.5296262Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+application-integration	Run python scripts/ci/application_probe.py	2026-12-25T19:32:33.5296595Z env:
+application-integration	Run python scripts/ci/application_probe.py	2026-12-25T19:32:33.5296918Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+application-integration	Run python scripts/ci/application_probe.py	2026-12-25T19:32:33.5297337Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+application-integration	Run python scripts/ci/application_probe.py	2026-12-25T19:32:33.5297681Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+application-integration	Run python scripts/ci/application_probe.py	2026-12-25T19:32:33.5298060Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+application-integration	Run python scripts/ci/application_probe.py	2026-12-25T19:32:33.5298411Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+application-integration	Run python scripts/ci/application_probe.py	2026-12-25T19:32:33.5298759Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+application-integration	Run python scripts/ci/application_probe.py	2026-12-25T19:32:33.5299052Z ##[endgroup]
+application-integration	Run python scripts/ci/application_probe.py	2026-12-25T19:32:43.1742020Z PASS Unauthenticated and underprivileged incident and SSE requests are denied
+application-integration	Run python scripts/ci/application_probe.py	2026-12-25T19:32:43.5660447Z PASS Cross-tenant workspace read is denied; switch invalidates the source session
+application-integration	Run python scripts/ci/application_probe.py	2026-12-25T19:32:43.5858497Z PASS Scoped document retrieval and retained history respect current membership
+application-integration	Run python scripts/ci/application_probe.py	2026-12-25T19:32:43.6003564Z PASS Persisted security incident is delivered over authorized SSE and acknowledged
+application-integration	Run python scripts/ci/application_probe.py	2026-12-25T19:32:43.6085648Z PASS Persisted block events trigger a chat cooldown and incident
+application-integration	Run python scripts/ci/application_probe.py	2026-12-25T19:32:43.6193336Z PASS PostgreSQL rate limiter denies the first request above its account budget
+application-integration	Run python scripts/ci/application_probe.py	2026-12-25T19:32:44.5694776Z PASS Recovery code is consumed once, enrollment revokes old session, and logout invalidates the new session
+application-integration	Run python scripts/ci/application_probe.py	2026-12-25T19:32:44.5695581Z {"passed":7,"failed":0}
+application-integration	Post Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065	2026-12-25T19:32:44.7103264Z Post job cleanup.
+application-integration	Post Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065	2026-12-25T19:32:44.8032057Z (node:2655) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+application-integration	Post Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065	2026-12-25T19:32:44.8032833Z (Use `node --trace-deprecation ...` to show where the warning was created)
+application-integration	Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020	2026-12-25T19:32:44.8129729Z Post job cleanup.
+application-integration	Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020	2026-12-25T19:32:44.9095693Z (node:2663) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+application-integration	Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020	2026-12-25T19:32:44.9096478Z (Use `node --trace-deprecation ...` to show where the warning was created)
+application-integration	Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:44.9243210Z Post job cleanup.
+application-integration	Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:44.9932515Z [command]/usr/bin/git version
+application-integration	Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:44.9965984Z git version 2.56.1
+application-integration	Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:44.9996655Z Temporarily overriding HOME='/home/runner/work/_temp/dcfb45f7-95c8-4cbc-8deb-cff86901af31' before making global git config changes
+application-integration	Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:44.9997507Z Adding repository directory to the temporary git global config as a safe directory
+application-integration	Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:45.0001889Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/TrustGate-Ai/TrustGate-Ai
+application-integration	Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:45.0034165Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+application-integration	Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:45.0060660Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+application-integration	Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:45.0222475Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+application-integration	Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:45.0246870Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+application-integration	Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:45.0410504Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+application-integration	Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:45.0431958Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+application-integration	Complete job	2026-12-25T19:32:45.0784713Z Cleaning up orphan processes
+application-integration	Complete job	2026-12-25T19:32:45.1080422Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11d5960a326750d5838078e36cf38b85af677262, actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020, actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

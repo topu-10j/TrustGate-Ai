@@ -1,0 +1,134 @@
+recovery	Set up job	2026-12-25T19:32:22.7155194Z Current runner version: '2.338.2'
+recovery	Set up job	2026-12-25T19:32:22.7178112Z ##[group]Runner Image Provisioner
+recovery	Set up job	2026-12-25T19:32:22.7178915Z Hosted Compute Agent
+recovery	Set up job	2026-12-25T19:32:22.7179431Z Version: 20261111.635
+recovery	Set up job	2026-12-25T19:32:22.7180012Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+recovery	Set up job	2026-12-25T19:32:22.7180695Z Build Date: 2026-11-11T01:49:01Z
+recovery	Set up job	2026-12-25T19:32:22.7181280Z Worker ID: {86a70782-b56c-4683-a484-91a7087df665}
+recovery	Set up job	2026-12-25T19:32:22.7181876Z Region: eastus2
+recovery	Set up job	2026-12-25T19:32:22.7182365Z Cloud: Azure
+recovery	Set up job	2026-12-25T19:32:22.7182885Z ##[endgroup]
+recovery	Set up job	2026-12-25T19:32:22.7184841Z ##[group]Operating System
+recovery	Set up job	2026-12-25T19:32:22.7185404Z Ubuntu
+recovery	Set up job	2026-12-25T19:32:22.7185947Z 24.04.5
+recovery	Set up job	2026-12-25T19:32:22.7186395Z LTS
+recovery	Set up job	2026-12-25T19:32:22.7186861Z ##[endgroup]
+recovery	Set up job	2026-12-25T19:32:22.7187421Z ##[group]Runner Image
+recovery	Set up job	2026-12-25T19:32:22.7187912Z Image: ubuntu-24.04
+recovery	Set up job	2026-12-25T19:32:22.7188456Z Version: 20261129.29.1
+recovery	Set up job	2026-12-25T19:32:22.7189428Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+recovery	Set up job	2026-12-25T19:32:22.7190918Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+recovery	Set up job	2026-12-25T19:32:22.7191689Z ##[endgroup]
+recovery	Set up job	2026-12-25T19:32:22.7192663Z ##[group]GITHUB_TOKEN Permissions
+recovery	Set up job	2026-12-25T19:32:22.7194782Z Contents: read
+recovery	Set up job	2026-12-25T19:32:22.7195421Z Metadata: read
+recovery	Set up job	2026-12-25T19:32:22.7195898Z ##[endgroup]
+recovery	Set up job	2026-12-25T19:32:22.7197998Z Secret source: Actions
+recovery	Set up job	2026-12-25T19:32:22.7198828Z Cache mode: write
+recovery	Set up job	2026-12-25T19:32:22.7199632Z Prepare workflow directory
+recovery	Set up job	2026-12-25T19:32:22.7624737Z Prepare all required actions
+recovery	Set up job	2026-12-25T19:32:22.7703487Z Getting action download info
+recovery	Set up job	2026-12-25T19:32:23.0141776Z Download action repository 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+recovery	Set up job	2026-12-25T19:32:23.2124348Z Complete job name: recovery
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:23.2905545Z ##[group]Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:23.2906359Z with:
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:23.2906842Z   persist-credentials: false
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:23.2907317Z   repository: topu-10j/TrustGate-Ai
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:23.2910284Z   token: ***
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:23.2910637Z   ssh-strict: true
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:23.2910991Z   ssh-user: git
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:23.2911335Z   clean: true
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:23.2911697Z   sparse-checkout-cone-mode: true
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:23.2912119Z   fetch-depth: 1
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:23.2912476Z   fetch-tags: false
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:23.2912835Z   show-progress: true
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:23.2913317Z   lfs: false
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:23.2913663Z   submodules: false
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:23.2914020Z   set-safe-directory: true
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:23.2914453Z   allow-unsafe-pr-checkout: false
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:23.2915070Z ##[endgroup]
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:23.5367255Z Syncing repository: topu-10j/TrustGate-Ai
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:23.5369103Z ##[group]Getting Git version info
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:23.5369891Z Working directory is '/home/runner/work/TrustGate-Ai/TrustGate-Ai'
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:23.5370827Z [command]/usr/bin/git version
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:23.5462474Z git version 2.56.1
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:23.5480297Z ##[endgroup]
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:23.5492686Z Temporarily overriding HOME='/home/runner/work/_temp/3fc7dca3-9213-4bef-a21b-f8b8fd4c5c81' before making global git config changes
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:23.5494889Z Adding repository directory to the temporary git global config as a safe directory
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:23.5497356Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/TrustGate-Ai/TrustGate-Ai
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:23.5547981Z Deleting the contents of '/home/runner/work/TrustGate-Ai/TrustGate-Ai'
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:23.5553967Z ##[group]Initializing the repository
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:23.5562199Z [command]/usr/bin/git init /home/runner/work/TrustGate-Ai/TrustGate-Ai
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:23.5668951Z hint: Using 'master' as the name for the initial branch. This default branch name
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:23.5670403Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:23.5671421Z hint: to use in all of your new repositories, which will suppress this warning,
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:23.5672565Z hint: call:
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:23.5673063Z hint:
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:23.5673897Z hint: 	git config --global init.defaultBranch <name>
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:23.5674614Z hint:
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:23.5675247Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:23.5676601Z hint: 'development'. The just-created branch can be renamed via this command:
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:23.5677466Z hint:
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:23.5677973Z hint: 	git branch -m <name>
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:23.5678876Z hint:
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:23.5680064Z hint: Disable this message with "git config set advice.defaultBranchName false"
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:23.5682092Z Initialized empty Git repository in /home/runner/work/TrustGate-Ai/TrustGate-Ai/.git/
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:23.5689523Z [command]/usr/bin/git remote add origin https://github.com/topu-10j/TrustGate-Ai
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:23.5772736Z ##[endgroup]
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:23.5774055Z ##[group]Disabling automatic garbage collection
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:23.5775108Z [command]/usr/bin/git config --local gc.auto 0
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:23.5797208Z ##[endgroup]
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:23.5797880Z ##[group]Setting up auth
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:23.5811654Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:23.5839952Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:23.6203537Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:23.6257717Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:23.6467319Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:23.6506583Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:23.6717722Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:23.6762946Z ##[endgroup]
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:23.6764340Z ##[group]Fetching the repository
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:23.6775153Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +b0929878bdea391c26c515c455b3862b8254140d:refs/remotes/origin/fix/infra-pg-model-remediation
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.0207056Z From https://github.com/topu-10j/TrustGate-Ai
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.0217276Z  * [new ref]         b0929878bdea391c26c515c455b3862b8254140d -> origin/fix/infra-pg-model-remediation
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.0219503Z ##[endgroup]
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.0220165Z ##[group]Determining the checkout info
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.0220935Z ##[endgroup]
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.0221361Z [command]/usr/bin/git sparse-checkout disable
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.0299857Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.0338738Z ##[group]Checking out the ref
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.0342479Z [command]/usr/bin/git checkout --progress --force -B fix/infra-pg-model-remediation refs/remotes/origin/fix/infra-pg-model-remediation
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.0846822Z Switched to a new branch 'fix/infra-pg-model-remediation'
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.0854659Z branch 'fix/infra-pg-model-remediation' set up to track 'origin/fix/infra-pg-model-remediation'.
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.0861510Z ##[endgroup]
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.0908703Z [command]/usr/bin/git log -1 --format=%H
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.0937904Z b0929878bdea391c26c515c455b3862b8254140d
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.0946354Z ##[group]Removing auth
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.0949131Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.0983427Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.1185952Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.1216813Z http.https://github.com/.extraheader
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.1224066Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.1261980Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.1459579Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.1494035Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+recovery	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.1700756Z ##[endgroup]
+recovery	Run python3 scripts/ci/backup_probe.py	2026-12-25T19:32:24.1923865Z ##[group]Run python3 scripts/ci/backup_probe.py
+recovery	Run python3 scripts/ci/backup_probe.py	2026-12-25T19:32:24.1925267Z python3 scripts/ci/backup_probe.py
+recovery	Run python3 scripts/ci/backup_probe.py	2026-12-25T19:32:24.1969078Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+recovery	Run python3 scripts/ci/backup_probe.py	2026-12-25T19:32:24.1970327Z ##[endgroup]
+recovery	Run python3 scripts/ci/backup_probe.py	2026-12-25T19:32:35.2322597Z PASS isolated synthetic backup, corruption checksum control and restore contents
+recovery	Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:35.2490203Z Post job cleanup.
+recovery	Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:35.3226413Z [command]/usr/bin/git version
+recovery	Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:35.3265548Z git version 2.56.1
+recovery	Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:35.3294570Z Temporarily overriding HOME='/home/runner/work/_temp/20b88544-3e96-4279-8e26-b7f7ea386f3b' before making global git config changes
+recovery	Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:35.3295693Z Adding repository directory to the temporary git global config as a safe directory
+recovery	Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:35.3298312Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/TrustGate-Ai/TrustGate-Ai
+recovery	Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:35.3334246Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+recovery	Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:35.3366947Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+recovery	Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:35.3629366Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+recovery	Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:35.3666676Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+recovery	Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:35.3896856Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+recovery	Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:35.3941065Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+recovery	Complete job	2026-12-25T19:32:35.4300548Z Cleaning up orphan processes
+recovery	Complete job	2026-12-25T19:32:35.4705543Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11d5960a326750d5838078e36cf38b85af677262. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

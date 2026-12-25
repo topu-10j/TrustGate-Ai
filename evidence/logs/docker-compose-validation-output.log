@@ -1,0 +1,30 @@
+containers (security-models)	Run python3 scripts/ci/compose_check.py	2026-12-25T19:32:24.9919824Z ##[group]Run python3 scripts/ci/compose_check.py
+containers (security-models)	Run python3 scripts/ci/compose_check.py	2026-12-25T19:32:24.9921528Z python3 scripts/ci/compose_check.py
+containers (security-models)	Run python3 scripts/ci/compose_check.py	2026-12-25T19:32:24.9971151Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+containers (security-models)	Run python3 scripts/ci/compose_check.py	2026-12-25T19:32:24.9972743Z ##[endgroup]
+containers (security-models)	Run python3 scripts/ci/compose_check.py	2026-12-25T19:32:25.6647887Z PASS Compose rendering and security invariants for 11 services
+containers (frontend)	Run python3 scripts/ci/compose_check.py	2026-12-25T19:32:25.1136086Z ##[group]Run python3 scripts/ci/compose_check.py
+containers (frontend)	Run python3 scripts/ci/compose_check.py	2026-12-25T19:32:25.1138192Z python3 scripts/ci/compose_check.py
+containers (frontend)	Run python3 scripts/ci/compose_check.py	2026-12-25T19:32:25.1172136Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+containers (frontend)	Run python3 scripts/ci/compose_check.py	2026-12-25T19:32:25.1173899Z ##[endgroup]
+containers (frontend)	Run python3 scripts/ci/compose_check.py	2026-12-25T19:32:25.5642235Z PASS Compose rendering and security invariants for 11 services
+containers (phishing)	Run python3 scripts/ci/compose_check.py	2026-12-25T19:32:24.5603103Z ##[group]Run python3 scripts/ci/compose_check.py
+containers (phishing)	Run python3 scripts/ci/compose_check.py	2026-12-25T19:32:24.5604881Z python3 scripts/ci/compose_check.py
+containers (phishing)	Run python3 scripts/ci/compose_check.py	2026-12-25T19:32:24.5655882Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+containers (phishing)	Run python3 scripts/ci/compose_check.py	2026-12-25T19:32:24.5657602Z ##[endgroup]
+containers (phishing)	Run python3 scripts/ci/compose_check.py	2026-12-25T19:32:24.9384985Z PASS Compose rendering and security invariants for 11 services
+containers (backend)	Run python3 scripts/ci/compose_check.py	2026-12-25T19:32:27.8194485Z ##[group]Run python3 scripts/ci/compose_check.py
+containers (backend)	Run python3 scripts/ci/compose_check.py	2026-12-25T19:32:27.8194875Z python3 scripts/ci/compose_check.py
+containers (backend)	Run python3 scripts/ci/compose_check.py	2026-12-25T19:32:28.0971606Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+containers (backend)	Run python3 scripts/ci/compose_check.py	2026-12-25T19:32:28.0972029Z ##[endgroup]
+containers (backend)	Run python3 scripts/ci/compose_check.py	2026-12-25T19:32:33.4778676Z PASS Compose rendering and security invariants for 11 services
+containers (behavioral)	Run python3 scripts/ci/compose_check.py	2026-12-25T19:32:25.9348404Z ##[group]Run python3 scripts/ci/compose_check.py
+containers (behavioral)	Run python3 scripts/ci/compose_check.py	2026-12-25T19:32:25.9349418Z python3 scripts/ci/compose_check.py
+containers (behavioral)	Run python3 scripts/ci/compose_check.py	2026-12-25T19:32:25.9396315Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+containers (behavioral)	Run python3 scripts/ci/compose_check.py	2026-12-25T19:32:25.9397442Z ##[endgroup]
+containers (behavioral)	Run python3 scripts/ci/compose_check.py	2026-12-25T19:32:29.9723684Z PASS Compose rendering and security invariants for 11 services
+containers (threat-intel)	Run python3 scripts/ci/compose_check.py	2026-12-25T19:32:25.2759311Z ##[group]Run python3 scripts/ci/compose_check.py
+containers (threat-intel)	Run python3 scripts/ci/compose_check.py	2026-12-25T19:32:25.2760511Z python3 scripts/ci/compose_check.py
+containers (threat-intel)	Run python3 scripts/ci/compose_check.py	2026-12-25T19:32:25.2798814Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+containers (threat-intel)	Run python3 scripts/ci/compose_check.py	2026-12-25T19:32:25.2799863Z ##[endgroup]
+containers (threat-intel)	Run python3 scripts/ci/compose_check.py	2026-12-25T19:32:27.7486197Z PASS Compose rendering and security invariants for 11 services

@@ -1,0 +1,197 @@
+advisory-models (phishing-detection)	Set up job	2026-12-25T19:32:23.4959570Z Current runner version: '2.338.2'
+advisory-models (phishing-detection)	Set up job	2026-12-25T19:32:23.4985132Z ##[group]Runner Image Provisioner
+advisory-models (phishing-detection)	Set up job	2026-12-25T19:32:23.4985948Z Hosted Compute Agent
+advisory-models (phishing-detection)	Set up job	2026-12-25T19:32:23.4986547Z Version: 20261111.635
+advisory-models (phishing-detection)	Set up job	2026-12-25T19:32:23.4987159Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+advisory-models (phishing-detection)	Set up job	2026-12-25T19:32:23.4987818Z Build Date: 2026-11-11T01:49:01Z
+advisory-models (phishing-detection)	Set up job	2026-12-25T19:32:23.4988423Z Worker ID: {f0c76916-4ff9-4c49-8f43-a0c4501f353c}
+advisory-models (phishing-detection)	Set up job	2026-12-25T19:32:23.4989092Z Region: westus3
+advisory-models (phishing-detection)	Set up job	2026-12-25T19:32:23.4989601Z Cloud: Azure
+advisory-models (phishing-detection)	Set up job	2026-12-25T19:32:23.4990092Z ##[endgroup]
+advisory-models (phishing-detection)	Set up job	2026-12-25T19:32:23.4991716Z ##[group]Operating System
+advisory-models (phishing-detection)	Set up job	2026-12-25T19:32:23.4992284Z Ubuntu
+advisory-models (phishing-detection)	Set up job	2026-12-25T19:32:23.4992799Z 24.04.5
+advisory-models (phishing-detection)	Set up job	2026-12-25T19:32:23.4993287Z LTS
+advisory-models (phishing-detection)	Set up job	2026-12-25T19:32:23.4993963Z ##[endgroup]
+advisory-models (phishing-detection)	Set up job	2026-12-25T19:32:23.4994491Z ##[group]Runner Image
+advisory-models (phishing-detection)	Set up job	2026-12-25T19:32:23.4995024Z Image: ubuntu-24.04
+advisory-models (phishing-detection)	Set up job	2026-12-25T19:32:23.4995564Z Version: 20261129.29.1
+advisory-models (phishing-detection)	Set up job	2026-12-25T19:32:23.4996549Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+advisory-models (phishing-detection)	Set up job	2026-12-25T19:32:23.4998127Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+advisory-models (phishing-detection)	Set up job	2026-12-25T19:32:23.4998981Z ##[endgroup]
+advisory-models (phishing-detection)	Set up job	2026-12-25T19:32:23.5000394Z ##[group]GITHUB_TOKEN Permissions
+advisory-models (phishing-detection)	Set up job	2026-12-25T19:32:23.5002501Z Contents: read
+advisory-models (phishing-detection)	Set up job	2026-12-25T19:32:23.5003107Z Metadata: read
+advisory-models (phishing-detection)	Set up job	2026-12-25T19:32:23.5003788Z ##[endgroup]
+advisory-models (phishing-detection)	Set up job	2026-12-25T19:32:23.5005918Z Secret source: Actions
+advisory-models (phishing-detection)	Set up job	2026-12-25T19:32:23.5006794Z Cache mode: write
+advisory-models (phishing-detection)	Set up job	2026-12-25T19:32:23.5007584Z Prepare workflow directory
+advisory-models (phishing-detection)	Set up job	2026-12-25T19:32:23.5460099Z Prepare all required actions
+advisory-models (phishing-detection)	Set up job	2026-12-25T19:32:23.5530235Z Getting action download info
+advisory-models (phishing-detection)	Set up job	2026-12-25T19:32:23.9158524Z Download action repository 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+advisory-models (phishing-detection)	Set up job	2026-12-25T19:32:24.1009555Z Download action repository 'actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+advisory-models (phishing-detection)	Set up job	2026-12-25T19:32:24.2745517Z Complete job name: advisory-models (phishing-detection)
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.3515702Z ##[group]Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.3516747Z with:
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.3517323Z   persist-credentials: false
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.3517890Z   repository: topu-10j/TrustGate-Ai
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.3522249Z   token: ***
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.3522802Z   ssh-strict: true
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.3523270Z   ssh-user: git
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.3524157Z   clean: true
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.3525002Z   sparse-checkout-cone-mode: true
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.3525638Z   fetch-depth: 1
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.3526117Z   fetch-tags: false
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.3526587Z   show-progress: true
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.3527080Z   lfs: false
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.3527514Z   submodules: false
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.3528008Z   set-safe-directory: true
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.3528601Z   allow-unsafe-pr-checkout: false
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.3529531Z ##[endgroup]
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.8618454Z Syncing repository: topu-10j/TrustGate-Ai
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.8620443Z ##[group]Getting Git version info
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.8621225Z Working directory is '/home/runner/work/TrustGate-Ai/TrustGate-Ai'
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.8622185Z [command]/usr/bin/git version
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.8831696Z git version 2.56.1
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.8865227Z ##[endgroup]
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.8876747Z Temporarily overriding HOME='/home/runner/work/_temp/70a7ff51-0abc-4790-88f0-1db163fbcb51' before making global git config changes
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.8879365Z Adding repository directory to the temporary git global config as a safe directory
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.8884423Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/TrustGate-Ai/TrustGate-Ai
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.8955808Z Deleting the contents of '/home/runner/work/TrustGate-Ai/TrustGate-Ai'
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.8962714Z ##[group]Initializing the repository
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.8976832Z [command]/usr/bin/git init /home/runner/work/TrustGate-Ai/TrustGate-Ai
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.9285121Z hint: Using 'master' as the name for the initial branch. This default branch name
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.9287240Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.9288443Z hint: to use in all of your new repositories, which will suppress this warning,
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.9289592Z hint: call:
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.9290503Z hint:
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.9291568Z hint: 	git config --global init.defaultBranch <name>
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.9292785Z hint:
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.9293495Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.9295322Z hint: 'development'. The just-created branch can be renamed via this command:
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.9297087Z hint:
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.9297778Z hint: 	git branch -m <name>
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.9298572Z hint:
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.9299611Z hint: Disable this message with "git config set advice.defaultBranchName false"
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.9300602Z Initialized empty Git repository in /home/runner/work/TrustGate-Ai/TrustGate-Ai/.git/
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.9305869Z [command]/usr/bin/git remote add origin https://github.com/topu-10j/TrustGate-Ai
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.9365329Z ##[endgroup]
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.9366670Z ##[group]Disabling automatic garbage collection
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.9371023Z [command]/usr/bin/git config --local gc.auto 0
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.9410973Z ##[endgroup]
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.9412124Z ##[group]Setting up auth
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.9419693Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:24.9465198Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.0104974Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.0136192Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.0327745Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.0363847Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.0549329Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.0586387Z ##[endgroup]
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.0587561Z ##[group]Fetching the repository
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.0599784Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +b0929878bdea391c26c515c455b3862b8254140d:refs/remotes/origin/fix/infra-pg-model-remediation
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.8262126Z From https://github.com/topu-10j/TrustGate-Ai
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.8266099Z  * [new ref]         b0929878bdea391c26c515c455b3862b8254140d -> origin/fix/infra-pg-model-remediation
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.8271948Z ##[endgroup]
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.8274179Z ##[group]Determining the checkout info
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.8276828Z ##[endgroup]
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.8278319Z [command]/usr/bin/git sparse-checkout disable
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.8335696Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.8367847Z ##[group]Checking out the ref
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.8371375Z [command]/usr/bin/git checkout --progress --force -B fix/infra-pg-model-remediation refs/remotes/origin/fix/infra-pg-model-remediation
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.8870781Z Switched to a new branch 'fix/infra-pg-model-remediation'
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.8875201Z branch 'fix/infra-pg-model-remediation' set up to track 'origin/fix/infra-pg-model-remediation'.
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.8884264Z ##[endgroup]
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.8924789Z [command]/usr/bin/git log -1 --format=%H
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.8949363Z b0929878bdea391c26c515c455b3862b8254140d
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.8958281Z ##[group]Removing auth
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.8961936Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.8992011Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.9181496Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.9329790Z http.https://github.com/.extraheader
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.9340853Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.9377957Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.9576659Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.9607997Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+advisory-models (phishing-detection)	Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:25.9795625Z ##[endgroup]
+advisory-models (phishing-detection)	Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065	2026-12-25T19:32:26.0135563Z ##[group]Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+advisory-models (phishing-detection)	Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065	2026-12-25T19:32:26.0137149Z with:
+advisory-models (phishing-detection)	Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065	2026-12-25T19:32:26.0137922Z   python-version: 3.12
+advisory-models (phishing-detection)	Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065	2026-12-25T19:32:26.0138801Z   check-latest: false
+advisory-models (phishing-detection)	Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065	2026-12-25T19:32:26.0147369Z   token: ***
+advisory-models (phishing-detection)	Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065	2026-12-25T19:32:26.0148229Z   update-environment: true
+advisory-models (phishing-detection)	Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065	2026-12-25T19:32:26.0149209Z   allow-prereleases: false
+advisory-models (phishing-detection)	Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065	2026-12-25T19:32:26.0150156Z   freethreaded: false
+advisory-models (phishing-detection)	Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065	2026-12-25T19:32:26.0151002Z ##[endgroup]
+advisory-models (phishing-detection)	Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065	2026-12-25T19:32:26.1575329Z ##[group]Installed versions
+advisory-models (phishing-detection)	Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065	2026-12-25T19:32:26.1925531Z (node:2155) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+advisory-models (phishing-detection)	Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065	2026-12-25T19:32:26.1927103Z (Use `node --trace-deprecation ...` to show where the warning was created)
+advisory-models (phishing-detection)	Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065	2026-12-25T19:32:26.1927991Z Successfully set up CPython (3.12.16)
+advisory-models (phishing-detection)	Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065	2026-12-25T19:32:26.1929125Z ##[endgroup]
+advisory-models (phishing-detection)	Run python -m pip install uv==0.12.1	2026-12-25T19:32:26.2108657Z ##[group]Run python -m pip install uv==0.12.1
+advisory-models (phishing-detection)	Run python -m pip install uv==0.12.1	2026-12-25T19:32:26.2110844Z python -m pip install uv==0.12.1
+advisory-models (phishing-detection)	Run python -m pip install uv==0.12.1	2026-12-25T19:32:26.2298447Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+advisory-models (phishing-detection)	Run python -m pip install uv==0.12.1	2026-12-25T19:32:26.2299194Z env:
+advisory-models (phishing-detection)	Run python -m pip install uv==0.12.1	2026-12-25T19:32:26.2299721Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+advisory-models (phishing-detection)	Run python -m pip install uv==0.12.1	2026-12-25T19:32:26.2300458Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+advisory-models (phishing-detection)	Run python -m pip install uv==0.12.1	2026-12-25T19:32:26.2301164Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+advisory-models (phishing-detection)	Run python -m pip install uv==0.12.1	2026-12-25T19:32:26.2301806Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+advisory-models (phishing-detection)	Run python -m pip install uv==0.12.1	2026-12-25T19:32:26.2302457Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+advisory-models (phishing-detection)	Run python -m pip install uv==0.12.1	2026-12-25T19:32:26.2303106Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+advisory-models (phishing-detection)	Run python -m pip install uv==0.12.1	2026-12-25T19:32:26.2303899Z ##[endgroup]
+advisory-models (phishing-detection)	Run python -m pip install uv==0.12.1	2026-12-25T19:32:27.8889886Z Collecting uv==0.12.1
+advisory-models (phishing-detection)	Run python -m pip install uv==0.12.1	2026-12-25T19:32:27.9411763Z   Downloading uv-0.12.1-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (11 kB)
+advisory-models (phishing-detection)	Run python -m pip install uv==0.12.1	2026-12-25T19:32:27.9495475Z Downloading uv-0.12.1-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (22.4 MB)
+advisory-models (phishing-detection)	Run python -m pip install uv==0.12.1	2026-12-25T19:32:28.1368822Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 22.4/22.4 MB 135.5 MB/s  0:00:00
+advisory-models (phishing-detection)	Run python -m pip install uv==0.12.1	2026-12-25T19:32:28.2470476Z Installing collected packages: uv
+advisory-models (phishing-detection)	Run python -m pip install uv==0.12.1	2026-12-25T19:32:28.5077060Z Successfully installed uv-0.12.1
+advisory-models (phishing-detection)	Run python -m pip install uv==0.12.1	2026-12-25T19:32:28.5085129Z 
+advisory-models (phishing-detection)	Run python -m pip install uv==0.12.1	2026-12-25T19:32:28.5085962Z [notice] A new release of pip is available: 26.3 -> 26.3.1
+advisory-models (phishing-detection)	Run python -m pip install uv==0.12.1	2026-12-25T19:32:28.5086685Z [notice] To update, run: pip install --upgrade pip
+advisory-models (phishing-detection)	Run uv run --frozen --group dev python -B -m pytest -q tests	2026-12-25T19:32:28.5797125Z ##[group]Run uv run --frozen --group dev python -B -m pytest -q tests
+advisory-models (phishing-detection)	Run uv run --frozen --group dev python -B -m pytest -q tests	2026-12-25T19:32:28.5797672Z uv run --frozen --group dev python -B -m pytest -q tests
+advisory-models (phishing-detection)	Run uv run --frozen --group dev python -B -m pytest -q tests	2026-12-25T19:32:28.5825784Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+advisory-models (phishing-detection)	Run uv run --frozen --group dev python -B -m pytest -q tests	2026-12-25T19:32:28.5826146Z env:
+advisory-models (phishing-detection)	Run uv run --frozen --group dev python -B -m pytest -q tests	2026-12-25T19:32:28.5826419Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+advisory-models (phishing-detection)	Run uv run --frozen --group dev python -B -m pytest -q tests	2026-12-25T19:32:28.5827022Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+advisory-models (phishing-detection)	Run uv run --frozen --group dev python -B -m pytest -q tests	2026-12-25T19:32:28.5827448Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+advisory-models (phishing-detection)	Run uv run --frozen --group dev python -B -m pytest -q tests	2026-12-25T19:32:28.5827819Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+advisory-models (phishing-detection)	Run uv run --frozen --group dev python -B -m pytest -q tests	2026-12-25T19:32:28.5828188Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+advisory-models (phishing-detection)	Run uv run --frozen --group dev python -B -m pytest -q tests	2026-12-25T19:32:28.5828568Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+advisory-models (phishing-detection)	Run uv run --frozen --group dev python -B -m pytest -q tests	2026-12-25T19:32:28.5828886Z ##[endgroup]
+advisory-models (phishing-detection)	Run uv run --frozen --group dev python -B -m pytest -q tests	2026-12-25T19:32:28.6432217Z Using CPython 3.12.16 interpreter at: /opt/hostedtoolcache/Python/3.12.16/x64/bin/python3
+advisory-models (phishing-detection)	Run uv run --frozen --group dev python -B -m pytest -q tests	2026-12-25T19:32:28.6432932Z Creating virtual environment at: .venv
+advisory-models (phishing-detection)	Run uv run --frozen --group dev python -B -m pytest -q tests	2026-12-25T19:32:28.6498757Z    Building trustgate-phishing-detection @ file:///home/runner/work/TrustGate-Ai/TrustGate-Ai/ai-models/phishing-detection
+advisory-models (phishing-detection)	Run uv run --frozen --group dev python -B -m pytest -q tests	2026-12-25T19:32:28.7337500Z Downloading numpy (15.0MiB)
+advisory-models (phishing-detection)	Run uv run --frozen --group dev python -B -m pytest -q tests	2026-12-25T19:32:28.7402097Z Downloading pygments (1.2MiB)
+advisory-models (phishing-detection)	Run uv run --frozen --group dev python -B -m pytest -q tests	2026-12-25T19:32:28.7408195Z Downloading pydantic-core (2.2MiB)
+advisory-models (phishing-detection)	Run uv run --frozen --group dev python -B -m pytest -q tests	2026-12-25T19:32:28.8540520Z  Downloaded pydantic-core
+advisory-models (phishing-detection)	Run uv run --frozen --group dev python -B -m pytest -q tests	2026-12-25T19:32:28.9644169Z  Downloaded pygments
+advisory-models (phishing-detection)	Run uv run --frozen --group dev python -B -m pytest -q tests	2026-12-25T19:32:29.1885047Z  Downloaded numpy
+advisory-models (phishing-detection)	Run uv run --frozen --group dev python -B -m pytest -q tests	2026-12-25T19:32:29.7329264Z       Built trustgate-phishing-detection @ file:///home/runner/work/TrustGate-Ai/TrustGate-Ai/ai-models/phishing-detection
+advisory-models (phishing-detection)	Run uv run --frozen --group dev python -B -m pytest -q tests	2026-12-25T19:32:29.7535818Z Installed 30 packages in 19ms
+advisory-models (phishing-detection)	Run uv run --frozen --group dev python -B -m pytest -q tests	2026-12-25T19:32:31.7750556Z ......                                                                   [100%]
+advisory-models (phishing-detection)	Run uv run --frozen --group dev python -B -m pytest -q tests	2026-12-25T19:32:31.7751513Z =============================== warnings summary ===============================
+advisory-models (phishing-detection)	Run uv run --frozen --group dev python -B -m pytest -q tests	2026-12-25T19:32:31.7752365Z .venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+advisory-models (phishing-detection)	Run uv run --frozen --group dev python -B -m pytest -q tests	2026-12-25T19:32:31.7754377Z   /home/runner/work/TrustGate-Ai/TrustGate-Ai/ai-models/phishing-detection/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+advisory-models (phishing-detection)	Run uv run --frozen --group dev python -B -m pytest -q tests	2026-12-25T19:32:31.7756347Z     from starlette.testclient import TestClient as TestClient  # noqa
+advisory-models (phishing-detection)	Run uv run --frozen --group dev python -B -m pytest -q tests	2026-12-25T19:32:31.7756915Z 
+advisory-models (phishing-detection)	Run uv run --frozen --group dev python -B -m pytest -q tests	2026-12-25T19:32:31.7757329Z -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+advisory-models (phishing-detection)	Run uv run --frozen --group dev python -B -m pytest -q tests	2026-12-25T19:32:31.7758041Z 6 passed, 1 warning in 1.24s
+advisory-models (phishing-detection)	Post Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065	2026-12-25T19:32:31.8761224Z Post job cleanup.
+advisory-models (phishing-detection)	Post Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065	2026-12-25T19:32:31.9926908Z (node:2269) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+advisory-models (phishing-detection)	Post Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065	2026-12-25T19:32:31.9928212Z (Use `node --trace-deprecation ...` to show where the warning was created)
+advisory-models (phishing-detection)	Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:32.0138412Z Post job cleanup.
+advisory-models (phishing-detection)	Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:32.1095315Z [command]/usr/bin/git version
+advisory-models (phishing-detection)	Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:32.1144776Z git version 2.56.1
+advisory-models (phishing-detection)	Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:32.1171682Z Temporarily overriding HOME='/home/runner/work/_temp/5f33cb51-b4fe-4eea-a1ca-bf1625a89b03' before making global git config changes
+advisory-models (phishing-detection)	Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:32.1173254Z Adding repository directory to the temporary git global config as a safe directory
+advisory-models (phishing-detection)	Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:32.1176787Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/TrustGate-Ai/TrustGate-Ai
+advisory-models (phishing-detection)	Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:32.1216581Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+advisory-models (phishing-detection)	Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:32.1250388Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+advisory-models (phishing-detection)	Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:32.1480556Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+advisory-models (phishing-detection)	Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:32.1519315Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+advisory-models (phishing-detection)	Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:32.1765670Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+advisory-models (phishing-detection)	Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262	2026-12-25T19:32:32.1797251Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+advisory-models (phishing-detection)	Complete job	2026-12-25T19:32:32.2157623Z Cleaning up orphan processes
+advisory-models (phishing-detection)	Complete job	2026-12-25T19:32:32.2467747Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11d5960a326750d5838078e36cf38b85af677262, actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

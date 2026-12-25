@@ -1,0 +1,5 @@
+Source: GitHub Actions run 51836986333 for exact head b0929878bdea391c26c515c455b3862b8254140d.
+The full log and excerpts preserve job/step/timestamp prefixes. ANSI terminal control sequences were removed.
+Credential-like assignments, bearer values, URL userinfo, credential query parameters, AWS access-key shapes, and GitHub-token shapes are redacted if present.
+Additional pattern replacements made during export: 0.
+GitHub-masked values remain masked. No source code or branch was changed to prepare these files.

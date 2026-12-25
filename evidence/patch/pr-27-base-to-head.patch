@@ -1,0 +1,126 @@
+diff --git a/ai-models/behavioral-threat-detection/Dockerfile b/ai-models/behavioral-threat-detection/Dockerfile
+index 402d4d8aaa52330b95794b0f6bc5d899ab9c6819..1319965804fb61632b4216059bf730fbf4af950e 100644
+--- a/ai-models/behavioral-threat-detection/Dockerfile
++++ b/ai-models/behavioral-threat-detection/Dockerfile
+@@ -9,14 +9,16 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
+     PYTHONPATH=/opt/model/src
+ 
+ WORKDIR /opt/model
+-RUN apk upgrade --no-cache
++RUN apk upgrade --no-cache \
++ && apk add --no-cache su-exec
+ RUN addgroup --system app && adduser --system --ingroup app app
+ RUN pip install --no-cache-dir \
+     'fastapi>=0.115.0' \
+     'jsonschema>=4.23.0' \
+     'numpy>=2.0.0' \
+     'pyyaml>=6.0.1' \
+-    'uvicorn>=0.30.0'
++    'uvicorn>=0.30.0' \
++ && pip uninstall -y pip
+ COPY ai-models/behavioral-threat-detection/src/ /opt/model/src/
+ COPY ai-models/behavioral-threat-detection/artifacts/ /opt/model/artifacts/
+ COPY ai-models/behavioral-threat-detection/scripts/run_api.py /opt/model/scripts/run_api.py
+diff --git a/ai-models/phishing-detection/Dockerfile b/ai-models/phishing-detection/Dockerfile
+index 67a487d7082148f76389d1d6767ea1b776a3c999..2f7494a9435f937bf641618f63eceb84a0cd9721 100644
+--- a/ai-models/phishing-detection/Dockerfile
++++ b/ai-models/phishing-detection/Dockerfile
+@@ -9,14 +9,16 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
+     PYTHONPATH=/opt/model/src
+ 
+ WORKDIR /opt/model
+-RUN apk upgrade --no-cache
++RUN apk upgrade --no-cache \
++ && apk add --no-cache su-exec
+ RUN addgroup --system app && adduser --system --ingroup app app
+ RUN pip install --no-cache-dir \
+     'fastapi>=0.115.0' \
+     'jsonschema>=4.23.0' \
+     'numpy>=2.0.0' \
+     'pyyaml>=6.0.1' \
+-    'uvicorn>=0.30.0'
++    'uvicorn>=0.30.0' \
++ && pip uninstall -y pip
+ COPY ai-models/phishing-detection/src/ /opt/model/src/
+ COPY ai-models/phishing-detection/artifacts/ /opt/model/artifacts/
+ COPY ai-models/phishing-detection/scripts/run_api.py /opt/model/scripts/run_api.py
+diff --git a/deploy/postgres/Dockerfile b/deploy/postgres/Dockerfile
+new file mode 100644
+index 0000000000000000000000000000000000000000..57091dec7433562a30e9e19e9de1ef65e2ce841c
+--- /dev/null
++++ b/deploy/postgres/Dockerfile
+@@ -0,0 +1,36 @@
++# Candidate hardened PostgreSQL 16 + pgvector image (Debian 13 Trixie).
++# Rebuilds gosu 1.20 with Go 1.27.5 to resolve CVE-2025-68121 and all bundled
++# Go stdlib CVEs, and applies available Debian Trixie security updates.
++#
++# Note: CVE-2026-6653 (libxml2 2.12.7+dfsg+really2.9.14-2.1+deb13u3) has no
++# upstream Debian Trixie or Bookworm fix at build time and is NOT suppressed.
++
++FROM golang:1.27.5-trixie@sha256:9e90ede802d84ae4c908cea5ebd9751386bd5c925d94e51c45b38844341e4e50 AS gosu-builder
++
++ARG GOSU_VERSION=1.20
++ARG GOSU_SHA256=207a2045e890d3ca3326027c5f585733085960b401a49dbc00e3bb628c054cf8
++ARG TARGETARCH=amd64
++
++ENV CGO_ENABLED=0 \
++    GOOS=linux \
++    GOARCH=${TARGETARCH}
++
++WORKDIR /src
++RUN set -eux; \
++    curl -fsSL -o gosu.tar.gz "https://github.com/tianon/gosu/archive/refs/tags/${GOSU_VERSION}.tar.gz"; \
++    echo "${GOSU_SHA256}  gosu.tar.gz" | sha256sum -c -; \
++    tar -xzf gosu.tar.gz --strip-components=1; \
++    go build -v -trimpath -ldflags '-d -w' -o /out/gosu .; \
++    /out/gosu --version; \
++    /out/gosu nobody id
++
++FROM pgvector/pgvector:pg16@sha256:e6d8e5e37ceb25639628e11ca011b90ff6f2b7beb9c2698b2575f3b0038a4c30
++
++RUN set -eux; \
++    apt-get update; \
++    DEBIAN_FRONTEND=noninteractive apt-get upgrade -y --no-install-recommends; \
++    rm -rf /var/lib/apt/lists/*
++
++COPY --from=gosu-builder --chmod=0755 /out/gosu /usr/local/bin/gosu
++
++RUN gosu --version && gosu nobody true
+diff --git a/docker-compose.staging.yml b/docker-compose.staging.yml
+index 2340ba76f4b71beb033dde5151f6aaee4a141347..49c99409029a3953e87a04553e63b158febbe236 100644
+--- a/docker-compose.staging.yml
++++ b/docker-compose.staging.yml
+@@ -298,7 +298,7 @@ services:
+         install -o app -g app -m 0600 /run/model-source/tls.key /run/model-tls/tls.key
+         install -o app -g app -m 0600 /run/model-source/tls.crt /run/model-tls/tls.crt
+         install -o app -g app -m 0600 /run/model-source/api-key /run/model-secrets/api-key
+-        exec runuser -u app -- python scripts/run_api.py
++        exec su-exec app:app python scripts/run_api.py
+     restart: unless-stopped
+     logging: *default-logging
+     security_opt: ["no-new-privileges:true"]
+@@ -345,7 +345,7 @@ services:
+         install -o app -g app -m 0600 /run/model-source/tls.key /run/model-tls/tls.key
+         install -o app -g app -m 0600 /run/model-source/tls.crt /run/model-tls/tls.crt
+         install -o app -g app -m 0600 /run/model-source/api-key /run/model-secrets/api-key
+-        exec runuser -u app -- python scripts/run_api.py
++        exec su-exec app:app python scripts/run_api.py
+     restart: unless-stopped
+     logging: *default-logging
+     security_opt: ["no-new-privileges:true"]
+diff --git a/security-engine/Dockerfile b/security-engine/Dockerfile
+index 2c809880d7c106d43b6fce8c8b69f5b68f8e1d89..5c8fea24a93403cc3c6c6df6cc1d75fb0b0d92fb 100644
+--- a/security-engine/Dockerfile
++++ b/security-engine/Dockerfile
+@@ -15,7 +15,10 @@ RUN apt-get update \
+ 
+ COPY requirements.txt .
+ RUN python3 -m venv /opt/venv \
+- && /opt/venv/bin/pip install --no-cache-dir -r requirements.txt
++ && /opt/venv/bin/pip install --no-cache-dir -r requirements.txt \
++ && /opt/venv/bin/pip uninstall -y pip \
++ && apt-get purge -y --auto-remove python3-venv python3-pip-whl python3-setuptools-whl \
++ && rm -rf /var/lib/apt/lists/*
+ 
+ COPY inference_api.py .
+ COPY dlp/__init__.py dlp/dlp_service.py dlp/dlp_spans.py dlp/

@@ -1,0 +1,11 @@
+PR #27 patch verification
+
+PR URL: https://github.com/topu-10j/TrustGate-Ai/pull/27
+Base commit: 1c0957b035b5fb25ff2283fbd89574f04c841f36
+Head commit: b0929878bdea391c26c515c455b3862b8254140d
+Head parent: 1c0957b035b5fb25ff2283fbd89574f04c841f36
+Workflow run: 51836986333 (completed success; exact head SHA)
+
+Patch generated using: git diff --binary --full-index BASE HEAD
+The patch was byte-compared with a second fresh generation from the same two commit objects.
+The head is a single commit directly on the specified base.
