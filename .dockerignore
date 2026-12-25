@@ -1,9 +1,15 @@
 **
+!TrustGate-backend/
+!TrustGate-backend/src/
+!TrustGate-backend/scripts/
+!TrustGate-backend/data/
 !TrustGate-backend/package.json
 !TrustGate-backend/package-lock.json
 !TrustGate-backend/data/company.json
 !TrustGate-backend/src/*.js
 !TrustGate-backend/scripts/*.js
+!security-engine/
+!security-engine/security/
 !security-engine/scan_cli.py
 !security-engine/extract_vault.py
 !security-engine/embed_vault.py
@@ -12,6 +18,7 @@
 !security-engine/security/*.py
 
 # Member 02 AI models
+!ai-models/
 !ai-models/phishing-detection/
 !ai-models/behavioral-threat-detection/
 !ai-models/phishing-detection/src/**/*.py

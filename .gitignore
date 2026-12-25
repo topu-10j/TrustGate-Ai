@@ -18,6 +18,7 @@ backups/
 deploy/ca-private/
 deploy/model-certs/
 deploy/model-secrets/
+deploy/secrets/general_chat_api_key
 deploy/model-trust/
 deploy/db-certs/
 /ci-reports/

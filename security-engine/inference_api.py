@@ -123,7 +123,7 @@ def _clamp_int(v: float) -> int:
 def _clamp_conf(v: float) -> float:
     return round(max(0.0, min(1.0, float(v))), 4)
 
-def _infer_dlp(text: str) -> tuple:
+def _assess_dlp(text: str) -> tuple:
     from dlp import dlp_service
     try:
         result = dlp_service.predict(text)
@@ -136,14 +136,18 @@ def _infer_dlp(text: str) -> tuple:
     conf = float(result["confidence"])
     sensitive = result["label"] != "SAFE" or bool(spans)
     if not sensitive:
-        return _clamp_int((1.0 - conf) * 100), []
+        return _clamp_int((1.0 - conf) * 100), [], None
     has_regex = bool(spans)
-    if not spans or len(spans) > MAX_FINDINGS:
-        spans = [(0, n)]
+    if len(spans) > MAX_FINDINGS:
+        raise Unavailable()
     finding_conf = _clamp_conf(max(conf, 0.9) if has_regex else conf)
     risk = _clamp_int(max(conf * 100, 90 if has_regex else 0))
     findings = [{"threat_type": "SENSITIVE_DATA", "confidence": finding_conf, "start": a, "end": b}
                 for a, b in spans]
+    return risk, findings, "review" if not has_regex and risk >= 50 else None
+
+def _infer_dlp(text: str) -> tuple:
+    risk, findings, _disposition = _assess_dlp(text)
     return risk, findings
 
 def _infer_document(text: str, stage: str) -> tuple:
@@ -160,7 +164,10 @@ def _infer_document(text: str, stage: str) -> tuple:
 def _infer(text: str, stage: str) -> tuple:
     if not STATE["ready"]:
         raise Unavailable()
-    return _infer_dlp(text) if ROLE == "dlp" else _infer_document(text, stage)
+    if ROLE == "dlp":
+        return _assess_dlp(text)
+    risk, findings = _infer_document(text, stage)
+    return risk, findings, None
 
 async def _read_body(request: Request):
     declared = request.headers.get("content-length", "")
@@ -199,11 +206,12 @@ async def predict(request: Request):
             from member01_model.inference import assess
             result, decision = await run_in_threadpool(assess, req.model_dump(exclude_unset=True), STATE["model"])
             return JSONResponse(result, headers={"X-TrustGate-Decision": decision})
-        risk, findings = await run_in_threadpool(_infer, text, req.stage)
+        risk, findings, disposition = await run_in_threadpool(_infer, text, req.stage)
     except Unavailable:
         return _err(503, "MODEL_UNAVAILABLE")
     except Exception as exc:
         return _err(503, "MODEL_UNAVAILABLE")
+    headers = {"X-TrustGate-Decision": disposition} if disposition else None
     return JSONResponse({
         "schema_version": "1.0",
         "request_id": req.request_id,
@@ -212,7 +220,7 @@ async def predict(request: Request):
         "risk_score": risk,
         "findings": findings,
         "latency_ms": round((time.perf_counter() - started) * 1000, 3),
-    })
+    }, headers=headers)
 
 app.add_api_route(CFG["route"], predict, methods=["POST"], include_in_schema=False)
 

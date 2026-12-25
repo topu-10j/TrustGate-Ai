@@ -40,6 +40,26 @@ test("versioned adapters invoke only applicable models and mask Python code-poin
   assert.throws(() => createModelOrchestrator({ endpoints: { dlp: { url: "http://example.invalid/", version: "v1" } } }));
 });
 
+test("unlocalized DLP suspicion follows existing risk review threshold without masking", async () => {
+  const orchestrator = createModelOrchestrator({ endpoints: { dlp: endpoints.dlp }, async fetchImpl(_url, args) {
+    const req = JSON.parse(args.body);
+    const riskScore = req.stage === "input" ? 96 : 23;
+    return answer(req, { risk_score: riskScore }, riskScore >= 50 ? "review" : null);
+  } });
+
+  const input = await orchestrator.inspect("input", { text: "Synthetic harmless input text." });
+  assert.equal(input.decision, "REVIEW");
+  assert.equal(input.reason, "MANDATORY_REVIEW");
+  assert.equal(input.text, "Synthetic harmless input text.");
+  assert.equal(input.models.find(model => model.modelId === "dlp").findings.length, 0);
+
+  const output = await orchestrator.inspect("output", { text: "Synthetic harmless output text." });
+  assert.equal(output.decision, "ALLOW");
+  assert.equal(output.reason, "NO_SIGNAL");
+  assert.equal(output.text, "Synthetic harmless output text.");
+  assert.equal(output.models.find(model => model.modelId === "dlp").findings.length, 0);
+});
+
 test("missing, malformed, duplicate, or mismatched mandatory replies fail closed", async () => {
   for (const override of [
     { request_id: "different" }, { model_id: "phishing" }, { model_version: "wrong" }, { risk_score: 101 },

@@ -84,7 +84,7 @@ def main():
         confusion[f"{actual}->{predicted}"] += 1
         brier += (float(p_safe) - (actual == "SAFE")) ** 2
 
-        risk, findings = inference_api._infer_dlp(row["text"])
+        risk, findings, disposition = inference_api._assess_dlp(row["text"])
         returned = spans(findings)
         expected = spans(row["spans"])
         metrics["annotated_spans"] += len(expected)
@@ -92,9 +92,9 @@ def main():
         metrics["extra_api_spans"] += len(returned - expected)
         metrics["whole_input_findings"] += (0, len(row["text"])) in returned
         if actual == "SAFE":
-            metrics["benign_chat_reviews"] += not findings and risk >= 50
+            metrics["benign_chat_reviews"] += disposition == "review" or (not findings and risk >= 50)
             metrics["benign_chat_masks"] += bool(findings)
-            metrics["benign_document_reviews"] += bool(findings) or risk >= 50
+            metrics["benign_document_reviews"] += disposition == "review" or bool(findings) or risk >= 50
     total = len(splits["test"])
     sensitive_misses = sum(confusion[f"{label}->SAFE"] for label in counts if label != "SAFE")
     print(json.dumps({
