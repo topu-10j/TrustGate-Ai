@@ -54,8 +54,8 @@ test("unlocalized DLP suspicion follows existing risk review threshold without m
   assert.equal(input.models.find(model => model.modelId === "dlp").findings.length, 0);
 
   const output = await orchestrator.inspect("output", { text: "Synthetic harmless output text." });
-  assert.equal(output.decision, "ALLOW");
-  assert.equal(output.reason, "NO_SIGNAL");
+  assert.equal(output.decision, "WARN");
+  assert.equal(output.reason, "ADVISORY_SIGNAL");
   assert.equal(output.text, "Synthetic harmless output text.");
   assert.equal(output.models.find(model => model.modelId === "dlp").findings.length, 0);
 });
