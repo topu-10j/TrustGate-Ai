@@ -3,10 +3,12 @@
 ## Scope and environment
 
 The reviewed baseline was `1c0957b035b5fb25ff2283fbd89574f04c841f36`, fetched
-from `feat/final-integration-2026`. Changes and tests ran in an isolated `/tmp`
-checkout on `codex/appsec-rbac-e2e-dlp`. No active demo database or live
-container was changed, and no deployment was performed. HTTP tests used local
-in-process services, fixture accounts and synthetic document/provider adapters.
+from `feat/final-integration-2026`. PR #26's head is
+`8e576aa7b138c45d96cdf5135a925736058be42a`. Changes and tests ran in the
+isolated `/tmp/trustgate-pr26-correct-head` checkout on
+`fix/pr26-head-remediation`. No active demo database or live container was
+changed, and no deployment was performed. HTTP tests used local in-process
+services, fixture accounts and synthetic document/provider adapters.
 
 ## Authentication and RBAC matrix
 
@@ -108,12 +110,19 @@ The final holdout records two residual benign findings (password guidance with
 terminal punctuation and a Luhn-valid build identifier) and one financial
 number localized as a card rather than an account. These were not tuned away
 after scoring. Detector changes add checksum-validated IBAN spans,
-explicit-context bank account spans, narrowly adjacent trailing NID labels,
-and suppress Bangladesh phone-shaped values adjacent to project/reference ID
-fields. Invalid IBANs and unlabelled account-like numbers stay clear. Unicode
-code point offsets are retained. No acceptance threshold or classifier
-artifact changed. Malformed non-text input and excessive spans remain
-fail-closed.
+explicit-context bank account spans, and narrowly adjacent trailing NID labels.
+Invalid IBANs and unlabelled account-like numbers stay clear. Unicode code
+point offsets are retained. No acceptance threshold or classifier artifact
+changed. Malformed non-text input and excessive spans remain fail-closed.
+
+A follow-up phone-format fix adds masking for valid Bangladesh mobile numbers
+with punctuation, whitespace, and Unicode digit variants even when surrounding
+labels say Project code, Ticket number, or Invoice reference. The separate
+inference API span detector still leaves a contiguous phone-shaped project
+reference unclassified; that behavior has an independent regression test.
+These phone regression results were recorded after the 50-row blind holdout,
+so the holdout metrics above are not presented as a measurement of this
+follow-up.
 
 ## Regression and contract results
 
@@ -123,21 +132,53 @@ fail-closed.
 | Frontend Node tests | 74/74 pass |
 | Frontend production build | pass |
 | Browser E2E synthetic flows | 4/4 pass |
-| Security Engine pytest suite | 200 pass; 2 warnings |
-| Focused DLP HTTP/span tests | 17/17 pass |
+| Security Engine pytest suite | 204 pass; 0 failed; 2 warnings |
+| Independent Bangladesh phone regression | 9 pass; 0 failed; 1 warning |
 | Shared API contract checks | 14/14 pass |
 
-The security-engine warnings were Starlette's `python_multipart` pending
-deprecation and a deliberately duplicated DOCX ZIP member fixture. No CI result
-or test count is presented as proof that every live user flow was exercised.
+The full-suite warnings were Starlette's `python_multipart` pending deprecation
+and a deliberately duplicated DOCX ZIP member fixture. The independent phone
+run emitted the Starlette warning. The phone run covered four formatted
+Bangladesh numbers under identifier labels, three contiguous Bangladesh
+formats, one international phone-context case, and one phone-shaped project
+reference expected to remain clear.
+
+Fresh verification commands and outputs:
+
+```text
+Security Engine full suite:
+timeout 300s env PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python3 -m pytest -vv
+204 passed, 2 warnings in 38.18s
+
+Independent Bangladesh phone regression:
+PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python3 -m pytest -vv \
+  tests/test_sensitive_format_variants.py::test_bangladesh_phones_are_not_suppressed_by_identifier_labels \
+  tests/test_security.py::test_bangladesh_phone_formats_are_detected \
+  tests/test_inference_api_dlp.py::DlpInferenceApiTests::test_phone_context_detects_international_number_without_expanding \
+  tests/test_inference_api_dlp.py::DlpInferenceApiTests::test_phone_shaped_project_reference_is_not_masked
+9 passed, 1 warning in 0.54s
+
+In `TrustGate-backend`:
+set -o pipefail; npm test -- --test-reporter=tap | tail -n 12
+177 tests; 177 pass; 0 fail
+
+In `frontend`:
+set -o pipefail; npm test -- --test-reporter=tap | tail -n 12
+74 tests; 74 pass; 0 fail
+
+frontend: npm run build
+PASS (Vite production build completed)
+```
+
+No CI result or test count is presented as proof that every live user flow was
+exercised.
 
 ## Integration coordination
 
-PR #25 remains open and draft, with head `1c0957b...` and base `main`; reviewers
-are requested. Repository metadata does not identify which person is
-“Teammate A” or link that label to a separate PR. No merge or deployment was
-performed. A distinct review PR for this work is intended to target
-`feat/final-integration-2026`.
+PR #26 is open with head branch
+`feat/appsec-rbac-dlp-verification-2026-12-26` and base
+`feat/final-integration-2026`. The documentation update is being pushed to the
+existing PR head. No merge or deployment was performed.
 
 ## Remaining blockers
 
@@ -145,8 +186,8 @@ performed. A distinct review PR for this work is intended to target
   check were not performed.
 - Admin, Employee and Intern browser login journeys were not all exercised in
   Chrome; role boundaries were covered by controlled backend HTTP tests.
-- External provider, real Vault worker, SIEM and production TLS/secret flows
-  remain outside this local verification.
+- A real provider, production deployment, real Vault worker, SIEM, and
+  production TLS/secret flows were not tested.
 - The original DLP classifier SAFE/FINANCIAL/PII metrics remain unchanged and
   below any stronger operational claim. The new exact-span check is small and
   synthetic; reviewed representative holdout data is still needed.
