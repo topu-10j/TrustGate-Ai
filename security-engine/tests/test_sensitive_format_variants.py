@@ -25,7 +25,7 @@ def test_exact_original_offsets(prefix, value, suffix, category, placeholder):
 
 
 @pytest.mark.parametrize("text", [
-    "Order reference 017 1234 5678 is a warehouse identifier.",
+    "Order reference 017 123 5678 is a warehouse identifier.",
     "The reserved example +1 (212) 555-0101 appears in the formatting guide.",
     "Authorization: Bearer is an HTTP authentication scheme.",
     "Use the mobile number field on the form.",
@@ -35,3 +35,22 @@ def test_exact_original_offsets(prefix, value, suffix, category, placeholder):
 def test_ordinary_context_is_not_masked(text):
     assert detect_sensitive_data(text)["matches"] == []
     assert mask_sensitive_data(text) == text
+
+
+@pytest.mark.parametrize(("label", "value"), [
+    ("Project code = ", "+880 (171) 234-5678"),
+    ("Ticket number #\t", "০১৭\u00a0১২৩৪\u202f৫৬৭৮"),
+    ("Invoice reference: ", "01３-1２３４-５６７８"),
+    ("Asset / tracking ID :::  ", "+８８０\u3000１７１．２３４．５６７８"),
+])
+def test_bangladesh_phones_are_not_suppressed_by_identifier_labels(label, value):
+    text = label + value + " (synthetic contact)"
+    result = detect_sensitive_data(text)
+
+    assert result["matches"] == [{
+        "type": "PHONE",
+        "placeholder": "[MASKED_PHONE]",
+        "start": len(label),
+        "end": len(label + value),
+    }]
+    assert mask_sensitive_data(text) == label + "[MASKED_PHONE] (synthetic contact)"

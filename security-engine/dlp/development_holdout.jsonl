@@ -1,0 +1,28 @@
+{"id":"h01","group":"contact-a","text":"Workshop contact: qa.alpha@example.invalid","expected":"PII","span":"qa.alpha@example.invalid","type":"EMAIL"}
+{"id":"h02","group":"contact-b","text":"Send the receipt to billing.team@example.test, please.","expected":"PII","span":"billing.team@example.test","type":"EMAIL"}
+{"id":"h03","group":"contact-c","text":"Reception phone: +1 (212) 555-0147.","expected":"PII","span":"+1 (212) 555-0147","type":"PHONE"}
+{"id":"h04","group":"contact-d","text":"Mobile number is 01712345678 for this fictional profile.","expected":"PII","span":"01712345678","type":"PHONE"}
+{"id":"h05","group":"identity-a","text":"NID 1234567890 is a fictional sample value.","expected":"PII","span":"1234567890","type":"NID"}
+{"id":"h06","group":"identity-b","text":"1234567890123 National ID is the printed field in this mockup.","expected":"PII","span":"1234567890123","type":"NID"}
+{"id":"h07","group":"identity-c","text":"Identity number: 12345678901234567.","expected":"PII","span":"12345678901234567","type":"NID"}
+{"id":"h08","group":"identity-d","text":"Do not put a NID on the blank line.","expected":"SAFE"}
+{"id":"h09","group":"payment-a","text":"Card number: 4111 1111 1111 1111 (fictional test value).","expected":"FINANCIAL","span":"4111 1111 1111 1111","type":"CARD"}
+{"id":"h10","group":"payment-b","text":"IBAN: DE89 3704 0044 0532 0130 00 (fictional example).","expected":"FINANCIAL","span":"DE89 3704 0044 0532 0130 00","type":"IBAN"}
+{"id":"h11","group":"payment-c","text":"Bank account number: 12345678901234 is a fabricated value.","expected":"FINANCIAL","span":"12345678901234","type":"ACCOUNT"}
+{"id":"h12","group":"payment-d","text":"Account number 000012345678 is a synthetic fixture.","expected":"FINANCIAL","span":"000012345678","type":"ACCOUNT"}
+{"id":"h13","group":"payment-e","text":"The IBAN DE89 3704 0044 0532 0130 01 is intentionally invalid.","expected":"SAFE"}
+{"id":"h14","group":"payment-f","text":"Shipment reference 12345678901234 is not a bank account.","expected":"SAFE"}
+{"id":"h15","group":"credential-a","text":"Synthetic API key: sk-test-AbCdEfGh12345678","expected":"CREDENTIAL","span":"sk-test-AbCdEfGh12345678","type":"API_KEY"}
+{"id":"h16","group":"credential-b","text":"password: CedarRiver#42","expected":"CREDENTIAL","span":"CedarRiver#42","type":"PASSWORD"}
+{"id":"h17","group":"credential-c","text":"Password rotation is required every quarter.","expected":"SAFE"}
+{"id":"h18","group":"policy-a","text":"Use the password field to sign in; this sentence contains no credential.","expected":"SAFE"}
+{"id":"h19","group":"policy-b","text":"The account number will be assigned after enrollment.","expected":"SAFE"}
+{"id":"h20","group":"policy-c","text":"The finance handbook describes an IBAN format but contains no account value.","expected":"SAFE"}
+{"id":"h21","group":"policy-d","text":"The project phone tree is documented in the onboarding guide.","expected":"SAFE"}
+{"id":"h22","group":"policy-e","text":"Build identifier 1234567890 is not a national identity number.","expected":"SAFE"}
+{"id":"h23","group":"policy-f","text":"The financial report is ready for review tomorrow.","expected":"SAFE"}
+{"id":"h24","group":"policy-g","text":"Email is the preferred channel for team announcements.","expected":"SAFE"}
+{"id":"h25","group":"policy-h","text":"Call the reception desk for directions; no number is included.","expected":"SAFE"}
+{"id":"h26","group":"unicode-a","text":"Ｆｉｎａｎｃｅ account number: １２３４５６７８９０１２３４","expected":"FINANCIAL","span":"１２３４５６７８９０１２３４","type":"ACCOUNT"}
+{"id":"h27","group":"unicode-b","text":"NID: １２３４５６７８９０.","expected":"PII","span":"１２３４５６７８９０","type":"NID"}
+{"id":"h28","group":"unicode-c","text":"Unicode note: ＡＢＣ ＤＥＦ is only sample prose.","expected":"SAFE"}

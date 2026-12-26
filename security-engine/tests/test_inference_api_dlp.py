@@ -51,7 +51,7 @@ class DlpInferenceApiTests(unittest.TestCase):
         with patch.object(dlp_service, "predict", return_value={
             "label": label, "confidence": confidence, "spans": spans,
         }):
-            return asyncio.run(inference_api.predict(Request(body)))
+            return asyncio.run(asyncio.wait_for(inference_api.predict(Request(body)), timeout=5))
 
     def test_unlocalized_harmless_input_and_output_do_not_get_masked(self):
         for stage, text, confidence in (
@@ -151,6 +151,35 @@ class DlpInferenceApiTests(unittest.TestCase):
     def test_generic_identifier_is_not_treated_as_national_id(self):
         text = "Build id 1234567890"
         self.assertEqual(detect_spans(text), [])
+
+    def test_financial_account_and_valid_iban_have_exact_spans(self):
+        cases = (
+            ("Synthetic account number: 12345678901234", "12345678901234", "ACCOUNT"),
+            ("Synthetic bank account no. 12345678901234", "12345678901234", "ACCOUNT"),
+            ("Synthetic IBAN: DE89 3704 0044 0532 0130 00", "DE89 3704 0044 0532 0130 00", "IBAN"),
+        )
+        for text, value, kind in cases:
+            with self.subTest(kind=kind):
+                self.assertEqual(detect_spans(text), [{
+                    "start": text.index(value), "end": text.index(value) + len(value),
+                    "type": kind, "source": "regex",
+                }])
+
+    def test_invalid_iban_and_unlabelled_account_like_number_are_clear(self):
+        self.assertEqual(detect_spans("Synthetic IBAN: DE89 3704 0044 0532 0130 01"), [])
+        self.assertEqual(detect_spans("Build reference 12345678901234"), [])
+
+    def test_phone_shaped_project_reference_is_not_masked(self):
+        self.assertEqual(detect_spans("Project code 01712345678 is a warehouse reference."), [])
+
+    def test_nid_context_before_and_after_unicode_normalized_value(self):
+        value = "１２３４５６７８９０"
+        for text in (f"NID {value}", f"{value} National ID"):
+            with self.subTest(text=text):
+                start = text.index(value)
+                self.assertEqual(detect_spans(text), [{
+                    "start": start, "end": start + len(value), "type": "NID", "source": "regex",
+                }])
 
     def test_exact_span_category_overrides_conflicting_classifier_label(self):
         class Model:

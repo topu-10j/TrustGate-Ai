@@ -134,7 +134,7 @@ try {
   });
   await general.focus();
   await page.keyboard.press("Enter");
-  await page.getByRole("button", { name: "Explain a concept" }).waitFor();
+  await page.getByRole("button", { name: "Ask office hours" }).waitFor();
   assert.equal(await general.getAttribute("aria-pressed"), "true");
   const box = page.getByRole("textbox", { name: "Message", exact: true });
   await box.fill("How does a solar panel work?");
@@ -168,7 +168,7 @@ try {
   await page.waitForFunction(
     () =>
       document
-        .querySelector("[role=log]")
+        .querySelector('[aria-label="Chat messages"]')
         .textContent.split("Solar panels turn sunlight into electricity.")
         .length === 3,
   );
