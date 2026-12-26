@@ -15,7 +15,10 @@ RUN apt-get update \
 
 COPY requirements.txt .
 RUN python3 -m venv /opt/venv \
- && /opt/venv/bin/pip install --no-cache-dir -r requirements.txt
+ && /opt/venv/bin/pip install --no-cache-dir -r requirements.txt \
+ && /opt/venv/bin/pip uninstall -y pip \
+ && apt-get purge -y --auto-remove python3-venv python3-pip-whl python3-setuptools-whl \
+ && rm -rf /var/lib/apt/lists/*
 
 COPY inference_api.py .
 COPY dlp/__init__.py dlp/dlp_service.py dlp/dlp_spans.py dlp/

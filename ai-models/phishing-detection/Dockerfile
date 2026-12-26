@@ -9,14 +9,16 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONPATH=/opt/model/src
 
 WORKDIR /opt/model
-RUN apk upgrade --no-cache
+RUN apk upgrade --no-cache \
+ && apk add --no-cache su-exec
 RUN addgroup --system app && adduser --system --ingroup app app
 RUN pip install --no-cache-dir \
     'fastapi>=0.115.0' \
     'jsonschema>=4.23.0' \
     'numpy>=2.0.0' \
     'pyyaml>=6.0.1' \
-    'uvicorn>=0.30.0'
+    'uvicorn>=0.30.0' \
+ && pip uninstall -y pip
 COPY ai-models/phishing-detection/src/ /opt/model/src/
 COPY ai-models/phishing-detection/artifacts/ /opt/model/artifacts/
 COPY ai-models/phishing-detection/scripts/run_api.py /opt/model/scripts/run_api.py
