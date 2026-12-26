@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 IMAGES = {
     "backend": (".", "TrustGate-backend/Dockerfile"),
     "frontend": ("frontend", "frontend/Dockerfile"),
+    "postgres": (".", "deploy/postgres/Dockerfile"),
     "security-models": ("security-engine", "security-engine/Dockerfile"),
     "phishing": (".", "ai-models/phishing-detection/Dockerfile"),
     "behavioral": (".", "ai-models/behavioral-threat-detection/Dockerfile"),

@@ -79,7 +79,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        name: [backend, frontend, security-models, phishing, behavioral, threat-intel]
+        name: [backend, frontend, postgres, security-models, phishing, behavioral, threat-intel]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -102,7 +102,11 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
+      - name: Build production PostgreSQL image
+        run: docker build --pull --no-cache --file deploy/postgres/Dockerfile --tag trustgate-postgres:ci .
       - run: python3 scripts/ci/backup_probe.py
+        env:
+          TRUSTGATE_PG_IMAGE: trustgate-postgres:ci
   application-integration:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -117,7 +121,11 @@ jobs:
         with:
           python-version: "3.12"
       - run: npm ci --no-audit --no-fund --prefix TrustGate-backend
+      - name: Build production PostgreSQL image
+        run: docker build --pull --no-cache --file deploy/postgres/Dockerfile --tag trustgate-postgres:ci .
       - run: python scripts/ci/application_probe.py
+        env:
+          TRUSTGATE_PG_IMAGE: trustgate-postgres:ci
   security:
     uses: ./.github/workflows/security.yml
     permissions:

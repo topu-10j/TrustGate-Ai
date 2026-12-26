@@ -4,7 +4,7 @@ Run these commands from the repository root against a fresh staging project. Use
 
 ## Prepare credentials and certificates
 
-Provide `PGADMINPASSWORD`, `PGPASSWORD`, `PGTHREATINTELPASSWORD`, `THREAT_INTEL_API_KEY`, `TRUSTGATE_RATE_LIMIT_KEY`, `TRUSTGATE_MFA_KEY`, `DLP_MODEL_SHA256`, and `DOC_MODEL_SHA256` through an untracked Compose environment file or an injected shell environment. Give the administrator, runtime, migrator, retention, and Threat Intelligence roles distinct passwords. Keep the migrator and retention passwords out of the long-running backend and worker containers. The rate-limit key is shared across backend instances, and the MFA key is the existing base64-encoded 32-byte workspace key or a fresh key for a disposable installation.
+Provide `PGADMINPASSWORD`, `PGPASSWORD`, `PGTHREATINTELPASSWORD`, `THREAT_INTEL_API_KEY`, `TRUSTGATE_RATE_LIMIT_KEY`, `TRUSTGATE_MFA_KEY`, `DLP_MODEL_SHA256`, and `DOC_MODEL_SHA256` through an untracked Compose environment file or an injected shell environment. The default PostgreSQL image is built from `deploy/postgres/Dockerfile`; set optional `TRUSTGATE_POSTGRES_IMAGE` only when deploying a separately built image with the same PostgreSQL 16 and pgvector 1.0.0 runtime. Give the administrator, runtime, migrator, retention, and Threat Intelligence roles distinct passwords. Keep the migrator and retention passwords out of the long-running backend and worker containers. The rate-limit key is shared across backend instances, and the MFA key is the existing base64-encoded 32-byte workspace key or a fresh key for a disposable installation.
 
 | Mount source | Required material |
 | --- | --- |

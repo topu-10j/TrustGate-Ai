@@ -8,7 +8,7 @@ import time
 from uuid import uuid4
 
 ROOT = Path(__file__).resolve().parents[2]
-IMAGE = json.loads(Path(__file__).with_name("scanners.json").read_text())["postgres"]
+IMAGE = os.environ.get("TRUSTGATE_PG_IMAGE") or json.loads(Path(__file__).with_name("scanners.json").read_text())["postgres"]
 name = "trustgate-ci-application-" + uuid4().hex[:12]
 created = False
 try:

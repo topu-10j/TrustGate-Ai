@@ -8,7 +8,7 @@ import subprocess
 import time
 from uuid import uuid4
 
-IMAGE = json.loads(Path(__file__).with_name("scanners.json").read_text())["postgres"]
+IMAGE = os.environ.get("TRUSTGATE_PG_IMAGE") or json.loads(Path(__file__).with_name("scanners.json").read_text())["postgres"]
 
 
 def docker(*args, data=None, env=None):
