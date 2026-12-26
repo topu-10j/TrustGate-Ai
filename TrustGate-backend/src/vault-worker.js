@@ -24,7 +24,10 @@ function reducedEnv(env) {
   return Object.fromEntries(Object.entries(env).filter(([key]) => permitted.has(key.toUpperCase())));
 }
 
-const scannerFailure = () => new Error("File scanner could not complete. Nothing was released.");
+const scannerFailure = () => Object.assign(
+  new Error("File scanner could not complete. Nothing was released."),
+  { code: "VAULT_SCANNER_FAILURE" }
+);
 
 async function defenderPath(env) {
   const vars = Object.fromEntries(Object.entries(env).map(([key, value]) => [key.toUpperCase(), value]));
@@ -62,13 +65,20 @@ async function scanFile(file, execute, env, processOptions, platform) {
     } catch {
       // Defender code 2 can mean either a detection or an operational error.
     }
-    throw new Error("File scanner (Defender) did not confirm this file is clean. It remains pending and was not indexed.");
+    throw Object.assign(
+      new Error("File scanner (Defender) did not confirm this file is clean. It remains pending and was not indexed."),
+      { code: "VAULT_SCANNER_FAILURE" }
+    );
   }
-  if (scanner !== "clamav") throw new Error("File scanner setting is invalid for this operating system.");
+  if (scanner !== "clamav") {
+    throw Object.assign(new Error("File scanner setting is invalid for this operating system."), { code: "VAULT_SCANNER_CONFIG" });
+  }
   try {
     const { stdout } = await execute(env.TRUSTGATE_CLAMSCAN || "clamscan",
       ["--no-summary", "--alert-exceeds-max", file], options);
-    if (stdout.split(/\r?\n/).some(line => line.trim() === `${file}: OK`)) return true;
+    const lines = stdout.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+    const hasDetection = lines.some(line => line.startsWith(`${file}: `) && line.endsWith(" FOUND"));
+    if (!hasDetection && lines.some(line => line === `${file}: OK`)) return true;
   } catch (error) {
     if (error.code === 1 && !error.killed && !error.signal) {
       const prefix = `${file}: `;
@@ -108,10 +118,10 @@ export async function scanAndExtract(document, {
           error.stdout?.trim() === '{"error":"unreadable"}') {
         return { rejected: true, text: "" };
       }
-      throw new Error("Text extraction could not complete. The file remains pending.");
+      throw Object.assign(new Error("Text extraction could not complete. The file remains pending."), { code: "VAULT_EXTRACTION_FAILURE" });
     }
     if (typeof result?.text !== "string" || result.text.length > 48000) {
-      throw new Error("Text extractor produced an invalid response.");
+      throw Object.assign(new Error("Text extractor produced an invalid response."), { code: "VAULT_EXTRACTION_INVALID" });
     }
     return { rejected: false, text: result.text };
   } finally {

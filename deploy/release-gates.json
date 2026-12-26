@@ -1,0 +1,8 @@
+{
+  "grounded_rag": {"status": "BLOCKED", "evidence": "PR #20 retains Check #27 failure", "reviewer": null},
+  "general_chat_provider": {"status": "BLOCKED", "evidence": "PR #21 awaits real provider acceptance", "reviewer": null},
+  "security_detection": {"status": "BLOCKED", "evidence": "PR #22 retains detector limitations", "reviewer": null},
+  "external_integrations": {"status": "BLOCKED", "evidence": "PR #23 awaits real feed and SIEM validation", "reviewer": null},
+  "production_tls_rotation": {"status": "BLOCKED", "evidence": "PR #24 requires integrated target-environment verification", "reviewer": null},
+  "backup_restore": {"status": "BLOCKED", "evidence": "Synthetic CI drill does not verify an encrypted application backup with retained MFA keys", "reviewer": null}
+}

@@ -1,0 +1,21 @@
+name: Release readiness
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verification:
+    uses: ./.github/workflows/ci.yml
+  acceptance:
+    needs: verification
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment: release-review
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Require main and explicit reviewed acceptance
+        run: |
+          test "$GITHUB_REF" = "refs/heads/main"
+          python3 scripts/ci/release_gate.py

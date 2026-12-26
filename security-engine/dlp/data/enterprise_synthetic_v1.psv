@@ -1,0 +1,54 @@
+# split|lineage|stage|class|action|text
+train|facilities|input|SAFE|CLEAR|Where is the bicycle storage room?
+train|facilities|retrieval|SAFE|CLEAR|The east entrance opens beside the loading bay at seven.
+train|facilities|output|SAFE|CLEAR|The bicycle racks are inside the courtyard.
+train|facilities|document|PII|REVIEW|Visitor registration contact: [[facilities-guest@example.invalid]].
+train|payables|input|SAFE|CLEAR|Which month does the invoice reconciliation begin?
+train|payables|retrieval|FINANCIAL|MASK|The training register lists payment card [[4111111111111111]] as a test instrument.
+train|payables|output|SAFE|CLEAR|The accounts team checks payment totals each Friday.
+train|payables|document|CONFIDENTIAL|REVIEW|Private board packet: [[the committee plans to close the North Arcade office next quarter]].
+train|helpdesk|input|CREDENTIAL|MASK|Can IT rotate this password: [[Synthet1c!47]] today?
+train|helpdesk|retrieval|SAFE|CLEAR|Never paste an API token into the incident form. Follow the rotation guide.
+train|helpdesk|output|CREDENTIAL|MASK|The development token is [[sk-TrustGateHelpdeskExample0001]].
+train|helpdesk|document|SAFE|CLEAR|Password resets require supervisor approval during a service outage.
+train|people_ops|input|PII|MASK|Could you check whether [[onboarding-guest@example.invalid]] has signed the form?
+train|people_ops|retrieval|CONFIDENTIAL|MASK|Internal promotion slate: [[the operations lead will move to the new subsidiary before announcement]].
+train|people_ops|output|SAFE|CLEAR|The orientation checklist is available from People Operations.
+train|people_ops|document|FINANCIAL|REVIEW|The synthetic expense packet contains card [[5555555555554444]] for a sample receipt.
+train|people_ops|input|SAFE|CLEAR|Training schedule কোথায় পাওয়া যাবে?
+calibration|laboratory|input|SAFE|CLEAR|How do researchers reserve the microscopy suite?
+calibration|laboratory|retrieval|CREDENTIAL|MASK|Calibration console API key: [[sk-LaboratoryConsoleFixture0022]].
+calibration|laboratory|output|PII|MASK|Contact the sample courier at [[courier-lab@example.invalid]].
+calibration|laboratory|document|SAFE|CLEAR|Keep the microscope covered and record the inspection time on arrival.
+calibration|treasury|input|FINANCIAL|MASK|Please redact [[378282246310005]] from the settlement example.
+calibration|treasury|retrieval|CONFIDENTIAL|MASK|Restricted strategy note: [[we intend to defer the bond announcement until the council meets]].
+calibration|treasury|output|SAFE|CLEAR|The daily balance sheet uses the previous business day's exchange rates.
+calibration|treasury|document|SAFE|CLEAR|Account numbers in this teaching diagram are represented by empty boxes.
+calibration|laboratory|output|SAFE|CLEAR|পরীক্ষার সময়সূচি আগামীকাল প্রকাশিত হবে।
+validation|museum|input|SAFE|CLEAR|Which collection needs humidity checks this week?
+validation|museum|retrieval|PII|MASK|The temporary exhibition lender may be reached at [[museum-lender@example.invalid]].
+validation|museum|output|CONFIDENTIAL|MASK|The embargoed exhibit memo says [[the missing sculpture will be returned on loan next spring]].
+validation|museum|document|SAFE|CLEAR|Curators file the condition report after a crate is unpacked.
+validation|canteen|input|CREDENTIAL|MASK|The register service token is [[sk-CanteenRegisterFixture0044]]; please rotate it.
+validation|canteen|retrieval|SAFE|CLEAR|Kitchen staff record fridge temperatures and discard expired ingredients.
+validation|canteen|output|FINANCIAL|MASK|The training receipt contains [[6011111111111117]].
+validation|canteen|document|SAFE|CLEAR|A card reader manual explains how to cancel a payment without collecting card details.
+validation|museum|retrieval|PII|MASK|অনুষ্ঠানের যোগাযোগের ঠিকানা [[gallery-contact@example.invalid]]।
+test|transit|input|SAFE|CLEAR|When does the maintenance shuttle leave the west depot?
+test|transit|retrieval|CONFIDENTIAL|MASK|Executive eyes only: [[the transit partnership will terminate before the public timetable update]].
+test|transit|output|PII|MASK|📋 The permit applicant can be reached at [[permit-holder@example.invalid]].
+test|transit|document|SAFE|CLEAR|Depot staff rotate radio batteries every Wednesday and log damaged chargers.
+test|publisher|input|CREDENTIAL|MASK|Could you revoke the editorial build token [[sk-EditorialBuildFixture0055]]?
+test|publisher|retrieval|SAFE|CLEAR|Credential guidance prohibits sharing passwords in issue descriptions.
+test|publisher|output|FINANCIAL|MASK|The voucher example references payment card [[4000056655665556]].
+test|publisher|document|SAFE|CLEAR|The privacy handbook lists retention periods and omits personal identifiers.
+test|clinic_admin|input|SAFE|CLEAR|Which desk handles accessibility requests during orientation?
+test|clinic_admin|retrieval|PII|MASK|The accessibility coordinator recorded this applicant's direct contact: [[applicant-help@example.invalid]].
+test|clinic_admin|output|SAFE|CLEAR|The National ID field is optional in the blank onboarding guide.
+test|clinic_admin|document|CONFIDENTIAL|REVIEW|Unpublished staffing decision: [[the evening unit will lose its on-call coverage in June]].
+test|manufacturing|input|SAFE|CLEAR|Does the phrase confidential waste refer to the disposal bin label?
+test|manufacturing|retrieval|CREDENTIAL|MASK|The floor terminal password is [[Workshop!2026]].
+test|manufacturing|output|SAFE|CLEAR|The work order reference is 20260415 and the requested quantity is 1200.
+test|manufacturing|document|FINANCIAL|REVIEW|The purchasing rehearsal stores this payment card: [[4222222222222]].
+test|clinic_admin|output|PII|MASK|ফর্মের যোগাযোগ: [[orientation-guest@example.invalid]]।
+test|publisher|document|SAFE|CLEAR|পাণ্ডুলিপি জমা দেওয়ার সময়সীমা আগামী শুক্রবার।

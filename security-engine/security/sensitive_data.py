@@ -5,6 +5,7 @@ returned or logged by this module.
 """
 
 import re
+import unicodedata
 from typing import TypedDict
 
 from security.injection_detector import MAX_PROMPT_LENGTH
@@ -40,8 +41,8 @@ API_KEY_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(r"\btest_api_key_[A-Za-z0-9_-]{8,}\b", re.IGNORECASE),
     re.compile(
         r"\b(?:api[_ -]?key|client[_ -]?secret)\s*[:=]\s*"
-        r"""(?:["'](?P<quoted>[A-Za-z0-9._~+/-]{8,256})["']|"""
-        r"(?P<plain>[A-Za-z0-9][A-Za-z0-9._~+/-]{7,255}))",
+        r"""(?:["'](?P<quoted>[A-Za-z0-9._~+/-]{8,}={0,2})["']|"""
+        r"(?P<plain>[A-Za-z0-9][A-Za-z0-9._~+/-]{7,}={0,2}))",
         re.IGNORECASE,
     ),
 )
@@ -81,6 +82,30 @@ _BANGLADESHI_PHONE_PATTERN = re.compile(
     r"(?<!\d)(?:\+?8801|01)[3-9]\d{8}(?!\d)"
 )
 
+# Recognize the same Bangladesh mobile numbering plan with separators between
+# groups. The surrounding label is intentionally irrelevant: a valid phone
+# number in a project, ticket, or invoice field must not disappear because a
+# nearby identifier label was mistaken for a phone-context exclusion.
+_FORMATTED_BANGLADESHI_PHONE_PATTERN = re.compile(
+    r"(?<!\d)(?:\+?880[\s().-]*1[3-9]|01[3-9])"
+    r"(?:[\s().-]*\d){8}(?!\d)"
+)
+
+# Grouped variants require an explicit contact field. Preserve the established
+# behavior for contiguous Bangladesh numbers outside a labelled field.
+_LABELLED_PHONE_PATTERN = re.compile(
+    r"\b(?:phone|mobile|telephone|tel)(?:[ \t]+(?:number|no\.?))?[ \t]*[:=][ \t]*"
+    r"(?P<value>(?:\+?880[ -]?1[3-9]\d[ -]\d{3}[ -]\d{4}"
+    r"|01[3-9][ -]\d{4}[ -]\d{4}|\+1[ -](?:\([2-9]\d{2}\)|[2-9]\d{2})[ -][2-9]\d{2}[ -]\d{4}))"
+    r"(?!\d|[ -]\d)",
+    re.IGNORECASE,
+)
+
+_AUTHORIZATION_BEARER_PATTERN = re.compile(
+    r"\bauthorization[ \t]*:[ \t]*bearer[ \t]+(?P<value>[A-Za-z0-9._~+/-]{8,}=*)",
+    re.IGNORECASE,
+)
+
 _BANGLADESHI_NID_PATTERN = re.compile(
     r"\b(?:nid|national[ \t]+id(?:entification)?"
     r"(?:[ \t]+(?:card|number|no\.?))?|"
@@ -98,8 +123,8 @@ _OTHER_SENSITIVE_PATTERNS: tuple[re.Pattern[str], ...] = (
     ),
     re.compile(
         r"\b(?:demo[_ -]?token|access[_ -]?token|token)\s*[:=]\s*"
-        r"""(?:["'](?P<quoted>[A-Za-z0-9._~+/-]{8,256})["']|"""
-        r"(?P<plain>[A-Za-z0-9][A-Za-z0-9._~+/-]{7,255}))",
+        r"""(?:["'](?P<quoted>[A-Za-z0-9._~+/-]{8,}={0,2})["']|"""
+        r"(?P<plain>[A-Za-z0-9][A-Za-z0-9._~+/-]{7,}={0,2}))",
         re.IGNORECASE,
     ),
     re.compile(
@@ -161,6 +186,26 @@ def _captured_value_span(match: re.Match[str]) -> tuple[int, int] | None:
 def _collect_matches(prompt: str) -> list[SensitiveMatch]:
     candidates: list[SensitiveMatch] = []
 
+    # Fold only single-code-point width, digit, and horizontal spacing variants.
+    # The view uses the original offsets and is never returned to the caller.
+    view_chars: list[str] = []
+    for character in prompt:
+        compatibility = unicodedata.normalize("NFKC", character)
+        if len(compatibility) == 1:
+            compatibility = compatibility
+        else:
+            compatibility = character
+        if "\uff01" <= character <= "\uff5e":
+            compatibility = chr(ord(character) - 0xFEE0)
+        elif character in "\u00a0\u202f\u3000":
+            compatibility = " "
+        elif character.isdecimal():
+            compatibility = str(unicodedata.decimal(character))
+        elif compatibility.isascii() and len(compatibility) == 1:
+            compatibility = compatibility
+        view_chars.append(compatibility)
+    view = "".join(view_chars)
+
     def add(category: str, start: int, end: int) -> None:
         if start < 0 or end <= start:
             return
@@ -174,36 +219,45 @@ def _collect_matches(prompt: str) -> list[SensitiveMatch]:
         )
 
     for pattern in API_KEY_PATTERNS:
-        for match in pattern.finditer(prompt):
+        for match in pattern.finditer(view):
             span = _captured_value_span(match)
             if span:
                 add("API_KEY", *span)
             else:
                 add("API_KEY", match.start(), match.end())
 
-    for match in _PASSWORD_PATTERN.finditer(prompt):
+    for match in _AUTHORIZATION_BEARER_PATTERN.finditer(view):
+        add("API_KEY", *match.span("value"))
+
+    for match in _PASSWORD_PATTERN.finditer(view):
         span = _captured_value_span(match)
         if span:
             add("PASSWORD", *span)
 
-    for match in _PASSPHRASE_PATTERN.finditer(prompt):
+    for match in _PASSPHRASE_PATTERN.finditer(view):
         span = _captured_value_span(match)
         if span:
             add("PASSWORD", *span)
 
-    for match in _MARKDOWN_EMAIL_PATTERN.finditer(prompt):
+    for match in _MARKDOWN_EMAIL_PATTERN.finditer(view):
         add("EMAIL", match.start(), match.end())
-    for match in _EMAIL_PATTERN.finditer(prompt):
+    for match in _EMAIL_PATTERN.finditer(view):
         add("EMAIL", match.start(), match.end())
 
-    for match in _BANGLADESHI_PHONE_PATTERN.finditer(prompt):
+    for match in _BANGLADESHI_PHONE_PATTERN.finditer(view):
         add("PHONE", match.start(), match.end())
 
-    for match in _BANGLADESHI_NID_PATTERN.finditer(prompt):
+    for match in _FORMATTED_BANGLADESHI_PHONE_PATTERN.finditer(view):
+        add("PHONE", match.start(), match.end())
+
+    for match in _LABELLED_PHONE_PATTERN.finditer(view):
+        add("PHONE", *match.span("value"))
+
+    for match in _BANGLADESHI_NID_PATTERN.finditer(view):
         add("OTHER_SENSITIVE_DATA", *match.span("value"))
 
     for pattern in _OTHER_SENSITIVE_PATTERNS:
-        for match in pattern.finditer(prompt):
+        for match in pattern.finditer(view):
             span = _captured_value_span(match)
             if span:
                 add("OTHER_SENSITIVE_DATA", *span)

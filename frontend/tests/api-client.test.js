@@ -12,6 +12,7 @@ import {
   updateAccountScopes,
   updateWorkspace,
   getChatHistoryPage,
+  sendChat,
 } from "../src/services/api.js";
 
 test("API_BASE_URL defaults to 127.0.0.1:3000 without throwing outside Vite", () => {
@@ -60,4 +61,21 @@ test("incident status validation rejects invalid states and chat history rejects
     () => getChatHistoryPage("enterprise", { limit: 25, cursor: "bad cursor!" }),
     (err) => err instanceof ApiError && /cursor/.test(err.message),
   );
+});
+
+test("General Chat rejects blank and citation-bearing answers", async () => {
+  const adapter = client.defaults.adapter;
+  try {
+    const source = { id: "fixture", title: "Fixture" };
+    for (const data of [
+      { answer: " ", source: null, sources: [] },
+      { answer: "Unexpected citation", source, sources: [] },
+      { answer: "Unexpected citation", source: null, sources: [source] }
+    ]) {
+      client.defaults.adapter = async () => ({ status: 200, data });
+      await assert.rejects(sendChat("Synthetic question", "general"), ApiError);
+    }
+  } finally {
+    client.defaults.adapter = adapter;
+  }
 });

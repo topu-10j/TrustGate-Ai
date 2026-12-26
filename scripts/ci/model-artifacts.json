@@ -1,0 +1,19 @@
+{
+  "ai-models/behavioral-threat-detection/artifacts/behavioral_model.npz": "7b486d444124676d0d78a6e48c5f78122e6a94fb0f36a5af2d226d671c9c145a",
+  "ai-models/behavioral-threat-detection/artifacts/model_meta.json": "aa28a790fa86094eee90c0bb060c7df837eebdf2a3467715cc0cb96f984e4101",
+  "ai-models/phishing-detection/artifacts/model_meta.json": "b00ba45d51767c4f18b4fdbf1c09600bc6f650d59d504705954aaa462446e97c",
+  "ai-models/phishing-detection/artifacts/phishing_model.npz": "746b411edfa06dd1fd1c1a81bb200f48e16dc992761da08ad9ee8f4fefe87cea",
+  "security-engine/dlp/models/dlp_model.joblib": "86b68bfd2b76b2d05e4c257e829e95626269a282fce43b2f4621e59ec3325c0c",
+  "security-engine/dlp/models/doc_model.joblib": "a80d4ff7aa753e76468bf4f5326a770aaf423d08268447a9cdecc7a9c1df8e57",
+  "security-engine/member01_model/artifacts/metadata.json": "4222889ae918af3ec2cb1e6c737a088743084ad23858d5425ffef9d8e6e8ded3",
+  "security-engine/member01_model/artifacts/model.json": "de812cd29a7eeb79f6ce873d54f129df29fb8e14766d101a6f04af36adf6d78e",
+  "security-engine/member01_model/artifacts_v2/metadata.json": "08b169091c6a0b06d00acb4b8908362d107b1a51298810a47ac9deafbeb86bfa",
+  "security-engine/member01_model/artifacts_v2/model.json": "93c93f0092c737f8d0d1c47f4bf0f446bc1c6f39e8416f7f349f3660ac1da2a3",
+  "security-engine/member01_model/artifacts_v2/model.sha256": "f3026fd0c605e0f2c900299dda6cd61597dd82210ecc98d01969542b17033f35",
+  "security-engine/member01_model/artifacts_v3/metadata.json": "a44ecf7ae69045d52ad56d4739ed02d48ad2753ebe4693af111bf78cf4a43925",
+  "security-engine/member01_model/artifacts_v3/model.json": "50e85140942dac297a354ce5a2188c6f577ab4ef05de5056637b9ba8c855dbf9",
+  "security-engine/member01_model/artifacts_v3/model.sha256": "1c62149eb87076edc7d5c69bad19ee70b1710fc904c64d31d0b07ff7e076d1f6",
+  "security-engine/member01_model/artifacts_v4/metadata.json": "2aff6bbb1e4819a810035e1d4102736fe396b3678e5a39d33eded50f1f212e9c",
+  "security-engine/member01_model/artifacts_v4/model.json": "a16bbb8850010bb2c9343d818cb9456d6cedcf97f9275262653552ec6e898f88",
+  "security-engine/member01_model/artifacts_v4/model.sha256": "7b8ff334533912e6bb38b653cdd1c4804b57253f923f4ffcb64b4d23e0ada9c1"
+}

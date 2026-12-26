@@ -4,7 +4,7 @@ import { AlertTriangle, X } from "lucide-react";
 /**
  * Task 24 & Task 27: Accessible confirmation modal for sensitive incident mutations.
  */
-export default function IncidentConfirmModal({ pendingAction, busy, onCancel, onConfirm }) {
+export default function IncidentConfirmModal({ pendingAction, busy, error, onCancel, onConfirm }) {
   useEffect(() => {
     if (!pendingAction) return undefined;
     const onKeyDown = (event) => {
@@ -39,6 +39,7 @@ export default function IncidentConfirmModal({ pendingAction, busy, onCancel, on
           Mark incident <strong className="text-main">#{item.id}</strong> ({item.title || item.type || "Security incident"}) as{" "}
           <strong className="text-main">{nextStatus}</strong>? This updates the authoritative server audit record.
         </p>
+        {error && <p role="alert" className="mt-3 rounded-lg border border-red-500/30 bg-red-500/10 p-2.5 text-xs text-red-400">{error}</p>}
         <div className="mt-5 flex justify-end gap-2">
           <button type="button" disabled={busy} onClick={onCancel} className="panel-soft rounded-lg px-3 py-2 text-xs text-muted">
             Cancel

@@ -9,7 +9,11 @@ import { makeLocalAccount } from "../../TrustGate-backend/src/local-accounts.js"
 import { createPostgresRateLimiter } from "../../TrustGate-backend/src/api-security.js";
 import { totp } from "../../TrustGate-backend/src/postgres-mfa.js";
 
-const env = { PGHOST: "127.0.0.1", PGPORT: "56589", PGUSER: "trustgate_verify", PGDATABASE: "postgres" };
+const verifyPort = process.env.TRUSTGATE_VERIFY_PGPORT ?? "56589";
+if (!/^\d{1,5}$/.test(verifyPort) || Number(verifyPort) < 1 || Number(verifyPort) > 65535) {
+  throw new Error("Invalid isolated verification port.");
+}
+const env = { PGHOST: "127.0.0.1", PGPORT: verifyPort, PGUSER: "trustgate_verify", PGDATABASE: "postgres" };
 const pools = new Map(["default", "north"].map(slug => [slug, createOrganizationPool("disposable", slug, { env })]));
 const pool = pools.get("default");
 const organizations = new Map();

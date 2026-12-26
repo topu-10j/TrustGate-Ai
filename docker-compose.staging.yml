@@ -1,5 +1,11 @@
 name: trustgate-staging
 
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 x-backend-env: &backend-env
   PORT: "3000"
   PGHOST: postgres
@@ -21,6 +27,17 @@ x-backend-env: &backend-env
   PGSSLMODE: verify-full
   PGSSLROOTCERT: /run/db-trust/ca.pem
   TRUSTGATE_COMBINED_AI: "1"
+  TRUSTGATE_GENERAL_CHAT_PROVIDER: ${TRUSTGATE_GENERAL_CHAT_PROVIDER:-}
+  TRUSTGATE_GENERAL_CHAT_MODEL: ${TRUSTGATE_GENERAL_CHAT_MODEL:-}
+  TRUSTGATE_GENERAL_CHAT_API_KEY_FILE: ${TRUSTGATE_GENERAL_CHAT_API_KEY_FILE:-}
+  TRUSTGATE_THREAT_INTEL_URL: ${TRUSTGATE_THREAT_INTEL_URL:-}
+  TRUSTGATE_THREAT_INTEL_PRIVATE_IPS: ${TRUSTGATE_THREAT_INTEL_PRIVATE_IPS:-}
+  TRUSTGATE_THREAT_INTEL_CA_FILE: ${TRUSTGATE_THREAT_INTEL_CA_FILE:-}
+  TRUSTGATE_THREAT_INTEL_API_KEY_FILE: ${TRUSTGATE_THREAT_INTEL_API_KEY_FILE:-}
+  TRUSTGATE_SIEM_URL: ${TRUSTGATE_SIEM_URL:-}
+  TRUSTGATE_SIEM_PRIVATE_IPS: ${TRUSTGATE_SIEM_PRIVATE_IPS:-}
+  TRUSTGATE_SIEM_CA_FILE: ${TRUSTGATE_SIEM_CA_FILE:-}
+  TRUSTGATE_SIEM_API_KEY_FILE: ${TRUSTGATE_SIEM_API_KEY_FILE:-}
   TRUSTGATE_TRUSTED_PROXIES: 172.29.0.10
   TRUSTGATE_MODEL_INJECTION_URL: https://injection.model.internal:8443/predict
   TRUSTGATE_MODEL_INJECTION_PRIVATE_IPS: 172.28.0.12
@@ -49,8 +66,16 @@ x-backend-env: &backend-env
 
 services:
   postgres:
-    image: pgvector/pgvector:pg16
+    image: ${TRUSTGATE_POSTGRES_IMAGE:-trustgate-postgres:staging}
+    build:
+      context: .
+      dockerfile: deploy/postgres/Dockerfile
     restart: unless-stopped
+    logging: *default-logging
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 1024m
+    cpus: "1.0"
+    pids_limit: 256
     entrypoint:
       - sh
       - -ec
@@ -86,6 +111,11 @@ services:
       args:
         WITH_EMBEDDINGS: ${TRUSTGATE_VECTOR_RAG:-0}
     restart: unless-stopped
+    logging: *default-logging
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    cpus: "1.0"
+    pids_limit: 128
     command: ["node", "src/index.js", "--postgres", "--integrated"]
     environment: *backend-env
     depends_on:
@@ -115,6 +145,11 @@ services:
   vault-worker:
     image: ${TRUSTGATE_BACKEND_IMAGE:-trustgate-backend:staging}
     restart: unless-stopped
+    logging: *default-logging
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 768m
+    cpus: "1.0"
+    pids_limit: 128
     environment: *backend-env
     command: [node, scripts/vault-tools.js, watch]
     depends_on:
@@ -135,21 +170,54 @@ services:
       - ./deploy/model-secrets/behavioral/behavioral-api-key:/run/model-secrets/behavioral-api-key:ro
       - clamav_signatures:/var/lib/clamav:ro
     networks: [db_net, model_net]
+    healthcheck:
+      test: ["CMD", "node", "-e", "const c=require('fs').readFileSync('/proc/1/cmdline','utf8');process.exit(c.includes('vault-tools.js')?0:1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
 
   clamav-updater:
     image: ${TRUSTGATE_BACKEND_IMAGE:-trustgate-backend:staging}
     restart: unless-stopped
+    logging: *default-logging
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    cpus: "0.5"
+    pids_limit: 64
     user: root
     command: [freshclam, --daemon, --foreground]
     volumes:
       - clamav_signatures:/var/lib/clamav
     networks: [updates_net]
+    healthcheck:
+      test: ["CMD", "node", "-e", "const c=require('fs').readFileSync('/proc/1/cmdline','utf8');process.exit(c.includes('freshclam')?0:1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
 
   dlp-model:
     build:
       context: ./security-engine
       dockerfile: Dockerfile
+    user: "0:0"
+    tmpfs: [/run/model-tls, /run/model-secrets]
+    entrypoint:
+      - sh
+      - -ec
+      - |
+        install -d -o app -g app -m 0700 /run/model-tls /run/model-secrets
+        install -o app -g app -m 0600 /run/model-source/tls.key /run/model-tls/tls.key
+        install -o app -g app -m 0600 /run/model-source/tls.crt /run/model-tls/tls.crt
+        install -o app -g app -m 0600 /run/model-source/api-key /run/model-secrets/dlp-api-key
+        exec runuser -u app -- uvicorn inference_api:app --host 0.0.0.0 --port 8443 --ssl-keyfile /run/model-tls/tls.key --ssl-certfile /run/model-tls/tls.crt
     restart: unless-stopped
+    logging: *default-logging
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    cpus: "1.0"
+    pids_limit: 128
     environment:
       SERVICE_ROLE: dlp
       MODEL_VERSION: dlp-release-v1
@@ -158,9 +226,9 @@ services:
       MODEL_API_KEY_FILE: /run/model-secrets/dlp-api-key
     volumes:
       - ./deploy/model-trust/ca.pem:/run/model-trust/ca.pem:ro
-      - ./deploy/model-certs/dlp/tls.crt:/run/model-tls/tls.crt:ro
-      - ./deploy/model-certs/dlp/tls.key:/run/model-tls/tls.key:ro
-      - ./deploy/model-secrets/dlp/dlp-api-key:/run/model-secrets/dlp-api-key:ro
+      - ./deploy/model-certs/dlp/tls.crt:/run/model-source/tls.crt:ro
+      - ./deploy/model-certs/dlp/tls.key:/run/model-source/tls.key:ro
+      - ./deploy/model-secrets/dlp/dlp-api-key:/run/model-source/api-key:ro
     expose:
       - "8443"
     networks:
@@ -178,7 +246,23 @@ services:
     build:
       context: ./security-engine
       dockerfile: Dockerfile
+    user: "0:0"
+    tmpfs: [/run/model-tls, /run/model-secrets]
+    entrypoint:
+      - sh
+      - -ec
+      - |
+        install -d -o app -g app -m 0700 /run/model-tls /run/model-secrets
+        install -o app -g app -m 0600 /run/model-source/tls.key /run/model-tls/tls.key
+        install -o app -g app -m 0600 /run/model-source/tls.crt /run/model-tls/tls.crt
+        install -o app -g app -m 0600 /run/model-source/api-key /run/model-secrets/document-api-key
+        exec runuser -u app -- uvicorn inference_api:app --host 0.0.0.0 --port 8443 --ssl-keyfile /run/model-tls/tls.key --ssl-certfile /run/model-tls/tls.crt
     restart: unless-stopped
+    logging: *default-logging
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    cpus: "1.0"
+    pids_limit: 128
     environment:
       SERVICE_ROLE: document
       MODEL_VERSION: document-release-v1
@@ -187,9 +271,9 @@ services:
       MODEL_API_KEY_FILE: /run/model-secrets/document-api-key
     volumes:
       - ./deploy/model-trust/ca.pem:/run/model-trust/ca.pem:ro
-      - ./deploy/model-certs/document/tls.crt:/run/model-tls/tls.crt:ro
-      - ./deploy/model-certs/document/tls.key:/run/model-tls/tls.key:ro
-      - ./deploy/model-secrets/document/document-api-key:/run/model-secrets/document-api-key:ro
+      - ./deploy/model-certs/document/tls.crt:/run/model-source/tls.crt:ro
+      - ./deploy/model-certs/document/tls.key:/run/model-source/tls.key:ro
+      - ./deploy/model-secrets/document/document-api-key:/run/model-source/api-key:ro
     expose:
       - "8443"
     networks:
@@ -202,7 +286,6 @@ services:
       timeout: 5s
       retries: 3
       start_period: 30s
-
 
   phishing-model:
     build:
@@ -218,8 +301,13 @@ services:
         install -o app -g app -m 0600 /run/model-source/tls.key /run/model-tls/tls.key
         install -o app -g app -m 0600 /run/model-source/tls.crt /run/model-tls/tls.crt
         install -o app -g app -m 0600 /run/model-source/api-key /run/model-secrets/api-key
-        exec runuser -u app -- python scripts/run_api.py
+        exec su-exec app:app python scripts/run_api.py
     restart: unless-stopped
+    logging: *default-logging
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    cpus: "1.0"
+    pids_limit: 128
     environment:
       PHISHING_API_HOST: 0.0.0.0
       PHISHING_API_PORT: "8443"
@@ -260,8 +348,13 @@ services:
         install -o app -g app -m 0600 /run/model-source/tls.key /run/model-tls/tls.key
         install -o app -g app -m 0600 /run/model-source/tls.crt /run/model-tls/tls.crt
         install -o app -g app -m 0600 /run/model-source/api-key /run/model-secrets/api-key
-        exec runuser -u app -- python scripts/run_api.py
+        exec su-exec app:app python scripts/run_api.py
     restart: unless-stopped
+    logging: *default-logging
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    cpus: "1.0"
+    pids_limit: 128
     environment:
       BEHAVIORAL_API_HOST: 0.0.0.0
       BEHAVIORAL_API_PORT: "8443"
@@ -292,7 +385,23 @@ services:
     build:
       context: ./security-engine
       dockerfile: Dockerfile
+    user: "0:0"
+    tmpfs: [/run/model-tls, /run/model-secrets]
+    entrypoint:
+      - sh
+      - -ec
+      - |
+        install -d -o app -g app -m 0700 /run/model-tls /run/model-secrets
+        install -o app -g app -m 0600 /run/model-source/tls.key /run/model-tls/tls.key
+        install -o app -g app -m 0600 /run/model-source/tls.crt /run/model-tls/tls.crt
+        install -o app -g app -m 0600 /run/model-source/api-key /run/model-secrets/injection-api-key
+        exec runuser -u app -- uvicorn inference_api:app --host 0.0.0.0 --port 8443 --ssl-keyfile /run/model-tls/tls.key --ssl-certfile /run/model-tls/tls.crt
     restart: unless-stopped
+    logging: *default-logging
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    cpus: "1.0"
+    pids_limit: 128
     environment:
       SERVICE_ROLE: injection
       MODEL_VERSION: member01-tfidf-v4
@@ -301,9 +410,9 @@ services:
       MODEL_API_KEY_FILE: /run/model-secrets/injection-api-key
     volumes:
       - ./deploy/model-trust/ca.pem:/run/model-trust/ca.pem:ro
-      - ./deploy/model-certs/injection/tls.crt:/run/model-tls/tls.crt:ro
-      - ./deploy/model-certs/injection/tls.key:/run/model-tls/tls.key:ro
-      - ./deploy/model-secrets/injection/injection-api-key:/run/model-secrets/injection-api-key:ro
+      - ./deploy/model-certs/injection/tls.crt:/run/model-source/tls.crt:ro
+      - ./deploy/model-certs/injection/tls.key:/run/model-source/tls.key:ro
+      - ./deploy/model-secrets/injection/injection-api-key:/run/model-source/api-key:ro
     networks:
       model_net:
         ipv4_address: 172.28.0.12
@@ -315,12 +424,16 @@ services:
       retries: 3
       start_period: 30s
 
-
   threat-intel:
     build:
       context: ./security-engine/threat-intel
       dockerfile: Dockerfile
     restart: unless-stopped
+    logging: *default-logging
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    cpus: "0.5"
+    pids_limit: 64
     environment:
       PGHOST: postgres
       PGPORT: "5432"
@@ -354,6 +467,11 @@ services:
       args:
         VITE_API_BASE_URL: ""
     restart: unless-stopped
+    logging: *default-logging
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 128m
+    cpus: "0.5"
+    pids_limit: 64
     ports:
       - "127.0.0.1:8443:443"
     volumes:
@@ -365,6 +483,12 @@ services:
     networks:
       app_net:
         ipv4_address: 172.29.0.10
+    healthcheck:
+      test: ["CMD-SHELL", "pidof nginx >/dev/null && nc -z 127.0.0.1 443"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
 
 networks:
   db_net:

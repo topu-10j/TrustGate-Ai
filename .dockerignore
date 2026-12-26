@@ -1,28 +1,52 @@
 **
+
+# Backend: repository-root build context for TrustGate-backend/Dockerfile
+!TrustGate-backend/
+!TrustGate-backend/Dockerfile
 !TrustGate-backend/package.json
 !TrustGate-backend/package-lock.json
-!TrustGate-backend/data/company.json
+!TrustGate-backend/src/
 !TrustGate-backend/src/*.js
+!TrustGate-backend/scripts/
 !TrustGate-backend/scripts/*.js
+!TrustGate-backend/data/
+!TrustGate-backend/data/company.json
+
+# Shared security-engine files required by the backend image
+!security-engine/
+!security-engine/requirements-vault.txt
+!security-engine/requirements-embeddings.txt
 !security-engine/scan_cli.py
 !security-engine/extract_vault.py
 !security-engine/embed_vault.py
-!security-engine/requirements-vault.txt
-!security-engine/requirements-embeddings.txt
-!security-engine/security/*.py
+!security-engine/security/
+!security-engine/security/**
 
-# Member 02 AI models
-!ai-models/phishing-detection/
-!ai-models/behavioral-threat-detection/
-!ai-models/phishing-detection/src/**/*.py
-!ai-models/phishing-detection/artifacts/phishing_model.npz
-!ai-models/phishing-detection/artifacts/model_meta.json
-!ai-models/phishing-detection/scripts/run_api.py
-!ai-models/behavioral-threat-detection/src/**/*.py
-!ai-models/behavioral-threat-detection/artifacts/behavioral_model.npz
-!ai-models/behavioral-threat-detection/artifacts/model_meta.json
-!ai-models/behavioral-threat-detection/scripts/run_api.py
+# Frontend files (also built with frontend/ as its Railway root)
+!frontend/
+!frontend/Dockerfile
+!frontend/package.json
+!frontend/package-lock.json
+!frontend/index.html
+!frontend/vite.config.js
+!frontend/src/
+!frontend/src/**
 
-# Contracts (Contract 1.0 schemas)
+# Contract schemas used by the application
 !contracts/
 !contracts/**
+
+# Always keep local secrets, dependencies, backups and mutable data out of builds
+**/.env
+**/.env.*
+**/node_modules
+**/node_modules/**
+**/*backup*
+**/*Backup*
+**/*.sqlite
+**/*.sqlite3
+**/*.db
+**/uploads/**
+**/backups/**
+
+TrustGate-backend/scripts/seed-nexustech-demo.js

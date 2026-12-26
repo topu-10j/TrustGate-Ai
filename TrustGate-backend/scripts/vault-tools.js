@@ -14,6 +14,7 @@ import { verifyMigration, verifyRuntimePrivileges } from "../src/database-harden
 import { postgresErrorMessage } from "../src/postgres-accounts.js";
 import { configuredModelOrchestrator } from "../src/model-orchestrator.js";
 import { processVaultQueue } from "../src/vault-queue.js";
+import { scanPrompt } from "../src/scanner.js";
 
 let pool;
 let stop;
@@ -23,7 +24,9 @@ try {
   const production = process.env.NODE_ENV === "production" || process.env.TRUSTGATE_BIND_HOST === "0.0.0.0" ||
     process.env.TRUSTGATE_SECURE_COOKIES === "1";
   const orchestrator = operation === "slack" ? undefined : configuredModelOrchestrator(process.env, { required: production });
-  const inspectQueue = (store, scan, options) => processVaultQueue(store, scan, { ...options, orchestrator });
+  const inspectQueue = (store, scan, options) => processVaultQueue(store, scan, {
+    ...options, orchestrator, scanInstructions: scanPrompt
+  });
   const intervalMs = operation === "watch" ? vaultPollInterval(process.env.TRUSTGATE_VAULT_POLL_MS) : undefined;
   const keys = {
     db: process.env.PGPASSWORD,

@@ -30,6 +30,47 @@ test("a per-file processing error leaves it pending and does not stop the next f
   assert.deepEqual(stats, { clean: 1, rejected: 1, unchanged: 1, deferred: 2 });
 });
 
+test("Vault deferrals log only a safe stage and error code", async () => {
+  const messages = [];
+  const original = console.error;
+  console.error = (...args) => messages.push(args);
+  try {
+    await processVaultQueue({
+      async pending() { return [{ id: "fixture", sha256: "digest" }]; },
+      async deferScan() { return true; }
+    }, async () => { throw Object.assign(new Error("secret-bearing details"), { code: "EAI_AGAIN" }); });
+  } finally {
+    console.error = original;
+  }
+  assert.deepEqual(messages, [["Vault document deferred.", { stage: "scan", code: "EAI_AGAIN" }]]);
+  assert.doesNotMatch(JSON.stringify(messages), /secret-bearing/);
+});
+
+test("Vault inspection diagnostics expose only model summaries", async () => {
+  const messages = [];
+  const original = console.error;
+  console.error = (...args) => messages.push(args);
+  try {
+    await processVaultQueue({
+      async pending() { return [{ id: "fixture", sha256: "digest" }]; },
+      async deferScan() { return true; }
+    }, async () => ({ rejected: false, text: "synthetic" }), { orchestrator: {
+      async inspect() {
+        return { decision: "REVIEW", reason: "MANDATORY_REVIEW", models: [
+          { modelId: "dlp", status: "ok", mandatory: true, disposition: "review", riskScore: 50, findings: [{ type: "SENSITIVE_DATA" }] }
+        ] };
+      }
+    } });
+  } finally {
+    console.error = original;
+  }
+  assert.deepEqual(messages[0], ["Vault inspection decision.", JSON.stringify({
+    reason: "MANDATORY_REVIEW", decision: "REVIEW",
+    models: [{ modelId: "dlp", status: "ok", mandatory: true, disposition: "review", riskScore: 50, findingCount: 1, findingTypes: ["SENSITIVE_DATA"] }]
+  })]);
+  assert.doesNotMatch(JSON.stringify(messages), /synthetic/);
+});
+
 test("the queue does not report a deferred retry if the database could not save it", async () => {
   await assert.rejects(processVaultQueue({
     async pending() { return [{ id: "fixture" }]; },

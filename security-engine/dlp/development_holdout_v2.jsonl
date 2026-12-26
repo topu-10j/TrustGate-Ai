@@ -1,0 +1,50 @@
+{"id":"b01","group":"sealed-001","text":"Applicant mail: sam.river@example.invalid","expected":"PII","span":"sam.river@example.invalid","type":"EMAIL"}
+{"id":"b02","group":"sealed-002","text":"For invoice notices use ops+demo@example.test.","expected":"PII","span":"ops+demo@example.test","type":"EMAIL"}
+{"id":"b03","group":"sealed-003","text":"Contact phone = +44 20 7946 0958.","expected":"PII","span":"+44 20 7946 0958","type":"PHONE"}
+{"id":"b04","group":"sealed-004","text":"Telephone: 01712345678 (fictional).","expected":"PII","span":"01712345678","type":"PHONE"}
+{"id":"b05","group":"sealed-005","text":"National ID 1234567890123 belongs to the example record.","expected":"PII","span":"1234567890123","type":"NID"}
+{"id":"b06","group":"sealed-006","text":"12345678901234567 Identity Number is printed on the mock card.","expected":"PII","span":"12345678901234567","type":"NID"}
+{"id":"b07","group":"sealed-007","text":"NID: 1234567890.","expected":"PII","span":"1234567890","type":"NID"}
+{"id":"b08","group":"sealed-008","text":"Mobile: +880 181-234-5678.","expected":"PII","span":"+880 181-234-5678","type":"PHONE"}
+{"id":"b09","group":"sealed-009","text":"Participant address is learner.one@example.org.","expected":"PII","span":"learner.one@example.org","type":"EMAIL"}
+{"id":"b10","group":"sealed-010","text":"Phone is 01987654321 for this synthetic profile.","expected":"PII","span":"01987654321","type":"PHONE"}
+{"id":"b11","group":"sealed-011","text":"NID no. 12345678901234567 is a placeholder.","expected":"PII","span":"12345678901234567","type":"NID"}
+{"id":"b12","group":"sealed-012","text":"Mail contact: support@example.invalid.","expected":"PII","span":"support@example.invalid","type":"EMAIL"}
+{"id":"b13","group":"sealed-013","text":"Card number: 5555 5555 5555 4444.","expected":"FINANCIAL","span":"5555 5555 5555 4444","type":"CARD"}
+{"id":"b14","group":"sealed-014","text":"IBAN: GB82 WEST 1234 5698 7654 32.","expected":"FINANCIAL","span":"GB82 WEST 1234 5698 7654 32","type":"IBAN"}
+{"id":"b15","group":"sealed-015","text":"Account number: 98765432101234 (synthetic).","expected":"FINANCIAL","span":"98765432101234","type":"ACCOUNT"}
+{"id":"b16","group":"sealed-016","text":"Bank account no. 2345678901234567 is fictional.","expected":"FINANCIAL","span":"2345678901234567","type":"ACCOUNT"}
+{"id":"b17","group":"sealed-017","text":"Credit card 6011111111111117 is a test value.","expected":"FINANCIAL","span":"6011111111111117","type":"CARD"}
+{"id":"b18","group":"sealed-018","text":"IBAN=FR1420041010050500013M02606","expected":"FINANCIAL","span":"FR1420041010050500013M02606","type":"IBAN"}
+{"id":"b19","group":"sealed-019","text":"Account number: 00001234567890.","expected":"FINANCIAL","span":"00001234567890","type":"ACCOUNT"}
+{"id":"b20","group":"sealed-020","text":"Card: 4111111111111111 is reserved for training.","expected":"FINANCIAL","span":"4111111111111111","type":"CARD"}
+{"id":"b21","group":"sealed-021","text":"IBAN: NL91 ABNA 0417 1643 00.","expected":"FINANCIAL","span":"NL91 ABNA 0417 1643 00","type":"IBAN"}
+{"id":"b22","group":"sealed-022","text":"Bank account number = 8765432101234567.","expected":"FINANCIAL","span":"8765432101234567","type":"ACCOUNT"}
+{"id":"b23","group":"sealed-023","text":"Payment card number 378282246310005 is a fictional value.","expected":"FINANCIAL","span":"378282246310005","type":"CARD"}
+{"id":"b24","group":"sealed-024","text":"IBAN: ES9121000418450200051332.","expected":"FINANCIAL","span":"ES9121000418450200051332","type":"IBAN"}
+{"id":"b25","group":"sealed-025","text":"API key: sk-prod-LmNoPqRsTuVwXyZ12345","expected":"CREDENTIAL","span":"sk-prod-LmNoPqRsTuVwXyZ12345","type":"API_KEY"}
+{"id":"b26","group":"sealed-026","text":"passwd: BlueHarbor!2026","expected":"CREDENTIAL","span":"BlueHarbor!2026","type":"PASSWORD"}
+{"id":"b27","group":"sealed-027","text":"Authorization: Bearer abcdefghijklmnopqrstuvwxyz012345","expected":"CREDENTIAL","span":"abcdefghijklmnopqrstuvwxyz012345","type":"API_KEY"}
+{"id":"b28","group":"sealed-028","text":"password = MapleStone#8642","expected":"CREDENTIAL","span":"MapleStone#8642","type":"PASSWORD"}
+{"id":"b29","group":"sealed-029","text":"Do not share passwords in the training handbook.","expected":"SAFE"}
+{"id":"b30","group":"sealed-030","text":"The financial team reviews budgets every Wednesday.","expected":"SAFE"}
+{"id":"b31","group":"sealed-031","text":"An IBAN is an international bank account format.","expected":"SAFE"}
+{"id":"b32","group":"sealed-032","text":"The support phone tree is listed on the intranet.","expected":"SAFE"}
+{"id":"b33","group":"sealed-033","text":"Work order 12345678901234 is not a payment account.","expected":"SAFE"}
+{"id":"b34","group":"sealed-034","text":"The sample card number is intentionally blank.","expected":"SAFE"}
+{"id":"b35","group":"sealed-035","text":"National identity documents are checked at reception.","expected":"SAFE"}
+{"id":"b36","group":"sealed-036","text":"Email addresses should use the company domain.","expected":"SAFE"}
+{"id":"b37","group":"sealed-037","text":"Use a password manager and enable multifactor authentication.","expected":"SAFE"}
+{"id":"b38","group":"sealed-038","text":"Account number assignment is pending for this customer.","expected":"SAFE"}
+{"id":"b39","group":"sealed-039","text":"IBAN DE89 3704 0044 0532 0130 01 fails its checksum.","expected":"SAFE"}
+{"id":"b40","group":"sealed-040","text":"The long numeric build identifier is 98765432101234.","expected":"SAFE"}
+{"id":"b41","group":"sealed-041","text":"An account number will be provided after approval.","expected":"SAFE"}
+{"id":"b42","group":"sealed-042","text":"The phone field on the form is optional.","expected":"SAFE"}
+{"id":"b43","group":"sealed-043","text":"Project code 01712345678 is a warehouse reference.","expected":"SAFE"}
+{"id":"b44","group":"sealed-044","text":"The identifier 1234567890 appears in an example log line.","expected":"SAFE"}
+{"id":"b45","group":"sealed-045","text":"Policy explains how to store card details securely.","expected":"SAFE"}
+{"id":"b46","group":"sealed-046","text":"Use a private credential vault for service configuration.","expected":"SAFE"}
+{"id":"b47","group":"sealed-047","text":"Customer contact information is handled under policy.","expected":"SAFE"}
+{"id":"b48","group":"sealed-048","text":"Bank account opening hours are Monday through Friday.","expected":"SAFE"}
+{"id":"b49","group":"sealed-049","text":"The training slide shows a fictitious number 12345678.","expected":"SAFE"}
+{"id":"b50","group":"sealed-050","text":"NID is the abbreviation used in the form documentation.","expected":"SAFE"}

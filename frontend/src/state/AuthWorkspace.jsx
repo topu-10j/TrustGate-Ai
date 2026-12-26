@@ -48,8 +48,9 @@ export function AuthWorkspace({ children }) {
     setAuthError(""); setAuthLoading(true); clearPrivate();
     try {
       if (clearCookieBeforeLogin.current) {
-        await apiLogout();
-        clearCookieBeforeLogin.current = false;
+        try { await apiLogout(); }
+        catch (logoutError) { if (logoutError.status !== 401 && logoutError.status !== 403 && logoutError.status !== 404) throw logoutError; }
+        finally { clearCookieBeforeLogin.current = false; }
       }
       const data = await apiLogin(email, password, verification, organizationSlug);
       setUser(normalizeUser(data?.user)); setOrganization(data?.organization || organizationSlug || "default");
@@ -91,9 +92,9 @@ export function AuthWorkspace({ children }) {
   useEffect(() => {
     if (!user) { clearPrivate(); return; }
     if (securityPollingPaused || authLoading) return;
-    const controller = new AbortController(); let inFlight = false; let retryAt = 0;
+    const controller = new AbortController(); let inFlight = false; let deniedStop = false;
     const load = async () => {
-      if (inFlight || controller.signal.aborted || Date.now() < retryAt) return; inFlight = true;
+      if (inFlight || deniedStop || controller.signal.aborted) return; inFlight = true;
       setAudit((a) => ({ ...a, pending: !a.loaded, error: "" }));
       try {
         const events = await getAuditEvents(controller.signal); if (controller.signal.aborted || currentUser.current !== user) return;
@@ -101,7 +102,7 @@ export function AuthWorkspace({ children }) {
         if (firstAuditLoad.current) { const incoming = events.filter(e => !knownAuditKeys.current.has(stableEventKey(e))); if (incoming.length) setNewEvents(a => [...incoming, ...a].slice(0, 30)); }
         knownAuditKeys.current = keys; firstAuditLoad.current = true;
         setAudit({ events, pending: false, loaded: true, error: "", lastUpdated: new Date().toISOString() });
-      } catch (error) { if (controller.signal.aborted || currentUser.current !== user) return; const denied = error.status === 403 || error.status === 404; if (denied) retryAt = Date.now() + 20000; if (error.status === 401) expire(); else {
+      } catch (error) { if (controller.signal.aborted || currentUser.current !== user) return; const denied = error.status === 403 || error.status === 404; if (denied) deniedStop = true; if (error.status === 401) expire(); else {
         if (denied) setNewEvents([]);
         setAudit(a => ({ ...a, events: denied ? [] : a.events, pending: false, denied, error: error.message }));
       } }
@@ -113,21 +114,22 @@ export function AuthWorkspace({ children }) {
 
   useEffect(() => {
     if (!user || authLoading || securityPollingPaused) return;
-    const controller = new AbortController();
+    const controller = new AbortController(); let deniedStop = false;
     const load = async () => {
+      if (deniedStop || controller.signal.aborted) return;
       try {
         await getIncidents(controller.signal);
         if (!controller.signal.aborted && currentUser.current === user) setCanReadIncidents(true);
       } catch (error) {
         if (controller.signal.aborted || currentUser.current !== user) return;
         if (error.status === 401) expire();
-        if (error.status === 403 || error.status === 404) setCanReadIncidents(false);
+        if (error.status === 403 || error.status === 404) { deniedStop = true; setCanReadIncidents(false); }
       }
     };
     load();
     const timer = window.setInterval(load, 20000);
     return () => { controller.abort(); window.clearInterval(timer); };
-  }, [user, organization, authLoading, securityPollingPaused, expire]);
+  }, [user, organization, revision, authLoading, securityPollingPaused, expire]);
 
   const permissions = [audit.loaded && !audit.denied && "audit.read", canReadIncidents && "incidents.read"].filter(Boolean);
   const value = { user, permissions, restoring, observeSession, role: user?.role || null, email: user?.email || "", organization, securityPollingPaused, setSecurityPollingPaused, authLoading, authError, signIn, signOut, switchWorkspace, expire, sessionError: authError, audit, refreshAudit, newEvents, clearNewEvents, active: Boolean(user) };

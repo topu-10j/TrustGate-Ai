@@ -16,10 +16,12 @@ export default function AccountSecurityControls() {
   const [enrollOtp, setEnrollOtp] = useState("");
   const [recoveryCodes, setRecoveryCodes] = useState([]);
   const recoveryCodesRef = useRef([]);
+  const expireRef = useRef(expire);
+  useEffect(() => { expireRef.current = expire; }, [expire]);
   useEffect(() => { recoveryCodesRef.current = recoveryCodes; }, [recoveryCodes]);
   useEffect(() => () => {
-    if (recoveryCodesRef.current.length > 0) { setSecurityPollingPaused(false); expire(); }
-  }, [expire, setSecurityPollingPaused]);
+    if (recoveryCodesRef.current.length > 0) { setSecurityPollingPaused(false); expireRef.current(); }
+  }, [setSecurityPollingPaused]);
   const [disablePassword, setDisablePassword] = useState("");
   const [disableMode, setDisableMode] = useState("otp");
   const [disableOtp, setDisableOtp] = useState("");
@@ -219,7 +221,7 @@ export default function AccountSecurityControls() {
     <section className="panel mt-5 p-5" aria-label="Workspace switching">
       <h2 className="mb-1 flex items-center gap-2 text-sm font-semibold text-main"><Building2 size={17}/> Workspace / organization</h2>
       <p className="mb-3 text-[11px] text-muted">The workspace API returns only the current organization; it does not expose global tenant discovery or workspace creation.</p>
-      {role !== "admin" && workspaces.map(item => <p key={item.slug} className="mb-3 text-xs text-muted">Current workspace ? {item.name}</p>)}
+      {role !== "admin" && workspaces.map(item => <p key={item.slug} className="mb-3 text-xs text-muted">Current workspace · {item.name}</p>)}
       {role === "admin" && workspaces.map(item => <form key={item.slug} onSubmit={saveWorkspaceName} className="mb-4 rounded-lg border border-ui bg-[var(--panel-2)] p-3"><p className="mb-2 text-[10px] text-muted">Current workspace: <strong className="text-main">{item.name}</strong> · {item.slug} · version {item.version}</p><label className="block text-[10px] text-muted">Workspace display name<input value={workspaceName} maxLength={100} onChange={event=>setWorkspaceName(event.target.value)} className="input-ui mt-1 block w-full rounded-lg px-3 py-2 text-xs" required/></label><button type="submit" disabled={workspaceSaving || !workspaceName.trim() || workspaceName.trim()===item.name} className="panel-soft mt-2 rounded-lg px-3 py-2 text-xs disabled:opacity-40">{workspaceSaving?"Saving…":"Save workspace name"}</button></form>)}
       <form onSubmit={changeWorkspace} className="grid gap-3 md:grid-cols-2">
         <label className="text-[10px] text-muted">Known organization slug<input type="text" required pattern="[a-z][a-z0-9_]{0,29}" value={workspaceSlug} onChange={event=>{setWorkspaceSlug(event.target.value);setWorkspaceNeedsMfa(false);}} placeholder="example_org" className="input-ui mt-1 block w-full rounded-lg px-3 py-2 text-xs"/></label>

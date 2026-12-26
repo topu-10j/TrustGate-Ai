@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { RefreshCw, UserPlus, Users, ShieldCheck, KeyRound, Save } from "lucide-react";
 import { useWorkspace } from "../state/AuthWorkspace";
 import {
@@ -7,9 +7,15 @@ import {
 } from "../services/api";
 
 const builtInRoles = new Set(["intern", "employee", "admin"]);
+const samePermissions = (a, b) => {
+  const sa = [...a].sort();
+  const sb = [...b].sort();
+  return sa.length === sb.length && sa.every((value, idx) => value === sb[idx]);
+};
 
 export default function AdminAccessManagement({ onExpired }) {
   const { organization } = useWorkspace();
+  const loadRequest = useRef(null);
   const [users, setUsers] = useState([]);
   const [nextAfter, setNextAfter] = useState(null);
   const [roles, setRoles] = useState([]);
@@ -25,30 +31,47 @@ export default function AdminAccessManagement({ onExpired }) {
   const [filterDraft, setFilterDraft] = useState({ search: "", role: "", status: "" });
   const [activeFilters, setActiveFilters] = useState({ search: "", role: "", status: "" });
 
+  useEffect(() => {
+    setUsers([]); setNextAfter(null); setDrafts({}); setPasswords({}); setRoleDrafts({}); setError(""); setNotice("");
+  }, [organization]);
+
   const load = useCallback(async ({ append = false, after = "" } = {}) => {
+    loadRequest.current?.abort();
+    const request = new AbortController();
+    loadRequest.current = request;
     setBusy(true); setError("");
     try {
-      const [userPage, roleData] = await Promise.all([getWorkspaceMembers(organization, after, undefined, { ...activeFilters, limit: 100 }), getAdminRoles()]);
+      const [userPage, roleData] = await Promise.all([
+        getWorkspaceMembers(organization, after, request.signal, { ...activeFilters, limit: 100 }),
+        getAdminRoles(request.signal)
+      ]);
+      if (request.signal.aborted) return;
       setUsers(current => append ? [...current, ...userPage.users] : userPage.users);
       setNextAfter(userPage.nextAfter);
       setRoles(roleData.roles); setPermissions(roleData.permissions);
       setDrafts(current => {
-        const next = { ...current };
+        const next = append ? { ...current } : {};
         for (const user of userPage.users) next[user.email] = { role: user.role, active: user.active };
         return next;
       });
       setRoleDrafts(current => {
-        const next = { ...current };
+        const next = append ? { ...current } : {};
         for (const role of roleData.roles) next[role.name] = [...role.permissions];
         return next;
       });
     } catch (failure) {
+      if (request.signal.aborted) return;
       if (failure.status === 401) onExpired?.();
       setError(failure.message || "Could not load access records.");
-    } finally { setBusy(false); }
+    } finally {
+      if (loadRequest.current === request) { loadRequest.current = null; setBusy(false); }
+    }
   }, [onExpired, activeFilters, organization]);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    load();
+    return () => { loadRequest.current?.abort(); loadRequest.current = null; };
+  }, [load]);
 
   async function createUser(event) {
     event.preventDefault(); setBusy(true); setError(""); setNotice("");
@@ -171,7 +194,7 @@ export default function AdminAccessManagement({ onExpired }) {
         const editable=!builtInRoles.has(role.name);
         const selected=roleDrafts[role.name] || [];
         return <article key={role.name} className="rounded-xl border border-ui p-3">
-          <div className="flex items-center justify-between gap-2"><div><p className="text-xs font-semibold text-main">{role.name}</p><p className="text-[10px] text-muted">Version {role.version} · {editable?"Custom role":"Built-in role — read only"}</p></div>{editable&&<button type="button" onClick={()=>saveRole(role)} disabled={busy || JSON.stringify(selected)===JSON.stringify(role.permissions)} className="panel-soft flex items-center gap-1 rounded-lg px-3 py-2 text-xs disabled:opacity-40"><Save size={13}/> Save</button>}</div>
+          <div className="flex items-center justify-between gap-2"><div><p className="text-xs font-semibold text-main">{role.name}</p><p className="text-[10px] text-muted">Version {role.version} · {editable?"Custom role":"Built-in role — read only"}</p></div>{editable&&<button type="button" onClick={()=>saveRole(role)} disabled={busy || samePermissions(selected,role.permissions)} className="panel-soft flex items-center gap-1 rounded-lg px-3 py-2 text-xs disabled:opacity-40"><Save size={13}/> Save</button>}</div>
           <div className="mt-3 grid gap-2 sm:grid-cols-2">{permissions.map(permission=><label key={permission} className={`flex items-center gap-2 text-[10px] ${editable?"text-muted":"text-subtle"}`}><input type="checkbox" disabled={!editable||busy} checked={selected.includes(permission)} onChange={()=>setRoleDrafts(current=>({...current,[role.name]:togglePermission(selected,permission)}))}/>{permission}</label>)}</div>
         </article>;
       })}</div>

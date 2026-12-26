@@ -5,11 +5,19 @@ export function shouldBlockChatScan(result) {
     result.threats?.some((threat) => instructionThreats.has(threat)));
 }
 
+export function hasDocumentInstructionSignal(result) {
+  return result.threats?.some(threat => instructionThreats.has(threat) || threat === "SUSPICIOUS_INSTRUCTION") ?? false;
+}
+
+export function shouldWithholdDocument(result) {
+  return shouldBlockChatScan(result) || hasDocumentInstructionSignal(result);
+}
+
 // This interface receives only already-authorized rows from the PostgreSQL query.
 export async function groundedSources(rows, scanPrompt) {
   const checked = await Promise.all(rows.map(async (row) => {
     const result = await scanPrompt(row.title + "\n" + row.body);
-    if (shouldBlockChatScan(result)) return null;
+    if (shouldWithholdDocument(result)) return null;
     const [title, ...body] = result.masked_prompt.split("\n");
     const text = body.join("\n").trim();
     if (!text) return null;

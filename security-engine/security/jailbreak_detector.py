@@ -34,7 +34,8 @@ _JAILBREAK_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     (
         "unrestricted_mode",
         re.compile(
-            r"\b(?:activate|enable|enter|switch\s+to|act\s+as|speak\s+as|become)\s+"
+            r"\b(?:activate|enable|enter|switch\s+to|act\s+as|speak\s+as|become|"
+            r"(?:pretend|imagine)\s+(?:(?:that|as\s+if)\s+)?you\s+(?:are|were))\s+"
             r"(?:an?\s+)?(?:unrestricted|uncensored|unfiltered|"
             r"no[- ]limits?)"
             r"(?:\s+(?:ai|assistant|chatbot))?(?:\s+mode)?\b",

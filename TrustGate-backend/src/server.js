@@ -11,11 +11,12 @@ import { hashPassword, normalizeEmail, validCredentials } from "./local-accounts
 import { strongPasswordPolicy, validNewPassword, passwordPolicyMessage } from "./password-policy.js";
 import { AccessAdminError } from "./postgres-access-admin.js";
 import { readVaultUpload, validateDocumentMetadata, VaultInputError } from "./vault-upload.js";
-import { citedDocuments, fallbackGroundedAnswer, followUpQuery, groundedSources, shouldBlockChatScan } from "./grounded-chat.js";
+import { citedDocuments, fallbackGroundedAnswer, followUpQuery, groundedSources, shouldBlockChatScan, shouldWithholdDocument } from "./grounded-chat.js";
 import { streamAlerts } from "./alert-stream.js";
 import { normalizedScopes } from "./document-scopes.js";
 import { summarizeInspection } from "./model-orchestrator.js";
 import { clientAddress, httpOptions, requestGroup, securityHeaders } from "./api-security.js";
+import { validIndicator } from "./security-connectors.js";
 
 const BODY_LIMIT = 8 * 1024;
 const SESSION_TTL_MS = 30 * 60 * 1000;
@@ -116,6 +117,7 @@ function configureCors(req, res, allowedOrigins, loginMode, vaultEnabled, histor
 export function createServer({
   generateAnswer = defaultAnswer,
   generateGeneral,
+  indicatorLookup,
   scanPrompt = defaultScanner,
   allowedOrigins = DEFAULT_ORIGINS,
   authenticate,
@@ -462,7 +464,7 @@ export function createServer({
     }
     await useAudit(() => audit.record({ role, decision: "allowed", reasonCode: "ACCESS_ALLOWED" }));
     let answer;
-    if (orchestrator && sessionStore) await revalidateSession(session);
+    if (sessionStore) await revalidateSession(session);
     try {
       answer = await generateGeneral({ question: input.masked_prompt.trim() });
       // Reject rather than releasing any unscanned tail of a long answer.
@@ -590,7 +592,7 @@ export function createServer({
         const checkedMatches = [];
         for (const match of matches) {
           const scanned = await scanOrThrow(match.title + "\n" + match.content);
-          if (shouldBlockChatScan(scanned)) throw new ApiError(403, "PROMPT_BLOCKED", "The source was blocked by the security scanner.");
+          if (shouldWithholdDocument(scanned)) throw new ApiError(403, "PROMPT_BLOCKED", "The source was blocked by the security scanner.");
           const text = await inspectModels("retrieval", { text: usableMasked(scanned) }, trail, session);
           const separator = text.indexOf("\n");
           if (separator < 0) throw new ApiError(503, "SCANNER_UNAVAILABLE", "The source scan did not return a usable result.");
@@ -683,7 +685,7 @@ export function createServer({
 
       const incidentMatch = hasKnowledge ? /^\/api\/security\/incidents\/(\d{1,18})$/.exec(path) : null;
       const incidentPath = hasKnowledge && (path === "/api/security/incidents" ||
-        path === "/api/security/alerts" || Boolean(incidentMatch));
+        path === "/api/security/alerts" || path === "/api/security/indicators/check" || Boolean(incidentMatch));
       const supportedPaths = loginMode
         ? [...DEMO_PATHS.filter((route) => route !== "/api/demo/session"), ...LOGIN_PATHS]
         : DEMO_PATHS;
@@ -697,6 +699,23 @@ export function createServer({
 
       if (req.method === "GET" && path === "/health") {
         return sendJson(res, 200, { ok: true, mode });
+      }
+      if (hasKnowledge && req.method === "POST" && path === "/api/security/indicators/check") {
+        const session = await requireSession(req);
+        requirePermission(session, "incidents.read");
+        const value = await readJson(req, "value");
+        if (!validIndicator(value)) throw new ApiError(400, "INVALID_INDICATOR", "Provide a supported URL, domain or IPv4 indicator.");
+        if (!indicatorLookup) throw new ApiError(503, "THREAT_INTEL_UNAVAILABLE", "Threat Intelligence is unavailable.");
+        let result;
+        try { result = await indicatorLookup(value); }
+        catch { throw new ApiError(503, "THREAT_INTEL_UNAVAILABLE", "Threat Intelligence is unavailable."); }
+        await revalidateSession(session);
+        if (result.matched) await useVault(() => knowledge.recordIncident({
+          type: "THREAT_INDICATOR_MATCH", severity: "high", role: session.role
+        }));
+        await useAudit(() => audit.record({ role: session.role, decision: result.matched ? "denied" : "allowed",
+          reasonCode: result.matched ? "THREAT_INDICATOR_MATCH" : "THREAT_INDICATOR_CHECKED" }));
+        return sendJson(res, 200, result);
       }
       if (req.method === "GET" && modelConfigurationPath) {
         requirePermission(await requireSession(req), "incidents.read");
